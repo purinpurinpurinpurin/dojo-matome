@@ -274,7 +274,7 @@ T.push({id: 'm19_ta_mokuhyou_jikan', cat: 'tani', t: '目標の時間まで何�
       const goal = P([50, 80, 100, 150, 200, 300]), done = R(0, Math.floor(goal / 2 / 5)) * 5, perM = d === 1 ? P([60, 120]) : P([30, 45, 60, 90, 120]);
       const rest = goal - done, need = rest * 60 / perM, a = Math.ceil(need - 1e-9);
       return fin({q: `合計${goal}時間の勉強が目標。もう${done}時間やった。これから毎日${HM(perM)}ずつやると、あと何日？`, a, u: '日', tol: 0, side: 'up',
-        bad: [{v: Math.ceil(goal * 60 / perM), why: 'もうやった' + done + '時間は引く'}], ex: `残り ${goal} − ${done} ＝ ${rest}時間 ＝ ${F(rest * 60)}分\n÷ ${perM}分 ${eq(need)} ${F(r1(need))}${Number.isInteger(need) ? '' : ' → 切り上げ'} ${a}日`});
+        bad: [{v: Math.ceil(goal * 60 / perM), why: 'もうやった' + done + '時間は引く'}], ex: `残り ${goal} − ${done} ＝ ${rest}時間 ＝ ${F(rest * 60)}分\n÷ ${perM}分 ${eq(need)} ${F(r1(need))}${Number.isInteger(need) ? '日' : ` → 切り上げ ${a}日`}`});
     }, p => p.a >= 5 && (d === 1 ? Number.isInteger(+p.ex.match(/÷ \d+分 . ([\d.,]+)/)[1].replace(/,/g, '')) : true));
   }});
 

@@ -287,7 +287,7 @@ print(data["items"][0].get("maker", "(メーカーは書いてない)"))`],
   ['`KeyError`','項目の名前ちがい/その項目が無い','`json.dumps(..., indent=2)` で形を見る。`.get()` を使う'],
   ['`TypeError: list indices must be integers`','リストに `["name"]` と書いた','リストは `[0]` で1つ取り出してから'],
   ['日本語が `\\u306d` のようになる','`json.dumps` の `ensure_ascii` を忘れた','`ensure_ascii=False` を付ける']]],
- ['tip','行を右クリック →「コピー」→「cURL としてコピー (bash)」で、そのやりとりをコピーできます。curlconverter.com に貼るとPythonのコードに直せますが、ログイン中のクッキーも一緒にコピーされるので、**人に見せない・どこにも貼らない** ように気をつけてください。'],
+ ['tip','行を右クリック →「コピー」→「cURL としてコピー (bash)」で、そのやりとりをコピーできます。curlconverter.com に貼るとPythonのコードに直せますが、ログイン中のクッキーも一緒にコピーされるので、**貼る前に Cookie の行を消し、ログイン中のページの物は貼らない・人に見せない** ようにしてください。'],
  ['p','ページ分けされたAPI(`?page=2` など)や、APIキーが要るAPIは「公式APIとAPIキー」の章でくわしくやります。'],
  ['warn','隠れたJSONも、そのサイトの持ち物です。robots.txt・利用規約の確認と、アクセス間隔、403・429で止まる決まりは、HTMLの時と同じように守ります。'],
  ['h','やってみよう'],
@@ -481,7 +481,7 @@ with open(FILE, encoding="utf-8-sig") as f:
  ['code', String.raw`import json
 import os
 
-FILE = "seen.json"
+FILE = "seen_memo.json"
 if os.path.exists(FILE):
     with open(FILE, encoding="utf-8") as f:
         seen = json.load(f)

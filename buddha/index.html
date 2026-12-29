@@ -152,6 +152,12 @@ let SAVE_WARNED = false;
 function save() { if (NO_SAVE) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { if (!SAVE_WARNED) { SAVE_WARNED = true; alert('記録を保存できませんでした。'); } } }
 if (NO_SAVE) LOAD_NOTE = '前の記録がうまく読めず、控えにも残せませんでした。前の記録を消さないように、今回は自動保存を止めています(このまま使えますが、閉じると今回の分は残りません)。';
 if (LOAD_NOTE) setTimeout(() => alert(LOAD_NOTE), 500);
+// 同じアプリを2つ開いた時、古い中身で上書きしないように、もう片方の保存を読み直す
+window.addEventListener('storage', e => {
+  if (e.key !== KEY || !e.newValue) return;
+  try { const s = JSON.parse(e.newValue); if (s && typeof s === 'object' && !Array.isArray(s)) S = fixS(s); } catch (_) {}
+});
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); // 「戻る」で古い画面が復活した時は読み直す
 
 // ---------- 小道具 ----------
 function h(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -162,7 +168,15 @@ function short(s, n) { s = String(s); return s.length > n ? s.slice(0, n) + '…
 const app = document.getElementById('app');
 function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.tm); toast.tm = setTimeout(() => t.classList.remove('on'), 1600); }
 function tbl(rows) { return '<table><tr>' + rows[0].map(c => `<th>${h(c)}</th>`).join('') + '</tr>' + rows.slice(1).map(r => '<tr>' + r.map(c => `<td>${h(c)}</td>`).join('') + '</tr>').join('') + '</table>'; }
-function go(v, a) { window.scrollTo(0, 0); (VIEWS[v] || VIEWS.home)(a); }
+function go(v, a) { window.scrollTo(0, 0); (VIEWS[v] || VIEWS.home)(a); if (!VIEWS[v] || v === 'home') { HOME_EL = app.firstElementChild; DAY = today(); } }
+// 開いたまま日付が変わったら、ホームを今日の内容に描き直す(何か書きかけの時はそのまま)
+let DAY = today(), HOME_EL = null;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || DAY === today()) return;
+  if (!HOME_EL || !HOME_EL.isConnected) return;
+  if ([...app.querySelectorAll('textarea,input[type=text]')].some(x => x.value)) return;
+  DAY = today(); go('home');
+});
 // 日付で毎日変わる「今日の言葉」
 function todayWord() { const t = today().replace(/-/g, ''); let n = 0; for (const c of t) n = (n * 31 + c.charCodeAt(0)) % 100003; return WD[n % WD.length]; }
 function wordBox(w) { return `<div class="word">${h(w.w)}</div><div class="src">― ${h(w.src)}</div>`; }
@@ -254,7 +268,7 @@ VIEWS.home = () => {
 // ---------- 控え(バックアップ) ----------
 function backupOut() {
   const b = new Blob([JSON.stringify(S, null, 1)], {type: 'application/json'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'ブッダの言葉道場_控え_' + today() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'ブッダの言葉道場_控え_' + today() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 function backupIn(inp) {
   const f = inp.files[0]; if (!f) return;
@@ -264,7 +278,7 @@ function backupIn(inp) {
       const x = JSON.parse(r.result);
       if (!x || typeof x !== 'object' || Array.isArray(x) || !('qs' in x) || !('journal' in x)) throw 0;
       if (!confirm('今の記録を、控えの中身で置きかえます。よろしいですか？')) return;
-      S = fixS(x); srsSeedAll(); save(); go('home'); toast('控えから戻しました');
+      const nw = fixS(x); try { localStorage.setItem(KEY + '_before_restore', JSON.stringify(S)); } catch (e2) {} S = nw; srsSeedAll(); save(); go('home'); toast('控えから戻しました');
     } catch (err) { alert('このファイルは読めませんでした。'); }
     finally { inp.value = ''; }
   };
@@ -341,8 +355,10 @@ function showQ() {
    <div class="q">${h(q.q)}</div>
    ${QS.order.map((o, k) => `<button class="choice" id="ch${k}" onclick="answer(${k})">${h(o.t)}</button>`).join('')}
    <div id="res"></div></div>`;
+  QS.t = Date.now(); window.scrollTo(0, 0);
 }
 function answer(k) {
+  if (Date.now() - QS.t < 400) return; // 「次の問題」の2度押しで、次の問題に答えてしまわないように
   const q = QS.list[QS.i], right = QS.order[k].i === 0;
   QS.order.forEach((o, j) => { const b = document.getElementById('ch' + j); b.disabled = true; if (o.i === 0) b.classList.add('ok'); else if (j === k) b.classList.add('ng'); });
   const st = qStat(q); st.last = right ? 'ok' : 'ng'; if (right) { st.ok++; QS.ok++; } else { st.ng++; QS.ng.push(q); }

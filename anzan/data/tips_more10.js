@@ -274,7 +274,7 @@ T.push({id: 'm10_ry_matome', cat: 'ryori', t: 'まとめ買いの量は「1食�
     const head = `1人1回${g}gの${nm}を、${ppl}人で${days}日分${times > 1 ? `(1日${times}回)` : ''}`;
     if (d === 3) return fin({q: `${head}。何kg買う？`, a: gram / 1000, u: 'kg', tol: 0,
       bad: [{v: gram / 100, why: '1kgは1,000g。100で割ると10倍ずれる'}],
-      ex: `${g} × ${ppl} × ${days} × ${times} ＝ ${F(gram)}g\n÷1000 → ${F(gram / 1000)}kg`});
+      ex: `${g} × ${ppl} × ${days} × ${times} ＝ ${F(gram)}g\n÷1000 → ${gram / 1000}kg`});
     return fin({q: `${head}。何g買う？`, a: gram, u: 'g', tol: 0,
       bad: [{v: g * ppl, why: `それは1日分。${days}日分にする`}, {v: g * days, why: `それは1人分。${ppl}人分にする`}],
       ex: `${g} × ${ppl}人 ＝ ${F(g * ppl)}g(1日分)\n× ${days}日 ＝ ${F(gram)}g`});

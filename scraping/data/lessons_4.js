@@ -177,6 +177,7 @@ Crawl-delay: 2`],
 
  ['h','Pythonで「来ていいか」を確かめる'],
  ['p','Pythonには `urllib.robotparser`(robots.txt を読む道具)が最初から入っています。'],
+ ['warn','この道具は、途中の `*` や最後の `$` が入った行を正しく読めないことがあります。また、長い行ではなく先に書いてある行を使います。`*` や `$` がある時や、Allow と Disallow が重なる時は、自分の目でも確かめます。'],
  ['code', String.raw`from urllib import robotparser
 
 rp = robotparser.RobotFileParser()

@@ -367,7 +367,7 @@ with open("memo.txt", encoding="utf-8") as f:
  ['code', String.raw`import json
 import os
 
-FILE = "seen.json"
+FILE = "seen_py4.json"
 
 def load_seen():
     if not os.path.exists(FILE):      # 1回目はファイルが無い
@@ -408,7 +408,7 @@ with open("robots_copy.txt", "w", encoding="utf-8") as f:
 print("保存しました")`],
  ['code', String.raw`200
 保存しました`],
- ['list',['`my_code` フォルダに robots_copy.txt ができているか確かめる','上の seen.json のコードを2回動かし、2回目は「新しい!」が出ないことを確かめる','seen.json を消してもう一度動かすと、また全部「新しい!」になることを確かめる']],
+ ['list',['`my_code` フォルダに robots_copy.txt ができているか確かめる','上の seen_py4.json のコードを2回動かし、2回目は「新しい!」が出ないことを確かめる','seen.json を消してもう一度動かすと、また全部「新しい!」になることを確かめる']],
 
  ['h','よくあるまちがいと直し方'],
  ['table',[['こうなった','原因','直し方'],

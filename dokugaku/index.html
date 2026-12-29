@@ -72,7 +72,7 @@ table.t th,table.t td{border:1px solid var(--line);padding:6px 8px;text-align:le
 table.t th{background:var(--acc2);white-space:nowrap}
 .tw{overflow-x:auto}
 label.f{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
-input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{width:100%;font:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{width:100%;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 textarea{min-height:84px;resize:vertical}
 .entry{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}
 .entry dt{font-weight:700;color:var(--sub);font-size:13px}
@@ -168,7 +168,7 @@ try{
 // 中身の形をそろえる(読み込んだ時・控えから戻した時・他のタブから読み直した時に使う)
 function fixS(){
   ['read','sheets','q','timelog'].forEach(k=>{ if(!S[k] || typeof S[k]!=='object' || Array.isArray(S[k])) S[k]={}; });
-  ['log','review'].forEach(k=>{ if(!Array.isArray(S[k])) S[k]=[]; });
+  ['log','review'].forEach(k=>{ if(!Array.isArray(S[k])) S[k]=[]; S[k]=S[k].filter(x=>x && typeof x==='object'); });
 }
 fixS();
 // 他のタブ(独学道場を2つ開いた時)で保存されたら読み直す。古い中身で上書きしないように
@@ -181,6 +181,7 @@ window.addEventListener('storage', e=>{
 });
 if(NO_SAVE) LOAD_NOTE = '前の記録がうまく読めず、控えにも残せませんでした。前の記録を消さないように、今回は自動保存を止めています(このまま使えますが、閉じると今回の分は残りません)。';
 if(LOAD_NOTE) setTimeout(()=>alert(LOAD_NOTE), 500);
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); // 「戻る」で古い画面が復活した時は読み直す
 function save(){ if(NO_SAVE) return; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ alert('保存できませんでした(ブラウザの保存領域がいっぱいかもしれません)'); } }
 
 // ---------- 小道具 ----------
@@ -198,11 +199,11 @@ function sheetCount(n){ return (S.sheets[n]||[]).length; }
 // 音(タイマー用)
 let actx=null;
 // ボタンを押した時に音の準備だけしておく(押さずに鳴らそうとするとブラウザに止められるため)
-function unlockAudio(){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); }catch(e){} }
+function unlockAudio(){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state!=='running') actx.resume(); }catch(e){} }
 function beep(){
   try{
     actx = actx || new (window.AudioContext||window.webkitAudioContext)();
-    if(actx.state==='suspended') actx.resume();
+    if(actx.state!=='running') actx.resume();
     [0,0.35,0.7].forEach((d,i)=>{
       const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+d;
       o.frequency.value=[660,784,988][i]; o.type='sine';
@@ -230,6 +231,13 @@ function route(){
 }
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
 window.addEventListener('hashchange', route);
+// 開いたまま日付が変わったら、ホームを今日の内容に描き直す(タイマー中・書きかけの時はそのまま)
+let DAY = today();
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden || DAY===today() || TIMER || !/^#?(home)?$/.test(location.hash)) return;
+  if([...document.querySelectorAll('#main textarea,#main input[type=text]')].some(x=>x.value)) return;
+  DAY = today(); route();
+});
 
 // ---------- ホーム ----------
 function vHome(){
@@ -315,9 +323,9 @@ function vTech(n){
   if(tool) m.appendChild(tool);
   m.appendChild(sheetBox(t));
   if((t.quiz||[]).length){
-    const qc=card(`<h2>わかったかチェック(${t.quiz.length}問)</h2><div id="qz"></div>`);
+    const qc=card(`<h2>わかったかチェック(${t.quiz.filter(q=>q.a[0]!==t.name).length}問)</h2><div id="qz"></div>`);
     m.appendChild(qc);
-    t.quiz.forEach((q,j)=>$('#qz').appendChild(quizItem(q, n+'-'+j)));
+    t.quiz.forEach((q,j)=>{ if(q.a[0]!==t.name) $('#qz').appendChild(quizItem(q, n+'-'+j)); }); // 技法名を当てる問題は、このページでは答えが見えるので「問題」画面だけに出す
   }
   m.appendChild(card(`<div class="navrow">${prev?`<button class="btn sub" onclick="go('t=${prev.n}')">← ${prev.n}. ${esc(prev.name)}</button>`:'<span></span>'}
    <button class="btn sub" onclick="go('techs')">一覧</button>
@@ -331,8 +339,8 @@ function sheetBox(t){
    <div class="row" style="margin-top:10px"><button class="btn" id="ssave">日付をつけて保存</button><span class="small" id="smsg"></span></div>
    <h3>今までに書いたもの(${sheetCount(n)})</h3><div id="slist"></div>`);
   const f=$('#sf',c);
-  const draftKey='draft_'+n;
-  let draft={}; try{ draft=JSON.parse(sessionStorage.getItem(draftKey)||'{}'); }catch(e){}
+  const draftKey=KEY+'_draft_'+n;
+  let draft={}; try{ draft=JSON.parse(localStorage.getItem(draftKey)||'{}')||{}; }catch(e){}
   sh.fields.forEach(fd=>{
     const id='f_'+fd.k;
     let inp;
@@ -341,7 +349,7 @@ function sheetBox(t){
     else inp=`<input id="${id}" type="${fd.type==='number'?'number':'text'}" placeholder="${esc(fd.ph||'')}">`;
     f.insertAdjacentHTML('beforeend', `<label class="f" for="${id}">${esc(fd.label)}</label>${inp}`);
     const el=$('#'+id,f); if(draft[fd.k]!=null) el.value=draft[fd.k];
-    el.addEventListener('input',()=>{ draft[fd.k]=el.value; try{ sessionStorage.setItem(draftKey, JSON.stringify(draft)); }catch(e){} });
+    el.addEventListener('input',()=>{ draft[fd.k]=el.value; try{ localStorage.setItem(draftKey, JSON.stringify(draft)); }catch(e){} });
   });
   f.addEventListener('submit', e=>e.preventDefault());
   $('#ssave',c).addEventListener('click', ()=>{
@@ -349,7 +357,7 @@ function sheetBox(t){
     sh.fields.forEach(fd=>{ const x=$('#f_'+fd.k,f).value.trim(); v[fd.k]=x; if(x && fd.type!=='select') any=true; });
     if(!any){ $('#smsg',c).textContent='どこか1つは書いてから保存してください。'; return; }
     (S.sheets[n]=S.sheets[n]||[]).unshift({at:new Date().toISOString(), v});
-    save(); try{ sessionStorage.removeItem(draftKey); }catch(e){}
+    save(); try{ localStorage.removeItem(draftKey); }catch(e){}
     sh.fields.forEach(fd=>{ if(fd.type!=='select') $('#f_'+fd.k,f).value=''; });
     draft={}; $('#smsg',c).textContent='保存しました。'; drawList();
   });
@@ -409,7 +417,7 @@ function vQuiz(mode){
   const c=card(`<h2>${list.length}問</h2><div id="ql"></div><p id="score" class="sub"></p><div class="row"><button class="btn sub" onclick="go('quiz')">問題のトップへ</button><button class="btn" onclick="route()">もう一度</button></div>`);
   m.appendChild(c);
   let done=0, ok=0;
-  list.forEach(x=>{ const el=quizItem(x.q,x.key); el.insertAdjacentHTML('afterbegin',`<div class="small">技法${x.t.n} ${esc(x.t.name)}</div>`); $('#ql',c).appendChild(el); });
+  list.forEach(x=>{ const el=quizItem(x.q,x.key); el.insertAdjacentHTML('afterbegin',`<div class="small">${x.q.a[0]===x.t.name?'どの技法でしょう?':`技法${x.t.n} ${esc(x.t.name)}`}</div>`); $('#ql',c).appendChild(el); });
   c.addEventListener('answered',e=>{ done++; if(e.detail) ok++; $('#score',c).textContent=`${done}問中 ${ok}問 正解`+(done===list.length?(ok===list.length?' — 全問正解、すばらしい!':' — おつかれさまでした。まちがえた技法のページを読み直してみましょう'):''); });
 }
 
@@ -605,11 +613,11 @@ function vNotes(){
   m.appendChild(c3);
   $('#bk_out',c3).addEventListener('click',()=>{
     const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
-    const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='独学道場_控え_'+today()+'.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='独学道場_控え_'+today()+'.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   });
   $('#bk_in',c3).addEventListener('change',e=>{
     const f=e.target.files[0]; if(!f) return;
-    const r=new FileReader(); r.onload=()=>{ try{ const x=JSON.parse(r.result); if(!x||typeof x!=='object'||!('sheets' in x)) throw 0; if(!confirm('今の記録を、控えの中身で置きかえます。よろしいですか?')) return; S=Object.assign({read:{},sheets:{},q:{},log:[],review:[],timelog:{}},x); fixS(); save(); route(); }catch(err){ alert('このファイルは読めませんでした。'); } };
+    const r=new FileReader(); r.onload=()=>{ try{ const x=JSON.parse(r.result); if(!x||typeof x!=='object'||Array.isArray(x)||!('sheets' in x)) throw 0; if(!confirm('今の記録を、控えの中身で置きかえます。よろしいですか?')) return; try{ localStorage.setItem(KEY+'_before_restore', JSON.stringify(S)); }catch(e2){} S=Object.assign({read:{},sheets:{},q:{},log:[],review:[],timelog:{}},x); fixS(); save(); route(); }catch(err){ alert('このファイルは読めませんでした。'); } };
     r.readAsText(f);
   });
 }

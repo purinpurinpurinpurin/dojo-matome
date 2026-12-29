@@ -34,7 +34,7 @@ button{font:inherit;padding:8px 16px;border-radius:10px;border:0;background:#263
 <main>
 <div id="st" role="status">確認しています…</div>
 <div class="grid"><a class="app" href="sf6/index.html"><span>🥊</span><b>スト6道場</b><small>対策・問題・練習の記録</small></a><a class="app" href="goi/index.html"><span>🗣️</span><b>言い換え道場</b><small>語彙力をつける</small></a><a class="app" href="anzan/index.html"><span>🧮</span><b>暗算道場</b><small>生活で使う計算</small></a><a class="app" href="shikou/index.html"><span>🧠</span><b>考え方道場</b><small>考える型を練習する</small></a><a class="app" href="ryouri/index.html"><span>🍳</span><b>料理段取り道場</b><small>割合と段取りを覚える</small></a><a class="app" href="dokugaku/index.html"><span>📚</span><b>独学道場</b><small>学び方の技法</small></a><a class="app" href="scraping/index.html"><span>🕸️</span><b>スクレイピング道場</b><small>講座と問題</small></a><a class="app" href="ijin/index.html"><span>🔥</span><b>偉人のやる気道場</b><small>やる気が出ない時に</small></a><a class="app" href="buddha/index.html"><span>🪷</span><b>ブッダの言葉道場</b><small>今日の言葉と練習</small></a><a class="app" href="kinshu/index.html"><span>🍵</span><b>禁酒道場</b><small>飲みたくなった時に</small></a><a class="app" href="diet/index.html"><span>⚖️</span><b>ダイエット記録</b><small>体重と習慣の記録</small></a><a class="app" href="pomodoro/index.html"><span>🍅</span><b>ポモドーロタイマー</b><small>25分集中する</small></a></div>
-<p class="note">記録はこのスマホの中だけに残ります。PC版の記録とは別々です。機種変更の前などは、各アプリの「控え」を保存してください。</p>
+<p class="note">記録はこのスマホの中だけに残ります。PC版の記録とは別々です。機種変更の前などは、各アプリの「控え」を保存してください(偉人のやる気道場とスクレイピング道場には、まだ控えの機能がありません)。</p>
 </main>
 <script>
 const st = document.getElementById('st');
@@ -59,11 +59,20 @@ async function download() {
       }
       step(); } };
     await Promise.all([work(), work(), work()]);
+    // 目次(どのファイルがどれか)が消えていた時のために、目次も入れ直す
+    await (await caches.open('matome-meta')).put(new URL('__m/' + j.v, key('')).href.replace('__f/__m', '__m'), new Response(JSON.stringify(j.files)));
     await register();
   } catch (e) {
     st.innerHTML = '<b>保存が途中で止まりました。</b><br>電波のいい所で、もう一度押してください。続きから始まります。<br><button id="again">続きを保存する</button>';
     document.getElementById('again').onclick = download;
   }
+}
+// 保存した物が本当に端末に残っているか(空き容量が少ない時などに、スマホが勝手に消すことがある)
+async function allThere() {
+  const m = await caches.open('matome-meta'), ks = await m.keys(); if (!ks.length) return false;
+  const have = new Set((await (await caches.open('matome-files')).keys()).map(r => r.url));
+  for (const k of ks) if (Object.values(await (await m.match(k)).json()).every(h => have.has(key(h)))) return true;
+  return false;
 }
 async function register() {
   const r = await navigator.serviceWorker.register('sw.js');
@@ -76,7 +85,8 @@ async function register() {
   if (!('serviceWorker' in navigator) || !window.caches) { st.textContent = 'このブラウザでは、電波なしの保存が使えません。'; return; }
   const reg = await navigator.serviceWorker.getRegistration('./');
   if (reg && reg.active && reg.active.scriptURL === new URL('sw.js', location.href).href) {
-    ready(); reg.update().catch(() => {});
+    if (await allThere().catch(() => true)) ready(); else await download();
+    reg.update().catch(() => {});
     let had = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) st.textContent = '✨ 新しい版になりました。開き直すと反映されます'; had = true; });
     return;

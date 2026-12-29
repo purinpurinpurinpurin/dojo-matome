@@ -96,7 +96,7 @@ const LV_NAME = ['まだ', '読んだ', 'わかった', '使えた', '身につ�
 const OK_LINES = ['正解! よく見抜けたね', 'その通り! いい感じ', '正解! しっかり身についてきたね', 'お見事!', '正解! その調子'];
 const NG_LINES = ['おしい! ここで覚えれば大丈夫', 'おしい! 次はきっとわかるよ', 'いい線いってたよ。答えはこちら', 'まちがえた所が一番のびる所だよ'];
 // 場面クイズで、まぎらわしいので選択肢に並べない組み合わせ
-const NEAR_LIST = [['logical','critical'],['logical','naze'],['critical','sowhat'],['naze','tree'],['design','pdca'],['design','hypothesis'],['pdca','hypothesis'],['abstract','backcast'],['abstract','analogy'],['abstract','induction'],['strategy','lateral'],['strategy','swot'],['strategy','both'],['system','naze'],['eisenhower','mece'],['eisenhower','tree'],['framework','5w1h'],['framework','swot'],['framework','pdca'],['expected','logical'],['hypothesis','induction'],['lateral','logical'],['lateral','analogy'],['backcast','tree'],['abstract','sowhat'],['system','tree'],['eisenhower','strategy'],['analogy','induction'],['pyramid','logical'],['framework','eisenhower'],['framework','pyramid']];
+const NEAR_LIST = [['logical','critical'],['logical','naze'],['critical','sowhat'],['naze','tree'],['design','pdca'],['design','hypothesis'],['pdca','hypothesis'],['abstract','backcast'],['abstract','analogy'],['abstract','induction'],['strategy','lateral'],['strategy','swot'],['strategy','both'],['system','naze'],['eisenhower','mece'],['eisenhower','tree'],['framework','5w1h'],['framework','swot'],['framework','pdca'],['expected','logical'],['hypothesis','induction'],['lateral','logical'],['lateral','analogy'],['backcast','tree'],['abstract','sowhat'],['system','tree'],['eisenhower','strategy'],['analogy','induction'],['pyramid','logical'],['framework','eisenhower'],['framework','pyramid'],['framework','mece'],['5w1h','mece'],['sowhat','naze']];
 const NEAR = {}; NEAR_LIST.forEach(([a, b]) => { (NEAR[a] = NEAR[a] || []).push(b); (NEAR[b] = NEAR[b] || []).push(a); });
 const RANKS = [
   {n:'10級', t:['name','mean'], c:10, p:8},
@@ -147,6 +147,12 @@ try {
 let SAVE_WARNED = false;
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { if (!SAVE_WARNED) { SAVE_WARNED = true; alert('記録を保存できませんでした(空き容量が少ないかもしれません)。ノートは「記録をファイルに保存」で控えてください'); } } }
 if (LOAD_NOTE) setTimeout(() => alert(LOAD_NOTE), 500);
+// 同じアプリを2つ開いた時、古い中身で上書きしないように、もう片方の保存を読み直す
+window.addEventListener('storage', e => {
+  if (e.key !== KEY || !e.newValue) return;
+  try { const s = JSON.parse(e.newValue); if (s && typeof s === 'object' && !Array.isArray(s)) S = fixS(s); } catch (_) {}
+});
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); // 「戻る」で古い画面が復活した時は読み直す
 
 // ---------- 小道具 ----------
 function h(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -183,7 +189,15 @@ function todayMethod() {
   return M[s % M.length];
 }
 const app = document.getElementById('app');
-function go(screen, arg) { window.scrollTo(0, 0); (SCREENS[screen] || SCREENS.home)(arg); }
+function go(screen, arg) { window.scrollTo(0, 0); (SCREENS[screen] || SCREENS.home)(arg); if (!SCREENS[screen] || screen === 'home') { HOME_EL = app.firstElementChild; DAY = today(); } }
+// 開いたまま日付が変わったら、ホームを今日の内容に描き直す(何か書きかけの時はそのまま)
+let DAY = today(), HOME_EL = null;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || DAY === today()) return;
+  if (!HOME_EL || !HOME_EL.isConnected) return;
+  if ([...app.querySelectorAll('textarea,input[type=text]')].some(x => x.value)) return;
+  DAY = today(); go('home');
+});
 const SCREENS = {};
 
 // ---------- ホーム ----------
@@ -389,8 +403,10 @@ function showQ() {
     <div id="choices">${q.choices.map((c, i) => `<button class="choice" onclick="answer(${i})">${h(c.label)}</button>`).join('')}</div>
     <div id="res"></div>
   </div>`;
+  Q.t = Date.now(); window.scrollTo(0, 0);
 }
 function answer(i) {
+  if (Date.now() - Q.t < 400) return; // 「次へ」の2度押しで、次の問題に答えてしまわないように
   if (Q.answered) return; Q.answered = true;
   const q = Q.list[Q.i]; const c = q.choices[i]; const m = BY[q.m];
   const btns = document.querySelectorAll('#choices .choice');
@@ -704,7 +720,7 @@ function exportData() {
   const blob = new Blob([JSON.stringify(S, null, 1)], {type:'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = '考え方道場_記録_' + today() + '.json'; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 function importData(inp) {
   const f = inp.files[0]; if (!f) return;

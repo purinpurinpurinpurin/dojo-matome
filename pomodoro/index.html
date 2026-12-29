@@ -71,6 +71,7 @@ dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);co
 dialog::backdrop{background:rgba(0,0,0,.35)}
 .note{display:none;background:#fff4c2;color:#3d3200;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}
 .note.show{display:block}
+#audioNote{position:fixed;left:8px;right:8px;bottom:8px;margin:0;z-index:20;pointer-events:none}
 body.flash{animation:flash 1s ease-in-out 4}
 @keyframes flash{50%{background:var(--accent)}}
 .small{font-size:13px;color:var(--sub)}
@@ -210,6 +211,12 @@ function applyStored(s){
   db.records = (s.records && typeof s.records==='object' && !Array.isArray(s.records)) ? s.records : {};
   Object.assign(db.state, (s.state && typeof s.state==='object') ? s.state : {});
   db.task = typeof s.task==='string' ? s.task : '';
+  // 形のくずれた値は、はじめの値に戻す(画面が動かなくなるのを防ぐ)
+  const g = db.settings, t = db.state;
+  for(const [k,d,lo] of [['work',25,1],['short',5,1],['long',15,1],['every',4,1],['vol',70,0]]){ const n = Number(g[k]); g[k] = (g[k] !== null && g[k] !== '' && isFinite(n) && n >= lo) ? n : d; }
+  if(!Object.prototype.hasOwnProperty.call(NAMES, t.phase)){ t.phase = 'work'; t.running = false; t.remain = g.work*60000; }
+  for(const k of ['done','endAt','remain']) if(!isFinite(Number(t[k])) || Number(t[k]) < 0) t[k] = 0; else t[k] = Number(t[k]);
+  for(const k of Object.keys(db.records)){ const x = db.records[k]; if(!x || typeof x!=='object') delete db.records[k]; else { x.n = Number(x.n)||0; x.min = Number(x.min)||0; if(!x.tasks || typeof x.tasks!=='object') x.tasks = {}; } }
   return true;
 }
 try{
@@ -260,7 +267,7 @@ function ensureAudio(){
       master.connect(comp); comp.connect(ctx.destination);
       setVol();
     }
-    if(ctx.state === 'suspended') ctx.resume().then(()=>{ hideNote(); arm(); });
+    if(ctx.state !== 'running') ctx.resume().then(()=>{ hideNote(); arm(); });
   }catch(e){}
 }
 function setVol(){ if(master) master.gain.value = (se.vol/100) * 2.6; }  // 2026-12-21 音量を大きく(前は0.9)
@@ -555,12 +562,14 @@ $('testSound').addEventListener('click', ()=>{ ensureAudio(); setTimeout(()=>chi
 $('resetSet').addEventListener('click', ()=>{ st.done = 0; if(!st.running){ st.phase='work'; st.remain=durMs('work'); } save(); render(); });
 $('clearLog').addEventListener('click', ()=>{ if(confirm('今までの記録を全部消します。よろしいですか？')){ db.records = {}; save(); renderLog(); } });
 $('miniBtn').addEventListener('click', openMini);
+if(/iPhone|iPad|Android/.test(navigator.userAgent)) $('miniBtn').style.display = 'none'; // スマホでは小窓が使えない
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); // 「戻る」で古い画面が復活した時は読み直す
 $('alarmStop').addEventListener('click', stopAlarm);
 function todayStr(){ return dayKey(Date.now()); }
 $('backupOut').addEventListener('click', ()=>{
   const b = new Blob([JSON.stringify(db, null, 1)], {type:'application/json'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'ポモドーロ_控え_' + todayStr() + '.json'; a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  setTimeout(()=>URL.revokeObjectURL(a.href), 60000);
 });
 $('backupIn').addEventListener('change', e=>{
   const inp = e.target, f = inp.files[0]; if(!f) return;
@@ -571,6 +580,7 @@ $('backupIn').addEventListener('change', e=>{
       if(!x || typeof x !== 'object' || !x.records || typeof x.records !== 'object' || Array.isArray(x.records)) throw 0;
       if(!confirm('今の記録と設定を、控えの中身で置きかえます。よろしいですか？')) return;
       stopAlarm(); cancelChime();
+      try{ localStorage.setItem(KEY+'_before_restore', JSON.stringify(db)); }catch(e2){}
       applyStored(x); st.running = false; if(!(st.remain > 0)) st.remain = durMs(st.phase);
       save(); $('task').value = db.task; render(); renderLog(); openSettings(); alert('控えから戻しました');
     }catch(err){ alert('このファイルは読めませんでした。'); }
@@ -586,7 +596,7 @@ document.addEventListener('keydown', e=>{
     e.preventDefault(); toggle();
   }
 });
-document.addEventListener('pointerdown', ()=>{ if(ctx && ctx.state==='suspended') ensureAudio(); else if(!ctx && st.running){ ensureAudio(); arm(); hideNote(); } });
+document.addEventListener('pointerdown', ()=>{ if(ctx && ctx.state!=='running') ensureAudio(); else if(!ctx && st.running){ ensureAudio(); arm(); hideNote(); } });
 document.addEventListener('visibilitychange', tick);
 // 他のタブで保存されたら読み直す(記録や設定を古い中身で上書きしないように)
 window.addEventListener('storage', e=>{

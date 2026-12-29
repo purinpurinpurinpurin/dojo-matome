@@ -118,7 +118,7 @@ function load(){
   try{ raw = localStorage.getItem(KEY); }
   catch(e){ LOAD_PROBLEM = {key:null}; return defaults(); }
   if(raw === null) return defaults(); // はじめて使う時
-  try{ const s = JSON.parse(raw); if(s && typeof s==='object' && s.start) return Object.assign(defaults(), s); }catch(e){}
+  try{ const s = JSON.parse(raw); if(s && typeof s==='object' && s.start){ const o=Object.assign(defaults(), s); if(!(o.plan in PLANS)) o.plan=defaults().plan; return o; } }catch(e){}
   // 記録はあるのに読めない → 消さずに別のキーへ退避する
   const d=new Date(), p=n=>String(n).padStart(2,'0');
   const bk = KEY+'_broken_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());
@@ -128,9 +128,15 @@ function load(){
 }
 let S = load();
 function save(){
-  if(LOAD_PROBLEM && !LOAD_PROBLEM.key){ alert('前の記録が読めず、退避もできなかったので、上書きしないように保存を止めています。このままアプリを閉じて、相談してください。'); return; }
-  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ alert('保存できませんでした'); }
+  if(LOAD_PROBLEM && !LOAD_PROBLEM.key){ alert('前の記録が読めず、退避もできなかったので、上書きしないように保存を止めています。このままアプリを閉じて、相談してください。'); return false; }
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }catch(e){ alert('保存できませんでした'); return false; }
 }
+// 同じアプリを2つ開いた時、古い中身で上書きしないように、もう片方の保存を読み直す
+window.addEventListener('storage', e => {
+  if (e.key !== KEY || !e.newValue) return;
+  try { const s = JSON.parse(e.newValue); if (s && typeof s === 'object' && !Array.isArray(s)) S = Object.assign(defaults(), s); } catch (_) {}
+});
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); // 「戻る」で古い画面が復活した時は読み直す
 // 控えファイルの中身を確かめる(おかしければ ok:false と理由)
 function checkBackup(text){
   let d; try{ d=JSON.parse(text); }catch(e){ return {ok:false, why:'ファイルの中身が控えの形(JSON)になっていません'}; }
@@ -150,6 +156,8 @@ function checkBackup(text){
     if(l.c!==undefined && (typeof l.c!=='object' || l.c===null)) return {ok:false, why:k+' のチェックの形がおかしいです'};
   }
   if(d.goals!==undefined && (typeof d.goals!=='object' || d.goals===null)) return {ok:false, why:'目標の形がおかしいです'};
+  if(d.plan!==undefined && !Object.prototype.hasOwnProperty.call(PLANS, d.plan)) return {ok:false, why:'目標の種類がおかしいです'};
+  if(d.ends!==undefined && !(d.ends && isDate(d.ends.d6) && isDate(d.ends.d26))) return {ok:false, why:'目標の日がおかしいです'};
   return {ok:true, d:d, n:days.length};
 }
 function brokenKeys(){ const a=[]; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.indexOf(KEY+'_broken_')===0) a.push(k); } }catch(e){} return a.sort(); }
@@ -182,7 +190,8 @@ function planW(planId, s){ // 予定の線が無い時は null
   return S.goals[planId];
 }
 function weights(){ // [[date,w]] 開始日+記録 (日付順)
-  const arr=[[S.start.date,S.start.w]];
+  const l0=S.logs[S.start.date]; // はじめの日に記録があれば、そちらを使う
+  const arr=[[S.start.date, l0&&typeof l0.w==='number'?l0.w:S.start.w]];
   Object.keys(S.logs).sort().forEach(d=>{ const w=S.logs[d].w; if(typeof w==='number' && d!==S.start.date) arr.push([d,w]); });
   return arr.sort((a,b)=>a[0]<b[0]?-1:1);
 }
@@ -195,7 +204,15 @@ function recentAvg(){ // 直近3回の平均(日ごとの上下をならす)
 const V = {};
 let cur = 'today';
 let shownDay = todayStr();
-function show(v){ cur=v; shownDay=todayStr(); document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===v)); document.getElementById('main').innerHTML=''; V[v](document.getElementById('main')); window.scrollTo(0,0); }
+let dirty = false; // 今日の画面に書きかけがあるか
+function show(v, fresh){
+  // 書きかけのまま目標を切りかえたり日付が変わったりしても、書いた物を消さない
+  const g=id=>document.getElementById(id);
+  const keep = (!fresh && dirty && cur==='today' && v==='today' && g('w')) ? {w:g('w').value, memo:g('memo').value, sick:g('sick').checked, ck:[...document.querySelectorAll('#ck input')].map(i=>i.checked)} : null;
+  draw(v); dirty = !!keep;
+  if(keep){ g('w').value=keep.w; g('memo').value=keep.memo; g('sick').checked=keep.sick; document.querySelectorAll('#ck input').forEach((i,n)=>{ i.checked=keep.ck[n]; }); }
+}
+function draw(v){ cur=v; shownDay=todayStr(); document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===v)); document.getElementById('main').innerHTML=''; V[v](document.getElementById('main')); window.scrollTo(0,0); }
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible' && todayStr()!==shownDay) show(cur); }); // 画面に戻った時、日付が変わっていたら描き直す
 document.getElementById('nav').addEventListener('click', e=>{ const b=e.target.closest('button'); if(b) show(b.dataset.v); });
 function el(html){ const t=document.createElement('div'); t.innerHTML=html; return t.firstElementChild; }
@@ -251,15 +268,17 @@ V.today = (m)=>{
     <div class="row" style="margin-top:10px"><button class="btn" id="sv">記録する</button><span id="done" class="small"></span></div>
   </div>`);
   m.appendChild(card);
+  card.addEventListener('input', ()=>{ dirty=true; });
   card.querySelector('#sv').onclick=()=>{
     const t=todayStr(); // 押した時の日付で記録する(画面を開いたまま日付が変わっても今日の分になる)
     const v=parseFloat(card.querySelector('#w').value);
     const rec = S.logs[t] || {c:{}};
     if(!isNaN(v)){ if(v<30||v>150){ alert('体重の数字を確かめてください'); return; } rec.w=Math.round(v*10)/10; }
+    else delete rec.w; // 空にして記録したら、体重だけ消す
     rec.sick = card.querySelector('#sick').checked;
     rec.c = {}; card.querySelectorAll('#ck input').forEach(i=>{ if(i.checked) rec.c[i.dataset.h]=true; });
     rec.memo = card.querySelector('#memo').value;
-    S.logs[t]=rec; save(); show('today');
+    S.logs[t]=rec; if(!save()) return; show('today', true);
     setTimeout(()=>{ const d=document.getElementById('done'); if(d) d.textContent='記録しました。おつかれさまです！'; },0);
   };
   card.querySelector('#sick').onchange=()=>{ if(card.querySelector('#sick').checked) alert('体調が悪い日は、筋トレは休んで、夜もおかゆやうどんを少し食べてOKです。治すのが先です。'); };
@@ -380,6 +399,7 @@ V.list = (m)=>{
   m.appendChild(c);
   c.querySelector('#pa').onclick=()=>{ const d=c.querySelector('#pd').value, w=parseFloat(c.querySelector('#pw').value);
     if(!d||isNaN(w)||w<30||w>150){ alert('日付と体重を確かめてください'); return; }
+    if(d>todayStr()||d<S.start.date){ alert('日付は、はじめの日('+md(S.start.date)+')から今日までにしてください'); return; }
     S.logs[d]=Object.assign(S.logs[d]||{c:{}}, {w:Math.round(w*10)/10}); save(); show('list'); };
 };
 
@@ -431,12 +451,14 @@ V.train = (m)=>{
   const c=el(`<div class="card"><h2>休けいタイマー</h2><div class="row"><div class="big" id="tm">1:00</div><button class="btn" id="ts">1分はかる</button><button class="btn sub" id="tp">30秒(プランク)</button></div></div>`);
   m.appendChild(c);
   let iv=null;
-  const run=(sec)=>{ clearInterval(iv); let s=sec; const tm=c.querySelector('#tm');
+  const run=(sec)=>{ clearInterval(iv); readyBeep(); const end=Date.now()+sec*1000; let s=sec; const tm=c.querySelector('#tm');
     const draw=()=>tm.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); draw();
-    iv=setInterval(()=>{ s--; draw(); if(s<=0){ clearInterval(iv); tm.textContent='おわり！'; beep(); } },1000); };
+    iv=setInterval(()=>{ if(!tm.isConnected){ clearInterval(iv); return; } s=Math.max(0, Math.ceil((end-Date.now())/1000)); draw(); if(s<=0){ clearInterval(iv); tm.textContent='おわり！'; beep(); } },250); };
   c.querySelector('#ts').onclick=()=>run(60); c.querySelector('#tp').onclick=()=>run(30);
 };
-function beep(){ try{ const a=new AudioContext(), o=a.createOscillator(); o.frequency.value=880; o.connect(a.destination); o.start(); o.stop(a.currentTime+0.4); }catch(e){} }
+let AC=null; // 音はボタンを押した時に準備しておく(スマホでは後から作ると鳴らないため)
+function readyBeep(){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state!=='running') AC.resume(); }catch(e){} }
+function beep(){ try{ readyBeep(); const a=AC, o=a.createOscillator(); o.frequency.value=880; o.connect(a.destination); o.start(); o.stop(a.currentTime+0.4); }catch(e){} }
 
 // ===== 風邪の時 =====
 V.sick = (m)=>{
@@ -468,7 +490,7 @@ V.setting = (m)=>{
     <p class="small">記録はこのスマホの中だけに入っています。ときどき控えを保存しておくと安心です。</p>
     <div class="row"><button class="btn sub" id="ex">控えを保存する</button><label class="btn sub" style="display:inline-block">控えから戻す<input type="file" id="im" accept=".json" style="display:none"></label></div></div>`);
   m.appendChild(b);
-  b.querySelector('#ex').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'})); a.download='ダイエット記録_控え_'+todayStr()+'.json'; a.click(); };
+  b.querySelector('#ex').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.assign({}, S, {ends:{d6:PLANS.d6.end, d26:PLANS.d26.end}}),null,1)],{type:'application/json'})); a.download='ダイエット記録_控え_'+todayStr()+'.json'; a.click(); };
   b.querySelector('#im').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; f.text().then(t=>{
     const r=checkBackup(t);
     if(!r.ok){ alert('この控えは使えないので、置きかえませんでした。今の記録はそのままです。\n\n理由: '+r.why); return; }

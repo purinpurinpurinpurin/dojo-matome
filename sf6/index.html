@@ -127,6 +127,7 @@ function fixS(raw) {
   o.cur = isO(o.cur) ? fixSession(o.cur) : null;
   for (const k of Object.keys(o.drills)) { const d = o.drills[k]; o.drills[k] = isO(d) ? {times: Number(d.times) || 0, pass: String(d.pass || '')} : {times:0, pass:''}; }
   for (const k of Object.keys(o.mu)) { if (!isO(o.mu[k])) delete o.mu[k]; }
+  for (const m of [o.my, ...Object.values(o.mu)]) for (const k of Object.keys(m)) if (typeof m[k] !== 'string') m[k] = typeof m[k] === 'number' ? String(m[k]) : '';
   o.srs = srsFixAll(o.srs, o.qs, today());
   return o;
 }
@@ -187,6 +188,12 @@ try {
 let SAVE_WARNED = false;
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { if (!SAVE_WARNED) { SAVE_WARNED = true; alert('記録を保存できませんでした。'); } } }
 if (LOAD_NOTE) setTimeout(() => alert(LOAD_NOTE), 500);
+// 同じアプリを2つ開いた時、古い中身で上書きしないように、もう片方の保存を読み直す
+window.addEventListener('storage', e => {
+  if (e.key !== KEY || !e.newValue) return;
+  try { const s = JSON.parse(e.newValue); if (s && typeof s === 'object' && !Array.isArray(s)) S = fixS(s); } catch (_) {}
+});
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); // 「戻る」で古い画面が復活した時は読み直す
 
 // ---------- 小道具 ----------
 function h(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -197,7 +204,15 @@ function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { co
 const app = document.getElementById('app');
 function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.tm); toast.tm = setTimeout(() => t.classList.remove('on'), 1800); }
 function tbl(rows) { return '<table><tr>' + rows[0].map(c => `<th>${h(c)}</th>`).join('') + '</tr>' + rows.slice(1).map(r => '<tr>' + r.map(c => `<td>${h(c)}</td>`).join('') + '</tr>').join('') + '</table>'; }
-function go(v, a) { window.scrollTo(0, 0); (VIEWS[v] || VIEWS.home)(a); badge(); }
+function go(v, a) { window.scrollTo(0, 0); (VIEWS[v] || VIEWS.home)(a); badge(); if (!VIEWS[v] || v === 'home') { HOME_EL = app.firstElementChild; DAY = today(); } }
+// 開いたまま日付が変わったら、ホームを今日の内容に描き直す(何か書きかけの時はそのまま)
+let DAY = today(), HOME_EL = null;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || DAY === today()) return;
+  if (!HOME_EL || !HOME_EL.isConnected) return;
+  if ([...app.querySelectorAll('textarea,input[type=text]')].some(x => x.value)) return;
+  DAY = today(); go('home');
+});
 function badge() { document.getElementById('sbadge').style.display = S.cur ? '' : 'none'; }
 function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
 
@@ -283,7 +298,7 @@ VIEWS.setup = (first) => {
    <p class="muted">ランクはキャラごとなので、マスターを目指すキャラを1人。</p>
    <h3>② 操作タイプ</h3><select id="fo"><option value="">えらぶ</option>${['モダン','クラシック'].map(x => `<option ${(S.ctrl || 'クラシック') === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
    <h3>③ そのキャラの今のランク</h3><select id="fr"><option value="-1">えらぶ</option>${RANKS.map((r, i) => `<option value="${i}" ${S.rank === i ? 'selected' : ''}>${h(r)}</option>`).join('')}</select>
-   <div style="margin-top:14px"><button class="main-btn" onclick="saveSetup()">これで決定</button>${first ? '' : `<button class="sub-btn" onclick="go('home')">もどる</button>`}</div></div>`;
+   <div style="margin-top:14px"><button class="main-btn" onclick="saveSetup()">これで決定</button>${first ? '' : `<button class="sub-btn" onclick="go('home')">もどる</button>`}${first ? '<label class="sub-btn">控えから戻す<input type="file" accept=".json" style="display:none" onchange="backupIn(this)"></label>' : ''}</div></div>`;
   if (!first && S.rankLog.length) html += `<div class="card"><h3 style="margin-top:0">ランクの記録</h3>${tbl([['日付', 'ランク']].concat(S.rankLog.slice().reverse().map(x => [x.date, rankName(x.rank)])))}</div>`;
   app.innerHTML = html;
 };
@@ -340,6 +355,10 @@ function startSession() {
 }
 VIEWS.session = () => {
   const c = S.cur; if (!c) return go('home');
+  if (c.date !== today()) {
+    if (c.w + c.l || c.memo || Object.keys(c.tags).length) S.sessions.push(c);
+    S.cur = null; save(); toast('前の日の練習は、その日の分として記録しました'); return go('home');
+  }
   let html = `<div class="card"><h2>🔥 今日の練習</h2><div class="row"><span class="tag">${h(c.date)}</span><span class="tag">${h(c.chara)}</span></div>
    ${c.theme ? `<div class="theme">🎯 今週のテーマ:<b>${h(c.theme)}</b></div>` : ''}
    <h3>流れ</h3>${ROUTINE.map((r, i) => `<label class="chk"><input type="checkbox" ${c.steps[i] ? 'checked' : ''} onchange="S.cur.steps[${i}]=this.checked;save()"><b>${h(r.t)}</b>(${r.min}分)<br><span class="muted" style="margin-left:34px">${h(r.d)}</span></label>`).join('')}</div>`;
@@ -501,7 +520,7 @@ function delMu() { if (confirm(MU_CUR + 'の対策メモを消します')) { del
 // ---------- 控え(バックアップ) ----------
 function backupOut() {
   const b = new Blob([JSON.stringify(S, null, 1)], {type: 'application/json'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'スト6道場_控え_' + today() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'スト6道場_控え_' + today() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 function backupIn(inp) {
   const f = inp.files[0]; if (!f) return;
@@ -511,7 +530,7 @@ function backupIn(inp) {
       const x = JSON.parse(r.result);
       if (!isO(x) || !('qs' in x) || !('sessions' in x)) throw 0;
       if (!confirm('今の記録を、控えの中身で置きかえます。よろしいですか？')) return;
-      S = fixS(x); save(); go('home'); toast('控えから戻しました');
+      const nw = fixS(x); try { localStorage.setItem(KEY + '_before_restore', JSON.stringify(S)); } catch (e2) {} S = nw; save(); go('home'); toast('控えから戻しました');
     } catch (err) { alert('このファイルは読めませんでした。'); }
     finally { inp.value = ''; }
   };
@@ -580,8 +599,10 @@ function showQ() {
    <div class="q">${h(q.q)}</div>
    ${QS.order.map((o, k) => `<button class="choice" id="ch${k}" onclick="answer(${k})">${h(o.t)}</button>`).join('')}
    <div id="res"></div></div>`;
+  QS.t = Date.now(); window.scrollTo(0, 0);
 }
 function answer(k) {
+  if (Date.now() - QS.t < 400) return; // 「次の問題」の2度押しで、次の問題に答えてしまわないように
   const q = QS.list[QS.i], right = QS.order[k].i === 0;
   QS.order.forEach((o, j) => { const b = document.getElementById('ch' + j); b.disabled = true; if (o.i === 0) b.classList.add('ok'); else if (j === k) b.classList.add('ng'); });
   const st = qStat(q); st.last = right ? 'ok' : 'ng'; if (right) { st.ok++; QS.ok++; } else { st.ng++; QS.ng.push(q); }

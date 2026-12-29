@@ -55,7 +55,7 @@ add({id: 'm18_ry_kata_maru', t: '丸い型の大きさが変わったら、分�
     const a = x * k;
     return fin({q: `直径${s}cmの丸い型のレシピで、${it}は${x}g。直径${b}cmの型(高さは同じ)で作るなら何g？(整数でOK)`, a, u: 'g', tol: Math.max(1, rel(a, 1)),
       bad: [{v: x * b / s, why: `直径の比(${F(b / s)}倍)だけかけるのは変な型。面積なので比を2回かける`}],
-      ex: `直径の比: ${b} ÷ ${s} ＝ ${F(r2(b / s))}${Number.isInteger(b * 100 / s) ? '' : '…'}\n面積の比: (${b}×${b})÷(${s}×${s}) ＝ ${b * b}÷${s * s} ${Number.isInteger(b * b * 100 / (s * s)) ? '＝' : '≒'} ${F(r2(k))}倍\n${x} × ${F(r2(k))} ${Number.isInteger(a) ? '＝' : '≒'} ${F(r1(a))}g`});
+      ex: `直径の比: ${b} ÷ ${s} ＝ ${F(r2(b / s))}${Number.isInteger(b * 100 / s) ? '' : '…'}\n面積の比: (${b}×${b})÷(${s}×${s}) ＝ ${b * b}÷${s * s} ${Number.isInteger(b * b * 100 / (s * s)) ? '＝' : '≒'} ${F(r2(k))}倍\n${x} × ${F(r2(k))} ${Math.abs(r2(k) - k) < 1e-9 && Number.isInteger(a) ? '＝' : '≒'} ${F(r1(a))}g`});
   }});
 
 // 4 四角い型
@@ -297,7 +297,7 @@ add({id: 'm18_ry_chomi_1kai_nedan', t: '調味料1回分の値段は「1本の�
       const a = X * u / V;
       return fin({q: `${F(V)}mlで${F(X)}円の調味料を、1回に${u}ml使う。1回分は何円？`, a, u: '円', tol: d === 1 ? 0 : 0.5,
         bad: [{v: X / u, why: '値段を1回の量で割るのは変な型。1mlの値段×使う量'}],
-        ex: `1mlの値段: ${F(X)} ÷ ${F(V)} ＝ ${F(X / V)}円\n${F(X / V)} × ${u} ＝ ${F(a)}円`});
+        ex: `値段 × 量 ÷ 容量\n${F(X)} × ${u} ÷ ${F(V)} ＝ ${F(a)}円`});
     }, p => d === 1 ? Number.isInteger(p.a) : Number.isInteger(p.a * 10));
   }});
 

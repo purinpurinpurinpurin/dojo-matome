@@ -129,6 +129,12 @@ let SAVE_WARNED = false;
 function save() { if (NO_SAVE) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { if (!SAVE_WARNED) { SAVE_WARNED = true; alert('記録を保存できませんでした。'); } } }
 if (NO_SAVE) LOAD_NOTE = '前の記録がうまく読めず、控えにも残せませんでした。前の記録を消さないように、今回は自動保存を止めています(このまま使えますが、閉じると今回の分は残りません)。';
 if (LOAD_NOTE) setTimeout(() => alert(LOAD_NOTE), 500);
+// 同じアプリを2つ開いた時、古い中身で上書きしないように、もう片方の保存を読み直す
+window.addEventListener('storage', e => {
+  if (e.key !== KEY || !e.newValue) return;
+  try { const s = JSON.parse(e.newValue); if (s && typeof s === 'object' && !Array.isArray(s)) S = fixS(s); } catch (_) {}
+});
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); // 「戻る」で古い画面が復活した時は読み直す
 
 // ---------- 小道具 ----------
 function h(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -141,7 +147,15 @@ function toast(msg) { const t = document.getElementById('toast'); t.textContent 
 function tbl(rows) { return '<table><tr>' + rows[0].map(c => `<th>${h(c)}</th>`).join('') + '</tr>' + rows.slice(1).map(r => '<tr>' + r.map(c => `<td>${h(c)}</td>`).join('') + '</tr>').join('') + '</table>'; }
 let TIMER = null;
 // 15分タイマーは、ほかの画面に移っても止めない(終わる時刻を覚えておいて、残りを計算する)
-function go(v, a) { window.scrollTo(0, 0); (VIEWS[v] || VIEWS.home)(a); if (TIMER_END) tickTimer(); }
+function go(v, a) { window.scrollTo(0, 0); (VIEWS[v] || VIEWS.home)(a); if (TIMER_END) tickTimer(); if (!VIEWS[v] || v === 'home') { HOME_EL = app.firstElementChild; DAY = today(); } }
+// 開いたまま日付が変わったら、ホームを今日の内容に描き直す(何か書きかけの時はそのまま)
+let DAY = today(), HOME_EL = null;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || DAY === today()) return;
+  if (!HOME_EL || !HOME_EL.isConnected) return;
+  if ([...app.querySelectorAll('textarea,input[type=text]')].some(x => x.value)) return;
+  DAY = today(); go('home');
+});
 
 // 何日目か(やめた日を入れていれば)
 function dayCount() {
@@ -247,7 +261,7 @@ VIEWS.home = () => {
 // ---------- 控え(バックアップ) ----------
 function backupOut() {
   const b = new Blob([JSON.stringify(S, null, 1)], {type: 'application/json'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = '禁酒道場_控え_' + today() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = '禁酒道場_控え_' + today() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 function backupIn(inp) {
   const f = inp.files[0]; if (!f) return;
@@ -257,7 +271,7 @@ function backupIn(inp) {
       const x = JSON.parse(r.result);
       if (!x || typeof x !== 'object' || Array.isArray(x) || !('qs' in x) || !('reasons' in x)) throw 0;
       if (!confirm('今の記録を、控えの中身で置きかえます。よろしいですか？')) return;
-      S = fixS(x); save(); go('home'); toast('控えから戻しました');
+      const nw = fixS(x); try { localStorage.setItem(KEY + '_before_restore', JSON.stringify(S)); } catch (e2) {} S = nw; srMigrate(); save(); go('home'); toast('控えから戻しました');
     } catch (err) { alert('このファイルは読めませんでした。'); }
     finally { inp.value = ''; }
   };
@@ -281,7 +295,7 @@ VIEWS.urge = () => {
 };
 // 音(ファイルを使わず、ブラウザの中で短いチャイムを作る)
 let ACTX = null;
-function unlockAudio() { try { ACTX = ACTX || new (window.AudioContext || window.webkitAudioContext)(); if (ACTX.state === 'suspended') ACTX.resume(); } catch (e) {} }
+function unlockAudio() { try { ACTX = ACTX || new (window.AudioContext || window.webkitAudioContext)(); if (ACTX.state !== 'running') ACTX.resume(); } catch (e) {} }
 function beep() {
   try {
     unlockAudio(); if (!ACTX) return;
@@ -349,7 +363,15 @@ function showTimerDone() {
 function stopTitleBlink() { if (TITLE_BLINK) clearInterval(TITLE_BLINK); TITLE_BLINK = null; document.title = '禁酒道場'; }
 // 開き直した時、まだ15分の途中ならそのまま続ける
 try { const v = Number(localStorage.getItem(TKEY)) || 0; if (v > Date.now()) TIMER_END = v; else if (v) localStorage.removeItem(TKEY); } catch (e) {}
-function win() { S.wins.push(today()); save(); toast('すごい! 波を乗り切ったね'); go('home'); }
+// 「乗り切れた」「飲んでしまった」の後は、15分タイマーを止める
+function stopTimer() {
+  if (TIMER) clearInterval(TIMER);
+  TIMER = null; TIMER_END = 0;
+  try { localStorage.removeItem(TKEY); } catch (e) {}
+  const b = document.getElementById('tbadge'); if (b) b.style.display = 'none';
+  stopTitleBlink();
+}
+function win() { stopTimer(); S.wins.push(today()); save(); toast('すごい! 波を乗り切ったね'); go('home'); }
 
 // ---------- ワーク ----------
 VIEWS.works = () => {
@@ -393,6 +415,7 @@ VIEWS.slip = () => {
 };
 function saveSlip() {
   const why = document.getElementById('sw').value.trim(), next = document.getElementById('sn').value.trim();
+  stopTimer();
   S.slips.push({date: today(), why, next});
   if (document.getElementById('sr').checked) {
     // 1日目に戻す前に、それまで続いた日数を記録に残す
@@ -474,8 +497,10 @@ function showQ() {
    <div class="q">${h(q.q)}</div>
    ${QS.order.map((o, k) => `<button class="choice" id="ch${k}" onclick="answer(${k})">${h(o.t)}</button>`).join('')}
    <div id="res"></div></div>`;
+  QS.t = Date.now(); window.scrollTo(0, 0);
 }
 function answer(k) {
+  if (Date.now() - QS.t < 400) return; // 「次の問題」の2度押しで、次の問題に答えてしまわないように
   const q = QS.list[QS.i], right = QS.order[k].i === 0;
   QS.order.forEach((o, j) => { const b = document.getElementById('ch' + j); b.disabled = true; if (o.i === 0) b.classList.add('ok'); else if (j === k) b.classList.add('ng'); });
   const st = qStat(q); st.last = right ? 'ok' : 'ng'; if (right) { st.ok++; QS.ok++; } else { st.ng++; QS.ng.push(q); }
