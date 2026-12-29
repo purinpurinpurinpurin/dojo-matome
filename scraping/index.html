@@ -105,22 +105,22 @@ details summary{cursor:pointer;color:var(--accent);margin:6px 0}
 <div class="toast" id="toast"></div>
 
 <!-- data を直したら ?v= の数字を上げる(Edgeが古いのを覚えているのを防ぐ) -->
-<script src="data/lessons.js?v=3"></script>
-<script src="data/lessons_1.js?v=3"></script>
-<script src="data/lessons_2.js?v=3"></script>
-<script src="data/lessons_3.js?v=3"></script>
-<script src="data/lessons_4.js?v=3"></script>
-<script src="data/lessons_5.js?v=3"></script>
-<script src="data/lessons_6.js?v=3"></script>
-<script src="data/extra.js?v=3"></script>
-<script src="data/quiz.js?v=3"></script>
-<script src="data/quiz_2.js?v=3"></script>
-<script src="data/quiz_more1.js?v=3"></script>
-<script src="data/quiz_more2.js?v=1"></script>
-<script src="data/selectors.js?v=3"></script>
-<script src="data/selectors2.js?v=1"></script>
-<script src="data/tasks.js?v=3"></script>
-<script src="data/glossary.js?v=3"></script>
+<script src="data/lessons.js?v=1230"></script>
+<script src="data/lessons_1.js?v=1230"></script>
+<script src="data/lessons_2.js?v=1230"></script>
+<script src="data/lessons_3.js?v=1230"></script>
+<script src="data/lessons_4.js?v=1230"></script>
+<script src="data/lessons_5.js?v=1230"></script>
+<script src="data/lessons_6.js?v=1230"></script>
+<script src="data/extra.js?v=1230"></script>
+<script src="data/quiz.js?v=1230"></script>
+<script src="data/quiz_2.js?v=1230"></script>
+<script src="data/quiz_more1.js?v=1230"></script>
+<script src="data/quiz_more2.js?v=1230"></script>
+<script src="data/selectors.js?v=1230"></script>
+<script src="data/selectors2.js?v=1230"></script>
+<script src="data/tasks.js?v=1230"></script>
+<script src="data/glossary.js?v=1230"></script>
 <script>
 // 講座の並びをそろえる: after の付いた新しい章を、その章のすぐ後ろに入れる
 (function(){
@@ -175,6 +175,31 @@ window.addEventListener('storage', e => {
   try { const s = JSON.parse(e.newValue); if (s && typeof s === 'object' && !Array.isArray(s)) S = (['read','q','tasks','sel','exam','sr'].forEach(k => { if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {}; }), s); } catch (_) {}
 });
 window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); // 「戻る」で古い画面が復活した時は読み直す
+
+// ---------- 控え(バックアップ) ----------
+function backupOut() {
+  const d = new Date(), t = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], {type: 'application/json'}));
+  a.download = 'スクレイピング道場_控え_' + t + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+function backupIn(inp) {
+  const f = inp.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    let x = null;
+    try { x = JSON.parse(r.result); } catch (e) {}
+    inp.value = '';
+    const isO = v => v && typeof v === 'object' && !Array.isArray(v);
+    if (!isO(x) || !(isO(x.read) && isO(x.q) && isO(x.sel))) { alert('このファイルは、スクレイピング道場の控えではないようです。今の記録はそのままです。'); return; }
+    if (!confirm('今の記録を、控えの中身で置きかえます。よろしいですか？')) return;
+    try {
+      const old = localStorage.getItem(KEY); if (old != null) localStorage.setItem(KEY + '_before_restore', old); // 戻す前の記録も1つ残す
+      localStorage.setItem(KEY, JSON.stringify(x));
+    } catch (e) { alert('控えを保存できませんでした。今の記録はそのままです。'); return; }
+    location.reload(); // 開き直して、いつもの読みこみで中身を確かめる
+  };
+  r.readAsText(f);
+}
 
 // ===== 道具 =====
 const $=s=>document.querySelector(s);
@@ -266,6 +291,8 @@ V.home=(m)=>{
     <div class="tbl"><table><tr><th>①取る</th><th>②読む</th><th>③ためる</th><th>④比べる</th><th>⑤知らせる</th><th>⑥自動で回す</th></tr>
     <tr><td>requests<br>Playwright</td><td>BeautifulSoup<br>CSSセレクタ</td><td>CSV<br>SQLite</td><td>新着だけ<br>(いちばん大事)</td><td>Discord<br>メール</td><td>タスクスケジューラ<br>GitHub Actions</td></tr></table></div>
     <div class="box warn">本物のサイトを見張る前に、必ず「2. 決まりと法律」を読んでください。</div>`));
+  m.appendChild(card(`<h2>記録の控え</h2><p class="small">進み具合は、このブラウザの中だけに残ります。たまに控えを取っておくと安心です。</p>
+    <button class="btn sub sm" onclick="backupOut()">控えをファイルに保存</button> <label class="btn sub sm">控えから戻す<input type="file" accept=".json" style="display:none" onchange="backupIn(this)"></label>`));
   m.appendChild(card(`<h2>練習サイトと自分のコード</h2>
     <ul class="l"><li>デスクトップの <b>スクレイピング練習サイト</b> をダブルクリック → 黒い画面は練習中ずっと開いておく</li>
     <li>コードは <code>C:\\AI_projects\\scraping_dojo\\my_code\\renshu.py</code> に貼って保存 → 同じフォルダの <b>動かす.bat</b></li></ul>`));
