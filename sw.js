@@ -1,6 +1,6 @@
 // 電波なしで動かす仕組み。ファイルは中身の印(hash)ごとに保存し、
 // 新しい版が出た時は「変わったファイルだけ」取りに行く。全部そろうまでは前の版のまま動く。
-const VER = 'b38495a992d5eb03';
+const VER = '898faf0e323aa1b7';
 const STORE = 'matome-files', META = 'matome-meta';
 const at = p => new URL(p, self.registration.scope).href;
 const key = h => at('__f/' + h);
