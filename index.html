@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#26324a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="道場まとめ">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>道場まとめ</title>
+<style>
+:root{--bg:#f4f3ef;--card:#fff;--line:#dedbd2;--text:#1c1c1a;--sub:#5d5b55}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#222220;--line:#3a3a36;--text:#f0efec;--sub:#b9b7ae}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
+header{background:#26324a;color:#fff;padding:14px 16px}h1{margin:0;font-size:21px}
+main{max-width:720px;margin:0 auto;padding:12px 12px 40px}
+#st{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-bottom:12px}
+#st.ok{padding:4px 14px;background:none;border:0;color:var(--sub);font-size:14px}
+progress{width:100%;height:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (min-width:600px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.app{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;color:inherit;text-decoration:none}
+.app:active{opacity:.6}
+.app span{font-size:26px;line-height:1.3;display:block}.app b{display:block;font-size:16px;line-height:1.4}.app small{color:var(--sub);font-size:13px}
+button{font:inherit;padding:8px 16px;border-radius:10px;border:0;background:#26324a;color:#fff;margin-top:6px}
+.note{color:var(--sub);font-size:14px}
+</style>
+</head>
+<body>
+<header><h1>道場まとめ</h1></header>
+<main>
+<div id="st" role="status">確認しています…</div>
+<div class="grid"><a class="app" href="sf6/index.html"><span>🥊</span><b>スト6道場</b><small>対策・問題・練習の記録</small></a><a class="app" href="goi/index.html"><span>🗣️</span><b>言い換え道場</b><small>語彙力をつける</small></a><a class="app" href="anzan/index.html"><span>🧮</span><b>暗算道場</b><small>生活で使う計算</small></a><a class="app" href="shikou/index.html"><span>🧠</span><b>考え方道場</b><small>考える型を練習する</small></a><a class="app" href="ryouri/index.html"><span>🍳</span><b>料理段取り道場</b><small>割合と段取りを覚える</small></a><a class="app" href="dokugaku/index.html"><span>📚</span><b>独学道場</b><small>学び方の技法</small></a><a class="app" href="scraping/index.html"><span>🕸️</span><b>スクレイピング道場</b><small>講座と問題</small></a><a class="app" href="ijin/index.html"><span>🔥</span><b>偉人のやる気道場</b><small>やる気が出ない時に</small></a><a class="app" href="buddha/index.html"><span>🪷</span><b>ブッダの言葉道場</b><small>今日の言葉と練習</small></a><a class="app" href="kinshu/index.html"><span>🍵</span><b>禁酒道場</b><small>飲みたくなった時に</small></a><a class="app" href="diet/index.html"><span>⚖️</span><b>ダイエット記録</b><small>体重と習慣の記録</small></a><a class="app" href="pomodoro/index.html"><span>🍅</span><b>ポモドーロタイマー</b><small>25分集中する</small></a></div>
+<p class="note">記録はこのスマホの中だけに残ります。PC版の記録とは別々です。機種変更の前などは、各アプリの「控え」を保存してください。</p>
+</main>
+<script>
+const st = document.getElementById('st');
+const key = h => new URL('__f/' + h, location.href.replace(/[^/]*([?#].*)?$/, '')).href;
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+const alone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+function ready() { st.className = 'ok'; st.textContent = '📶 準備OK: 電波がなくても全部使えます'; }
+async function sha(buf) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16); }
+// 最初の1回: 画面を見ながら保存する。途中で切れても、次は続きから
+async function download() {
+  st.className = ''; st.innerHTML = '<b>スマホに保存しています(最初の1回だけ)</b><progress id="pg" max="1" value="0"></progress><div id="pt">このまま画面を開いておいてください</div>';
+  try {
+    const j = await (await fetch('files.json?t=' + Date.now(), { cache: 'no-store' })).json();
+    const c = await caches.open('matome-files'), list = Object.entries(j.files), total = list.length;
+    const pg = document.getElementById('pg'), pt = document.getElementById('pt'); let done = 0;
+    const step = () => { done++; pg.value = done / total; pt.textContent = done + ' / ' + total + '(このまま画面を開いておいてください)'; };
+    const work = async () => { for (let x; (x = list.pop());) {
+      if (!(await c.match(key(x[1])))) {
+        const r = await fetch(x[0] + '?h=' + x[1], { cache: 'no-store' }); if (!r.ok) throw 0;
+        const buf = await r.arrayBuffer(); if (await sha(buf) !== x[1]) throw 0;
+        await c.put(key(x[1]), new Response(buf, { headers: { 'Content-Type': r.headers.get('Content-Type') || 'application/octet-stream' } }));
+      }
+      step(); } };
+    await Promise.all([work(), work(), work()]);
+    await register();
+  } catch (e) {
+    st.innerHTML = '<b>保存が途中で止まりました。</b><br>電波のいい所で、もう一度押してください。続きから始まります。<br><button id="again">続きを保存する</button>';
+    document.getElementById('again').onclick = download;
+  }
+}
+async function register() {
+  const r = await navigator.serviceWorker.register('sw.js');
+  const w = r.installing || r.waiting;
+  if (!r.active && w) await new Promise((ok, ng) => { const f = () => w.state === 'activated' ? ok() : w.state === 'redundant' ? ng() : 0; w.addEventListener('statechange', f); f(); });
+  ready();
+}
+(async () => {
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  if (!('serviceWorker' in navigator) || !window.caches) { st.textContent = 'このブラウザでは、電波なしの保存が使えません。'; return; }
+  const reg = await navigator.serviceWorker.getRegistration('./');
+  if (reg && reg.active && reg.active.scriptURL === new URL('sw.js', location.href).href) {
+    ready(); reg.update().catch(() => {});
+    let had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) st.textContent = '✨ 新しい版になりました。開き直すと反映されます'; had = true; });
+    return;
+  }
+  if (ios && !alone) {
+    st.innerHTML = '<b>先にホーム画面へ追加してください</b><br>Safariの共有ボタン(□に↑)→「ホーム画面に追加」。<br>そのあと、できたアイコンから開くと保存が始まります。<br><button id="here">追加せずここで使う</button>';
+    document.getElementById('here').onclick = download; return;
+  }
+  download();
+})();
+</script>
+</body>
+</html>

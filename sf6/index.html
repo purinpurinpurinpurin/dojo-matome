@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>スト6道場</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Yu Gothic UI","Meiryo",sans-serif;background:#eef1f7;color:#2b2b2b;font-size:17px;line-height:1.7}
+header{background:#1f2a48;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header h1{font-size:20px;margin:0;cursor:pointer}
+header button{background:#fff2;color:#fff;border:1px solid #fff6;border-radius:8px;padding:6px 12px;font-size:15px;cursor:pointer;font-family:inherit}
+.sp{flex:1}
+main{max-width:900px;margin:0 auto;padding:16px 16px 60px}
+.card{background:#fff;border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:0 1px 4px #0001}
+.card.now{border:3px solid #e8793a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.btn{display:block;width:100%;text-align:left;background:#fff;border:2px solid #d3d9e8;border-radius:12px;padding:12px 14px;font-size:17px;cursor:pointer;font-family:inherit;color:inherit}
+.btn:hover{border-color:#1f2a48}
+.btn b{display:block;font-size:18px}
+.btn small{color:#666}
+.btn.done{border-color:#8fc59d;background:#f3fbf5}
+.big{display:block;width:100%;background:#e8793a;color:#fff;border:none;border-radius:16px;padding:18px;font-size:22px;font-weight:bold;cursor:pointer;font-family:inherit;box-shadow:0 2px 6px #0002}
+.big small{display:block;font-size:15px;font-weight:normal}
+.sec{font-size:15px;color:#1f2a48;font-weight:bold;margin:22px 0 4px;border-left:5px solid #e8793a;padding-left:8px}
+.main-btn{background:#1f2a48;color:#fff;border:none;border-radius:10px;padding:10px 20px;font-size:17px;cursor:pointer;font-family:inherit;margin:4px 4px 4px 0}
+.sub-btn{display:inline-block;background:#fff;color:#1f2a48;border:2px solid #1f2a48;border-radius:10px;padding:8px 16px;font-size:16px;cursor:pointer;font-family:inherit;margin:4px 4px 4px 0}
+.win-btn{background:#2f7d4f;color:#fff;border:none;border-radius:14px;padding:16px 0;font-size:22px;font-weight:bold;cursor:pointer;font-family:inherit;flex:1}
+.lose-btn{background:#b9473f;color:#fff;border:none;border-radius:14px;padding:16px 0;font-size:22px;font-weight:bold;cursor:pointer;font-family:inherit;flex:1}
+.bar{height:14px;background:#dde3ef;border-radius:7px;overflow:hidden}
+.bar>div{height:100%;background:#e8793a}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:9px;background:#e3e8f4;color:#1f2a48;margin-right:4px}
+.chip{display:inline-block;font-size:15px;padding:5px 12px;border-radius:16px;border:2px solid #d3d9e8;background:#fff;margin:3px;cursor:pointer;font-family:inherit;color:inherit}
+.chip.on{background:#fde8e4;border-color:#b9473f}
+h2{font-size:22px;margin:4px 0 8px}
+h3{font-size:18px;margin:18px 0 6px;color:#1f2a48}
+.q{font-size:19px;font-weight:bold;margin:6px 0 14px;white-space:pre-wrap}
+.choice{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;font-size:17px;border:2px solid #d3d9e8;border-radius:12px;background:#fff;cursor:pointer;font-family:inherit;color:inherit}
+.choice:hover:not(:disabled){border-color:#1f2a48}
+.choice.ok{background:#e3f4e6;border-color:#3c8d5a}
+.choice.ng{background:#fde8e4;border-color:#d9534f}
+.choice:disabled{cursor:default}
+.res{border-radius:12px;padding:12px 14px;margin-top:10px}
+.res.ok{background:#e3f4e6}.res.ng{background:#fff4dc}
+.tip{background:#eef5fb;border-radius:12px;padding:10px 14px;margin:10px 0}
+.tip::before{content:"💡 コツ  ";font-weight:bold;color:#2d6a9f}
+.tip-box{background:#eef5fb;border-radius:12px;padding:10px 14px;margin:10px 0}
+.tip-box summary{cursor:pointer}
+.warn{background:#fff1e6;border-radius:12px;padding:10px 14px;margin:10px 0}
+.warn::before{content:"⚠️ 大事  ";font-weight:bold;color:#b45309}
+.alert{background:#fde8e4;border-radius:12px;padding:12px 14px;margin:10px 0;font-weight:bold;color:#9b2c22}
+.muted{color:#777;font-size:15px}
+.one{font-size:19px;color:#c2410c}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0}
+td,th{border-bottom:1px solid #eee;padding:6px 6px;text-align:left;vertical-align:top}
+th{background:#f1f4fa;color:#1f2a48}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label.chk{display:block;margin:8px 0;font-size:17px;cursor:pointer}
+label.chk input{transform:scale(1.4);margin-right:10px}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;font-size:17px;font-family:inherit;padding:8px 10px;border:2px solid #d3d9e8;border-radius:10px;margin:4px 0;background:#fff}
+textarea{min-height:70px}
+.stat{font-size:28px;font-weight:bold;color:#e8793a}
+.theme{background:#fff8ec;border-radius:12px;padding:10px 14px;margin:6px 0;font-size:18px}
+.score{font-size:44px;font-weight:bold;text-align:center;letter-spacing:2px}
+.ladder{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+.ladder span{flex:1;min-width:70px;text-align:center;font-size:13px;padding:4px 2px;border-radius:6px;background:#e3e8f4;color:#555}
+.ladder span.past{background:#cfe9d6;color:#2f7d4f}
+.ladder span.cur{background:#e8793a;color:#fff;font-weight:bold}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2a48;color:#fff;padding:8px 18px;border-radius:20px;font-size:15px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>.mtm-back{display:block;padding:9px 14px;background:#26324a;color:#fff!important;text-decoration:none!important;font:600 15px/1.4 sans-serif}
+@media (max-width:600px){body{overflow-wrap:anywhere}main table{display:block;overflow-x:auto;overflow-wrap:normal}main pre{overflow-x:auto}}</style>
+</head>
+<body>
+<a class="mtm-back" href="../index.html">◀ 道場まとめ</a>
+<header>
+  <h1 onclick="go('home')">🥊 スト6道場</h1>
+  <div class="sp"></div>
+  <button id="sbadge" style="display:none" onclick="go('session')">🔥 練習中</button>
+  <button onclick="go('home')">ホーム</button>
+</header>
+<main id="app"></main>
+<div id="toast" class="toast"></div>
+
+<script src="data/lessons.js?v=3"></script>
+<script src="data/lessons_wt.js?v=1"></script>
+<script src="data/quiz.js?v=3"></script>
+<script src="data/quiz_more1.js?v=1"></script>
+<script src="data/quiz_more2.js?v=1"></script>
+<script src="data/quiz_more3.js?v=1"></script>
+<script src="data/quiz_more4.js?v=1"></script>
+<script src="data/quiz_more5.js?v=1"></script>
+<script src="data/plan.js?v=3"></script>
+<script src="data/matchups.js?v=1"></script>
+<script>
+const L = window.LESSONS || [], QZ = window.QUIZ || [], RANKS = window.RANKS || [], STAGES = window.STAGES || [];
+const PRESETS = window.PRESETS || {};
+const DRILLS = window.DRILLS || [], TAGS = window.LOSS_TAGS || [], ROUTINE = window.ROUTINE || [], CHARS = window.CHARS || [];
+const MATCHUPS = window.MATCHUPS || {}, MU_CHECKED = window.MATCHUPS_CHECKED || '';
+const LBY = {}; L.forEach(l => LBY[l.id] = l);
+const DBY = {}; DRILLS.forEach(d => DBY[d.id] = d);
+const TBY = {}; TAGS.forEach(t => TBY[t.id] = t);
+const KEY = 'sf6_dojo_v1';
+const OK_LINES = ['正解! よく分かってるね', 'その通り! いい感じ', '正解! マスターに一歩近づいた', 'お見事!', '正解! その調子'];
+const NG_LINES = ['おしい! ここで覚えれば大丈夫', 'おしい! 次はきっと分かるよ', 'いい線いってたよ。答えはこちら', 'まちがえた所が一番のびる所だよ'];
+const MY_FIELDS = [['poke','牽制に使う技','例:しゃがみ中キック'],['aa','対空に使う技','例:昇竜拳(強)・しゃがみ強パンチ'],['punishNear','近くの確定反撃','例:弱P→弱P→必殺技'],['punishFar','遠くの確定反撃','例:大足・ラッシュから中P'],['combo0','ゲージなしコンボ','例:中P→必殺技'],['combo1','ゲージありコンボ','例:中P→ラッシュ→…→SA2'],['corner','画面端のコンボ',''],['oki','起き攻めの型','例:大足→前歩き→中P重ね/投げ'],['sa','SAの使い道','例:SA3はとどめと昇竜すかり用']];
+const MU_FIELDS = [['annoy','うっとうしい技と、ガード後に反撃できるか',''],['aa','飛び込み・突進への対処',''],['oki','相手の起き攻めの型と守り方',''],['sa','相手のSA・無敵技(いつ出してくるか)',''],['memo','その他のメモ','']];
+
+// ---------- 保存 ----------
+function blank() { return {chara:'', ctrl:'', rank:-1, rankLog:[], read:{}, qs:{}, checks:{}, drills:{}, theme:{t:'', set:''}, sessions:[], cur:null, my:{}, mu:{}, srs:{}}; }
+function isO(x) { return x && typeof x === 'object' && !Array.isArray(x); }
+function fixS(raw) {
+  const o = Object.assign(blank(), raw);
+  for (const k of ['read', 'qs', 'checks', 'drills', 'my', 'mu']) if (!isO(o[k])) o[k] = {};
+  o.chara = String(o.chara || ''); o.ctrl = String(o.ctrl || '');
+  o.rank = Number.isInteger(o.rank) && o.rank >= -1 && o.rank < RANKS.length ? o.rank : -1;
+  if (!Array.isArray(o.rankLog)) o.rankLog = [];
+  o.rankLog = o.rankLog.filter(isO).map(r => ({date: String(r.date || ''), rank: Number(r.rank) || 0}));
+  if (!isO(o.theme)) o.theme = {t:'', set:''};
+  o.theme = {t: String(o.theme.t || ''), set: String(o.theme.set || '')};
+  if (!Array.isArray(o.sessions)) o.sessions = [];
+  o.sessions = o.sessions.filter(isO).map(fixSession);
+  o.cur = isO(o.cur) ? fixSession(o.cur) : null;
+  for (const k of Object.keys(o.drills)) { const d = o.drills[k]; o.drills[k] = isO(d) ? {times: Number(d.times) || 0, pass: String(d.pass || '')} : {times:0, pass:''}; }
+  for (const k of Object.keys(o.mu)) { if (!isO(o.mu[k])) delete o.mu[k]; }
+  o.srs = srsFixAll(o.srs, o.qs, today());
+  return o;
+}
+
+// ---------- 間隔反復(忘れかけたころにもう一度出す) ----------
+// SRS-START (この中は画面を使わない計算だけ。node でテストできる)
+const SRS_DAYS = [1, 3, 7, 14, 30, 60];   // 正解するたびにのびる間隔(日)
+function srsAddDays(ymd, n) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ''));
+  const d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date();
+  d.setDate(d.getDate() + n);
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+// 1問の記録を直す。st=段階(0〜6、正解が続いた回数)、due=次に出す日
+function srsFix(r) {
+  if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+  let st = Math.floor(Number(r.st)); if (!(st >= 0)) st = 0; if (st > SRS_DAYS.length) st = SRS_DAYS.length;
+  const due = /^\d{4}-\d{2}-\d{2}$/.test(String(r.due || '')) ? String(r.due) : '';
+  if (!due) return null;
+  return {st, due};
+}
+// 答えた結果から、次の記録を作る。正解→段階を1つ上げて間隔をのばす。まちがい→段階0、翌日
+function srsNext(r, right, day) {
+  const cur = srsFix(r) || {st: 0, due: day};
+  if (!right) return {st: 0, due: srsAddDays(day, 1)};
+  if (r && cur.due > day) return cur; // 期限より前の正解では段階を進めない(同じ日に何度も正解して一気にのびるのを防ぐ)
+  const gap = SRS_DAYS[Math.min(cur.st, SRS_DAYS.length - 1)];
+  return {st: Math.min(cur.st + 1, SRS_DAYS.length), due: srsAddDays(day, gap)};
+}
+function srsIsDue(r, day) { const x = srsFix(r); return !!x && x.due <= day; }
+// 保存データ全体を直す。前からの記録(qs)にあってまだ間隔反復の記録がない問題は、
+// まちがえたままの問題を今日の復習に、正解済みの問題は数日後の復習に入れる(qs は変えない)
+function srsFixAll(srs, qs, day) {
+  const out = {};
+  if (srs && typeof srs === 'object' && !Array.isArray(srs)) for (const k of Object.keys(srs)) { const x = srsFix(srs[k]); if (x) out[k] = x; }
+  if (qs && typeof qs === 'object') for (const k of Object.keys(qs)) {
+    if (out[k]) continue;
+    const s = qs[k] || {};
+    if (s.last === 'ng') out[k] = {st: 0, due: day};
+    else if (s.last === 'ok') { const st = Math.min(Number(s.ok) >= 2 ? 2 : 1, SRS_DAYS.length); out[k] = {st, due: srsAddDays(day, st === 2 ? 3 : 1)}; }
+  }
+  return out;
+}
+// SRS-END
+function fixSession(s) {
+  return {date: String(s.date || ''), chara: String(s.chara || ''), rank: Number(s.rank ?? -1), theme: String(s.theme || ''),
+    steps: Array.isArray(s.steps) ? s.steps.map(Boolean) : [], w: Number(s.w) || 0, l: Number(s.l) || 0, streak: Number(s.streak) || 0,
+    tags: isO(s.tags) ? s.tags : {}, score: String(s.score || ''), memo: String(s.memo || ''), results: Array.isArray(s.results) ? s.results.map(String) : []};
+}
+let S = blank(), LOAD_NOTE = '';
+try {
+  const txt = localStorage.getItem(KEY);
+  if (txt) {
+    try { const raw = JSON.parse(txt); if (isO(raw)) S = fixS(raw); else throw 0; }
+    catch (e) { try { const bk = KEY + '_broken'; if (localStorage.getItem(bk) == null) localStorage.setItem(bk, txt); else localStorage.setItem(bk + '_' + Date.now(), txt); } catch (e2) {} LOAD_NOTE = '前の記録がうまく読めなかったので、控えに残して新しく始めました。'; }
+  }
+} catch (e) { LOAD_NOTE = 'このブラウザでは記録を保存できない設定です。閉じると記録は残りません。'; }
+let SAVE_WARNED = false;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { if (!SAVE_WARNED) { SAVE_WARNED = true; alert('記録を保存できませんでした。'); } } }
+if (LOAD_NOTE) setTimeout(() => alert(LOAD_NOTE), 500);
+
+// ---------- 小道具 ----------
+function h(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function daysAgo(n) { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const app = document.getElementById('app');
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.tm); toast.tm = setTimeout(() => t.classList.remove('on'), 1800); }
+function tbl(rows) { return '<table><tr>' + rows[0].map(c => `<th>${h(c)}</th>`).join('') + '</tr>' + rows.slice(1).map(r => '<tr>' + r.map(c => `<td>${h(c)}</td>`).join('') + '</tr>').join('') + '</table>'; }
+function go(v, a) { window.scrollTo(0, 0); (VIEWS[v] || VIEWS.home)(a); badge(); }
+function badge() { document.getElementById('sbadge').style.display = S.cur ? '' : 'none'; }
+function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+
+// 今の段階
+function stageOf(rank) { return STAGES.find(s => s.ranks.includes(rank)) || STAGES[0]; }
+function curStage() { return stageOf(S.rank < 0 ? 0 : S.rank); }
+function stageDone(st) { return st.items.filter(it => S.checks[it.id]).length; }
+function rankName(r) { return r >= 0 && r < RANKS.length ? RANKS[r] : '未設定'; }
+
+// ---------- 集計 ----------
+function qKey(q) { return q.c + '|' + q.q; }
+function qStat(q) { return S.qs[qKey(q)] || {ok:0, ng:0, last:''}; }
+function isWeak(q) { const s = qStat(q); return s.last === 'ng' || (s.ng > 0 && s.ok < 2); }
+function isLearned(q) { const s = qStat(q); return s.last === 'ok' && s.ok >= 2; }
+function chapterQs(c) { return QZ.filter(q => q.c === c); }
+// 間隔反復の集計(今ある問題だけ数える)
+function dueQs() { const d = today(); return QZ.filter(q => srsIsDue(S.srs[qKey(q)], d)).sort((a, b) => S.srs[qKey(a)].due < S.srs[qKey(b)].due ? -1 : S.srs[qKey(a)].due > S.srs[qKey(b)].due ? 1 : 0); }
+function srsStats() {
+  let due = 0, inSrs = 0, longMem = 0; const d = today();
+  QZ.forEach(q => { const r = S.srs[qKey(q)]; if (!r) return; inSrs++; if (r.due <= d) due++; if (r.st >= 3) longMem++; });
+  return {due, inSrs, longMem, fresh: QZ.length - inSrs};
+}
+function allSessions() { return S.sessions.concat(S.cur ? [S.cur] : []); }
+function tagCounts(days) {
+  const from = days ? daysAgo(days - 1) : '', c = {};
+  allSessions().filter(s => !from || s.date >= from).forEach(s => { for (const [k, v] of Object.entries(s.tags)) c[k] = (c[k] || 0) + (Number(v) || 0); });
+  return Object.entries(c).filter(([k, v]) => v > 0 && TBY[k]).sort((a, b) => b[1] - a[1]);
+}
+function wl(days) {
+  const from = days ? daysAgo(days - 1) : ''; let w = 0, l = 0;
+  allSessions().filter(s => !from || s.date >= from).forEach(s => { w += s.w; l += s.l; });
+  return {w, l};
+}
+
+// ---------- ホーム ----------
+const VIEWS = {};
+VIEWS.home = () => {
+  if (!S.chara || S.rank < 0) return VIEWS.setup(true);
+  const st = curStage(), done = stageDone(st), w7 = wl(7), top = tagCounts(14).slice(0, 3);
+  let html = '';
+  const sr = srsStats(), todayN = Math.min(sr.due, 20);
+  if (sr.due > 0) html += `<button class="big" style="background:#2f7d4f" onclick="startQuiz('review')">🔁 今日の復習 ${todayN}問<small>忘れかけたころの問題をもう一度。ここで思い出すと、ぐっと忘れにくくなります</small></button>`;
+  else html += `<div class="card" style="text-align:center"><b style="font-size:19px">🔁 今日の復習はありません</b><p class="muted" style="margin:4px 0 8px">${sr.inSrs ? 'ちゃんと続けていてえらい! 次の復習の日まで、新しい問題に挑戦してみよう' : '問題を解くと、忘れかけたころにここへ復習が出てきます'}</p>
+     <button class="big" style="background:#2f7d4f" onclick="startQuiz('new')">✨ 新しい問題を10問やる<small>まだ解いていない問題 ${sr.fresh}問から</small></button></div>`;
+  html += `<p class="muted" style="margin:6px 4px 0">📅 今日の復習 のこり${sr.due}問${sr.due > 20 ? '(1回20問ずつ)' : ''} ・ 復習中 ${sr.inSrs}問 ・ 長く覚えている問題 ${sr.longMem}問(3回続けて正解) ・ まだ解いていない ${sr.fresh}問</p>`;
+  html += `<div class="card"><div class="row"><b style="font-size:20px">🧍 ${h(S.chara)}</b><span class="tag">${h(S.ctrl || '操作未設定')}</span><span class="tag">いま:${h(rankName(S.rank))}</span><div class="sp"></div><button class="sub-btn" onclick="go('setup')">変更</button></div>
+   <div class="ladder">${RANKS.map((r, i) => `<span class="${i < S.rank ? 'past' : i === S.rank ? 'cur' : ''}">${h(r)}</span>`).join('')}</div>
+   <div class="row" style="gap:28px"><div><div class="muted">この7日の戦績</div><div class="stat">${w7.w}勝${w7.l}敗</div></div><div><div class="muted">勝率</div><div class="stat">${w7.w + w7.l ? pct(w7.w, w7.w + w7.l) + '%' : '−'}</div></div><div><div class="muted">練習した日(累計)</div><div class="stat">${new Set(allSessions().map(s => s.date)).size}日</div></div></div></div>`;
+  html += `<button class="big" onclick="${S.cur ? "go('session')" : 'startSession()'}">${S.cur ? '🔥 今日の練習のつづき' : '🔥 今日の練習をはじめる'}<small>準備運動 → テーマ練習 → ランクマ → ふり返り</small></button>`;
+  html += `<div class="card now"><span class="tag">いまの段階</span><h2>${st.icon} ${h(st.t)}</h2><p>${h(st.goal)}</p>
+   <p class="muted">できるようになったこと ${done}/${st.items.length}</p><div class="bar"><div style="width:${pct(done, st.items.length)}%"></div></div>
+   <h3>今週のテーマ</h3>${S.theme.t ? `<div class="theme">🎯 ${h(S.theme.t)} <span class="muted">(${h(S.theme.set)}から)</span></div>` : '<p class="muted">まだ決めていません。</p>'}
+   <button class="sub-btn" onclick="go('theme')">${S.theme.t ? 'テーマを変える' : 'テーマを決める'}</button><button class="sub-btn" onclick="go('plan')">段階のチェックを見る</button></div>`;
+  if (top.length) {
+    html += `<div class="card"><h3 style="margin-top:0">📉 最近多い負けパターン(14日)</h3>${top.map(([k, v]) => { const t = TBY[k]; return `<div class="row" style="margin:6px 0"><b>${h(t.t)}</b><span class="tag">${v}回</span><div class="sp"></div>${t.lesson ? `<button class="sub-btn" onclick="go('lesson','${t.lesson}')">講座</button>` : ''}${t.drill ? `<button class="sub-btn" onclick="go('drill','${t.drill}')">練習</button>` : ''}</div>`; }).join('')}</div>`;
+  }
+  const weak = QZ.filter(isWeak).length, r = Object.keys(S.read).length, lq = QZ.filter(isLearned).length;
+  html += `<div class="sec">計画と練習</div><div class="grid">
+   <button class="btn" onclick="go('plan')"><b>🗺️ マスターまでの計画</b><small>段階ごとの「できるようになること」</small></button>
+   <button class="btn" onclick="go('drills')"><b>🏋️ 練習メニュー</b><small>トレーニングモードの設定と合格の目安(${DRILLS.filter(d => (S.drills[d.id] || {}).pass).length}/${DRILLS.length} 合格)</small></button>
+   <button class="btn" onclick="go('log')"><b>📒 対戦ノート</b><small>これまでの練習と負けパターンの集計</small></button>
+  </div>`;
+  html += `<div class="sec">メモ</div><div class="grid">
+   <button class="btn" onclick="go('my')"><b>📝 自分のキャラメモ</b><small>対空・反撃・コンボ・起き攻め(${MY_FIELDS.filter(f => (S.my[f[0]] || '').trim()).length}/${MY_FIELDS.length})</small></button>
+   <button class="btn" onclick="go('mulist')"><b>🗂️ キャラ対策メモ</b><small>苦手なキャラの対策(${Object.keys(S.mu).length}キャラ)</small></button>
+  </div>`;
+  html += `<div class="sec">学ぶ</div><div class="grid">
+   <button class="btn" onclick="go('chapters','read')"><b>📖 講座</b><small>全${L.length}章(読んだ ${r}章)</small></button>
+   <button class="btn" onclick="startQuiz('mix')"><b>🎲 ごちゃまぜ10問</b><small>全${QZ.length}問から(覚えた ${lq}問)</small></button>
+   <button class="btn" onclick="startQuiz('weak')"><b>🔁 苦手を練習</b><small>まちがえた問題 ${weak}問</small></button>
+   <button class="btn" onclick="go('chapters','quiz')"><b>📚 章をえらんで解く</b><small>講座を読んだあとに</small></button>
+  </div>`;
+  html += `<div class="card"><p class="muted">記録はこのスマホの中だけに保存されます。たまに控えを取っておくと安心です。</p>
+   <button class="sub-btn" onclick="backupOut()">控えをファイルに保存</button><label class="sub-btn">控えから戻す<input type="file" accept=".json" style="display:none" onchange="backupIn(this)"></label>
+   <button class="sub-btn" onclick="resetAll()">記録を全部消す</button></div>`;
+  app.innerHTML = html;
+};
+
+// ---------- 最初の設定 ----------
+VIEWS.setup = (first) => {
+  let html = `<div class="card"><h2>${first ? '👋 はじめに' : '⚙️ キャラとランク'}</h2>${first ? '<p>マスターまでの計画を作るために、3つだけ教えてください。あとから変えられます。</p>' : ''}
+   <h3>① メインのキャラ</h3><input type="text" id="fc" list="charlist" value="${h(S.chara || '不知火舞')}" placeholder="例:不知火舞"><datalist id="charlist">${CHARS.map(c => `<option value="${h(c)}">`).join('')}</datalist>
+   <p class="muted">ランクはキャラごとなので、マスターを目指すキャラを1人。</p>
+   <h3>② 操作タイプ</h3><select id="fo"><option value="">えらぶ</option>${['モダン','クラシック'].map(x => `<option ${(S.ctrl || 'クラシック') === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
+   <h3>③ そのキャラの今のランク</h3><select id="fr"><option value="-1">えらぶ</option>${RANKS.map((r, i) => `<option value="${i}" ${S.rank === i ? 'selected' : ''}>${h(r)}</option>`).join('')}</select>
+   <div style="margin-top:14px"><button class="main-btn" onclick="saveSetup()">これで決定</button>${first ? '' : `<button class="sub-btn" onclick="go('home')">もどる</button>`}</div></div>`;
+  if (!first && S.rankLog.length) html += `<div class="card"><h3 style="margin-top:0">ランクの記録</h3>${tbl([['日付', 'ランク']].concat(S.rankLog.slice().reverse().map(x => [x.date, rankName(x.rank)])))}</div>`;
+  app.innerHTML = html;
+};
+function saveSetup() {
+  const c = document.getElementById('fc').value.trim(), o = document.getElementById('fo').value, r = Number(document.getElementById('fr').value);
+  if (!c) { alert('キャラを入れてください'); return; }
+  if (r < 0) { alert('今のランクをえらんでください'); return; }
+  const before = S.rank, oldStage = S.rank >= 0 ? curStage().id : '';
+  S.chara = c; S.ctrl = o;
+  if (r !== before) { S.rank = r; S.rankLog.push({date: today(), rank: r}); }
+  if (oldStage && curStage().id !== oldStage) { S.theme = {t:'', set:''}; }
+  save();
+  if (before >= 0 && r > before) toast(`🎉 ${RANKS[r]}に昇格! おめでとう`);
+  if (r === RANKS.length - 1 && before !== r) { S.checks.s6a = today(); save(); }
+  go('home');
+}
+
+// ---------- 今週のテーマ ----------
+VIEWS.theme = () => {
+  const st = curStage();
+  let html = `<div class="card"><h2>🎯 今週のテーマ</h2><p>1週間、ランクマッチ中はこれ<b>だけ</b>を意識します。たくさん意識すると、どれも身につきません。</p>
+   <h3>いまの段階のおすすめ</h3>${st.themes.map((t, i) => `<button class="btn" style="margin:6px 0" onclick="setTheme(${i})"><b>${h(t)}</b></button>`).join('')}`;
+  const top = tagCounts(14)[0];
+  if (top) html += `<h3>最近の負けパターンから</h3><button class="btn" style="margin:6px 0" onclick="setThemeTxt('${h(TBY[top[0]].t).replace(/'/g, '')}をなくす')"><b>「${h(TBY[top[0]].t)}」をなくす</b><small>最近14日で${top[1]}回</small></button>`;
+  html += `<h3>自分で決める</h3><input type="text" id="tt" placeholder="例:起き上がりは遅らせグラップ"><button class="main-btn" onclick="setThemeTxt(document.getElementById('tt').value)">これにする</button></div>`;
+  app.innerHTML = html;
+};
+function setTheme(i) { setThemeTxt(curStage().themes[i]); }
+function setThemeTxt(t) { t = String(t || '').trim(); if (!t) return; S.theme = {t, set: today()}; save(); toast('今週のテーマを決めました'); go('home'); }
+
+// ---------- 計画(段階) ----------
+VIEWS.plan = () => {
+  const now = curStage();
+  let html = `<h2>🗺️ マスターまでの計画</h2><p class="muted">ランクごとに、やることを絞っています。いまの段階のチェックがそろわなくても、ランクが上がったら次へ進んでOK。下の段階でチェックが残っている所は、あとで戻ってきましょう。</p>`;
+  STAGES.forEach(st => {
+    const d = stageDone(st);
+    html += `<div class="card ${st === now ? 'now' : ''}">${st === now ? '<span class="tag">いまここ</span>' : ''}<span class="tag">${st.ranks.map(r => RANKS[r]).join('・')}</span>
+     <h2>${st.icon} ${h(st.t)}</h2><p>${h(st.goal)}</p><p class="muted">${d}/${st.items.length}</p><div class="bar"><div style="width:${pct(d, st.items.length)}%"></div></div>`;
+    st.items.forEach(it => {
+      html += `<div class="row" style="margin:6px 0"><label class="chk" style="flex:1;margin:0"><input type="checkbox" ${S.checks[it.id] ? 'checked' : ''} onchange="check('${it.id}',this.checked)">${h(it.t)}${S.checks[it.id] ? ` <span class="muted">(${h(S.checks[it.id])})</span>` : ''}</label>
+       ${it.drill ? `<button class="sub-btn" onclick="go('drill','${it.drill}')">練習</button>` : ''}${it.lesson ? `<button class="sub-btn" onclick="go('lesson','${it.lesson}')">講座</button>` : ''}</div>`;
+    });
+    html += `<p class="muted" style="margin-top:8px">テーマの例:${st.themes.map(h).join(' / ')}</p></div>`;
+  });
+  app.innerHTML = html;
+};
+function check(id, on) { if (on) S.checks[id] = today(); else delete S.checks[id]; save(); const y = window.scrollY; go('plan'); window.scrollTo(0, y); if (on) toast('できるようになったね!'); }
+
+// ---------- 今日の練習 ----------
+function startSession() {
+  if (!S.theme.t && !confirm('今週のテーマがまだ決まっていません。テーマなしで始めますか？\n(「キャンセル」でテーマを決める画面へ)')) { go('theme'); return; }
+  S.cur = fixSession({date: today(), chara: S.chara, rank: S.rank, theme: S.theme.t, steps: ROUTINE.map(() => false)});
+  save(); go('session');
+}
+VIEWS.session = () => {
+  const c = S.cur; if (!c) return go('home');
+  let html = `<div class="card"><h2>🔥 今日の練習</h2><div class="row"><span class="tag">${h(c.date)}</span><span class="tag">${h(c.chara)}</span></div>
+   ${c.theme ? `<div class="theme">🎯 今週のテーマ:<b>${h(c.theme)}</b></div>` : ''}
+   <h3>流れ</h3>${ROUTINE.map((r, i) => `<label class="chk"><input type="checkbox" ${c.steps[i] ? 'checked' : ''} onchange="S.cur.steps[${i}]=this.checked;save()"><b>${h(r.t)}</b>(${r.min}分)<br><span class="muted" style="margin-left:34px">${h(r.d)}</span></label>`).join('')}</div>`;
+  html += `<div class="card"><h3 style="margin-top:0">⚔️ ランクマッチ</h3><div class="score">${c.w}勝 ${c.l}敗</div>
+   ${c.streak >= 3 ? `<div class="alert">😮‍💨 ${c.streak}連敗中。いったん休もう。5分歩く・水を飲む・リプレイを1本見る。<br>今日はトレーニングだけにするのも立派な練習です。</div>` : c.streak === 2 ? '<p class="muted" style="text-align:center">2連敗中。次の試合は、深呼吸してテーマだけ意識しよう。</p>' : ''}
+   <div class="row"><button class="win-btn" onclick="result('w')">勝った</button><button class="lose-btn" onclick="result('l')">負けた</button></div>
+   ${c.results.length ? `<div class="row" style="margin-top:8px"><span class="muted">${c.results.map(x => x === 'w' ? '○' : '●').join('')}</span><div class="sp"></div><button class="sub-btn" onclick="undoResult()">1つ取り消す</button></div>` : ''}
+   <div id="tagbox"></div></div>`;
+  html += `<div class="card"><h3 style="margin-top:0">📉 負けパターン(負けた理由に印)</h3><p class="muted">負けた後やリプレイを見た後に、当てはまるものを押す。押すたびに1回ずつ数えます。</p>
+   ${TAGS.map(t => `<button class="chip ${c.tags[t.id] ? 'on' : ''}" onclick="addTag('${t.id}')">${h(t.t)}${c.tags[t.id] ? ' ×' + c.tags[t.id] : ''}</button>`).join('')}
+   ${Object.keys(c.tags).length ? `<div style="margin-top:6px"><button class="sub-btn" onclick="clearTags()">印を全部消す</button></div>` : ''}</div>`;
+  html += `<div class="card"><h3 style="margin-top:0">✍️ ふり返り</h3><p>今日、テーマはできた？</p>
+   <div class="row">${['できた','少しできた','できなかった'].map(x => `<button class="chip ${c.score === x ? 'on' : ''}" onclick="S.cur.score='${x}';save();go('session')">${x}</button>`).join('')}</div>
+   <p>1行メモ(気づいたこと・次にやること)</p><textarea oninput="S.cur.memo=this.value;save()" placeholder="例:インパクトは返せた。起き上がりに暴れて3回負けた">${h(c.memo)}</textarea>
+   <button class="main-btn" onclick="endSession()">今日の練習を終わる</button><button class="sub-btn" onclick="cancelSession()">記録せずにやめる</button></div>`;
+  app.innerHTML = html;
+};
+function result(x) {
+  const c = S.cur; c.results.push(x);
+  if (x === 'w') { c.w++; c.streak = 0; } else { c.l++; c.streak++; }
+  save(); const y = window.scrollY; go('session'); window.scrollTo(0, y);
+  if (x === 'w') toast(pick(['ナイス!', 'いい勝ち方!', 'その調子!']));
+  else if (c.streak === 3) setTimeout(() => alert('3連敗です。いったん休憩しよう。\n水を飲んで、5分歩いてから戻ってきてね。'), 100);
+}
+function undoResult() {
+  const c = S.cur, x = c.results.pop(); if (!x) return;
+  if (x === 'w') c.w--; else c.l--;
+  c.streak = 0; for (let i = c.results.length - 1; i >= 0 && c.results[i] === 'l'; i--) c.streak++;
+  save(); const y = window.scrollY; go('session'); window.scrollTo(0, y);
+}
+function addTag(id) { const c = S.cur; c.tags[id] = (Number(c.tags[id]) || 0) + 1; save(); const y = window.scrollY; go('session'); window.scrollTo(0, y); }
+function clearTags() { if (confirm('今日の負けパターンの印を全部消します')) { S.cur.tags = {}; save(); go('session'); } }
+function endSession() {
+  const c = S.cur;
+  S.sessions.push(c); S.cur = null; save();
+  const msg = c.score === 'できた' ? 'テーマができた日は、それだけで大成功!' : c.w + c.l ? `今日は${c.w}勝${c.l}敗。おつかれさま!` : 'おつかれさま! 練習した日も立派な1日。';
+  toast(msg);
+  if (confirm('おつかれさま! ランクが変わっていたら、ランクを更新しますか？')) go('setup'); else go('home');
+}
+function cancelSession() { if (confirm('今日の練習の記録を消してやめます。よろしいですか？')) { S.cur = null; save(); go('home'); } }
+
+// ---------- 対戦ノート ----------
+VIEWS.log = () => {
+  const all = wl(0), w30 = wl(30), tc = tagCounts(30);
+  let html = `<h2>📒 対戦ノート</h2><div class="card"><div class="row" style="gap:28px"><div><div class="muted">全部</div><div class="stat">${all.w}勝${all.l}敗</div></div><div><div class="muted">この30日</div><div class="stat">${w30.w}勝${w30.l}敗</div></div><div><div class="muted">30日の勝率</div><div class="stat">${w30.w + w30.l ? pct(w30.w, w30.w + w30.l) + '%' : '−'}</div></div></div></div>`;
+  html += `<div class="card"><h3 style="margin-top:0">📉 負けパターン(30日)</h3>`;
+  if (tc.length) {
+    const mx = tc[0][1];
+    html += tc.map(([k, v]) => { const t = TBY[k]; return `<div style="margin:8px 0"><div class="row"><b>${h(t.t)}</b><span class="tag">${v}回</span><div class="sp"></div>${t.lesson ? `<button class="sub-btn" onclick="go('lesson','${t.lesson}')">講座</button>` : ''}${t.drill ? `<button class="sub-btn" onclick="go('drill','${t.drill}')">練習</button>` : ''}</div><div class="bar"><div style="width:${pct(v, mx)}%"></div></div></div>`; }).join('');
+    html += `<div class="tip">一番多いものを、来週のテーマにすると効率よく直せます。</div>`;
+  } else html += '<p class="muted">まだありません。「今日の練習」で負けた理由に印をつけると、ここに集まります。</p>';
+  html += '</div>';
+  const ss = S.sessions.slice().reverse();
+  html += `<div class="card"><h3 style="margin-top:0">これまでの練習(${ss.length}回)</h3>`;
+  html += ss.length ? tbl([['日付', 'ランク', '戦績', 'テーマ', 'できた?', 'メモ']].concat(ss.map(s => [s.date, rankName(s.rank), `${s.w}勝${s.l}敗`, s.theme || '−', s.score || '−', s.memo]))) : '<p class="muted">まだありません。</p>';
+  html += '</div>';
+  if (S.rankLog.length) html += `<div class="card"><h3 style="margin-top:0">ランクの記録</h3>${tbl([['日付', 'ランク']].concat(S.rankLog.slice().reverse().map(x => [x.date, rankName(x.rank)])))}</div>`;
+  app.innerHTML = html;
+};
+
+// ---------- 練習メニュー ----------
+VIEWS.drills = () => {
+  const st = curStage(), rec = new Set(st.items.map(i => i.drill).filter(Boolean));
+  let html = `<h2>🏋️ 練習メニュー</h2><p class="muted">トレーニングモードでやる練習です。★はいまの段階のおすすめ。</p><div class="grid">`;
+  DRILLS.forEach(d => {
+    const r = S.drills[d.id] || {times:0, pass:''};
+    html += `<button class="btn ${r.pass ? 'done' : ''}" onclick="go('drill','${d.id}')"><b>${rec.has(d.id) ? '★ ' : ''}${d.icon} ${h(d.t)}</b><small>${d.min}分・${r.pass ? '✅ 合格(' + h(r.pass) + ')' : 'やった回数 ' + r.times}</small></button>`;
+  });
+  app.innerHTML = html + '</div>';
+};
+VIEWS.drill = (id) => {
+  const d = DBY[id]; if (!d) return go('drills');
+  const r = S.drills[id] || {times:0, pass:''};
+  app.innerHTML = `<div class="card"><span class="tag">${d.min}分</span><h2>${d.icon} ${h(d.t)}</h2>
+   <h3>トレーニングモードの設定</h3><ol>${d.setup.map(x => `<li>${h(x)}</li>`).join('')}</ol>
+   <h3>やり方</h3><p>${h(d.how)}</p>
+   <h3>合格の目安</h3><div class="theme">🏁 ${h(d.pass)}</div>
+   <p class="muted">メニューの名前はアップデートで少し変わることがあります。くわしくは講座「トレーニングモードの使い方」へ。</p></div>
+   <div class="card"><p>やった回数:<b>${r.times}回</b>${r.pass ? ` ・ ✅ 合格(${h(r.pass)})` : ''}</p>
+   <button class="main-btn" onclick="drillDone('${id}',false)">今日やった</button>${r.pass ? `<button class="sub-btn" onclick="drillUnpass('${id}')">合格を取り消す</button>` : `<button class="main-btn" style="background:#2f7d4f" onclick="drillDone('${id}',true)">合格した!</button>`}
+   <div class="row" style="margin-top:10px">${d.lesson ? `<button class="sub-btn" onclick="go('lesson','${d.lesson}')">講座を読む</button>` : ''}<button class="sub-btn" onclick="go('drills')">練習メニューへ</button></div></div>`;
+};
+function drillDone(id, pass) {
+  const r = S.drills[id] || {times:0, pass:''}; r.times++; if (pass) r.pass = today(); S.drills[id] = r;
+  // 合格したら、計画のチェックにも反映する
+  if (pass) STAGES.forEach(st => st.items.forEach(it => { if (it.drill === id && /10回中|7割|安定/.test(it.t) && !S.checks[it.id]) S.checks[it.id] = today(); }));
+  save(); toast(pass ? '🎉 合格! 実戦でも使ってみよう' : 'えらい! 積み重ねが力になる'); go('drill', id);
+}
+function drillUnpass(id) { const r = S.drills[id]; if (r) { r.pass = ''; save(); } go('drill', id); }
+
+// ---------- 自分のキャラメモ ----------
+VIEWS.my = () => {
+  app.innerHTML = `<div class="card"><h2>📝 自分のキャラメモ(${h(S.chara)})</h2><p class="muted">分からない所は空でOK。キャラクターガイド・コンボトライアル・攻略サイトで調べて、少しずつ埋めましょう。書いたものは自動で保存されます。</p>
+   ${presetFor() ? `<div class="tip">${h(S.chara)}は、攻略記事のおすすめ(2025年6月時点)を空いている所に入れられます。あとから自由に書き直してOK。<br><button class="sub-btn" onclick="fillPreset()">おすすめを入れる</button></div>` : ''}
+   ${MY_FIELDS.map(([k, t, ph]) => `<h3>${h(t)}</h3><textarea placeholder="${h(ph)}" oninput="S.my['${k}']=this.value;save()">${h(S.my[k] || '')}</textarea>`).join('')}</div>`;
+};
+function presetFor() { const c = S.chara.replace(/\s/g, ''); return PRESETS[c] || (c === '舞' ? PRESETS['不知火舞'] : null); }
+function fillPreset() {
+  const p = presetFor(); if (!p) return; let n = 0;
+  for (let [k, v] of Object.entries(p)) {
+    // 操作タイプに合わない行は入れない(クラシックならモダン用の行を、モダンならクラシック用の行を外す)
+    if (S.ctrl === 'クラシック') v = v.split('\n').filter(x => !x.startsWith('(モダン')).join('\n').replace(/\n?\(モダン[^)]*\)/g, '').replace(/^\(クラシック\)/gm, '').trim();
+    if (S.ctrl === 'モダン') v = v.split('\n').filter(x => !x.startsWith('(クラシック')).join('\n').trim();
+    if (v && !(S.my[k] || '').trim()) { S.my[k] = v; n++; }
+  }
+  save(); toast(n ? n + 'つの項目に入れました' : '空いている項目はありませんでした'); go('my');
+}
+
+// ---------- キャラ対策メモ ----------
+VIEWS.mulist = () => {
+  const keys = Object.keys(S.mu);
+  let html = `<h2>🗂️ キャラ対策メモ</h2><p class="muted">全キャラを覚えなくて大丈夫。よく当たって、よく負けるキャラから3体だけ。</p>
+   <div class="card"><h3 style="margin-top:0">キャラを追加</h3><select id="mc"><option value="">えらぶ</option>${CHARS.filter(c => !S.mu[c]).map(c => `<option>${h(c)}</option>`).join('')}</select>
+   <input type="text" id="mc2" placeholder="一覧にない時はここに名前"><button class="main-btn" onclick="addMu()">追加</button></div>`;
+  html += keys.length ? `<div class="grid">${keys.map(k => { const n = MU_FIELDS.filter(f => (S.mu[k][f[0]] || '').trim()).length; return `<button class="btn" data-k="${h(k)}" onclick="go('mu',this.dataset.k)"><b>${h(k)}</b><small>書いた項目 ${n}/${MU_FIELDS.length}</small></button>`; }).join('')}</div>` : '<p class="muted">まだありません。</p>';
+  const mk = Object.keys(MATCHUPS);
+  if (mk.length) html += `<h2 style="margin-top:28px">📖 調べた対策(${mk.length}キャラ)</h2><p class="muted">ネットの攻略記事を読んで、舞(クラシック)で戦う目線でまとめたものです。押すと読めます。</p>
+   <div class="grid">${mk.map(k => `<button class="btn" data-k="${h(k)}" onclick="go('mug',this.dataset.k)"><b>${h(k)}</b><small>${h(MATCHUPS[k].type || '')}</small></button>`).join('')}</div>`;
+  app.innerHTML = html;
+};
+// 調べた対策(data/matchups.js)を表示する
+function muGuide(k) {
+  const g = MATCHUPS[k]; if (!g) return '';
+  const lines = s => { const a = String(s || '').split('\n').map(x => x.replace(/^・\s*/, '').trim()).filter(Boolean); return a.length ? `<ul>${a.map(x => `<li>${h(x)}</li>`).join('')}</ul>` : '<p class="muted">(なし)</p>'; };
+  return `${g.type ? `<p><b>${h(g.type)}</b></p>` : ''}
+   ${MU_FIELDS.map(([f, t]) => `<h3>${h(t)}</h3>${lines(g[f])}`).join('')}
+   <div class="warn">数字や技の性能はアップデートで変わります(${h(MU_CHECKED)}時点で調べた内容)。気になる所はトレーニングモードのフレームメーターで確かめてください。</div>
+   ${(g.src || []).length ? `<p class="muted" style="font-size:14px">出典: ${g.src.map(u => `<a href="${h(u)}" target="_blank" rel="noopener">${h(u.replace(/^https?:\/\//, '').slice(0, 50))}</a>`).join('<br>')}</p>` : ''}`;
+}
+VIEWS.mug = (k) => {
+  if (!k || !MATCHUPS[k]) return go('mulist');
+  MU_CUR = k;
+  app.innerHTML = `<div class="card"><h2>📖 ${h(k)} 対策(調べた内容)</h2>${muGuide(k)}
+   <div class="row" style="margin-top:10px"><button class="sub-btn" onclick="go('mulist')">← 一覧へ</button><div class="sp"></div><button class="main-btn" onclick="copyMu(MU_CUR)">自分のメモに写す</button></div></div>`;
+};
+// 調べた対策を、自分のメモの空いている欄にだけ写す(書いてある欄は変えない)
+function copyMu(k) {
+  const g = MATCHUPS[k]; if (!g) return;
+  if (!S.mu[k]) S.mu[k] = {};
+  let n = 0;
+  for (const [f] of MU_FIELDS) { const v = String(g[f] || '').trim(); if (v && !(S.mu[k][f] || '').trim()) { S.mu[k][f] = v; n++; } }
+  save(); toast(n ? n + 'つの欄に写しました' : '空いている欄はありませんでした'); go('mu', k);
+}
+function addMu() {
+  const n = (document.getElementById('mc2').value.trim() || document.getElementById('mc').value).trim();
+  if (!n) return; if (!S.mu[n]) S.mu[n] = {}; save(); go('mu', n);
+}
+VIEWS.mu = (k) => {
+  if (!k || !S.mu[k]) return go('mulist');
+  MU_CUR = k;
+  app.innerHTML = `<div class="card"><h2>🗂️ ${h(k)} 対策</h2><p class="muted">トレーニングモードで${h(k)}をダミーにして、フレームメーターで確かめたことを書くと確実です。</p>
+   ${MATCHUPS[k] ? `<details class="tip-box"><summary><b>📖 調べた対策を見る</b></summary>${muGuide(k)}<button class="main-btn" onclick="copyMu(MU_CUR)">空いている欄に写す</button></details>` : ''}
+   ${MU_FIELDS.map(([f, t]) => `<h3>${h(t)}</h3><textarea oninput="S.mu[MU_CUR]['${f}']=this.value;save()">${h(S.mu[k][f] || '')}</textarea>`).join('')}
+   <div class="row" style="margin-top:10px"><button class="sub-btn" onclick="go('mulist')">← 一覧へ</button><div class="sp"></div><button class="sub-btn" onclick="delMu()">このキャラのメモを消す</button></div></div>`;
+};
+let MU_CUR = '';
+function delMu() { if (confirm(MU_CUR + 'の対策メモを消します')) { delete S.mu[MU_CUR]; save(); go('mulist'); } }
+
+// ---------- 控え(バックアップ) ----------
+function backupOut() {
+  const b = new Blob([JSON.stringify(S, null, 1)], {type: 'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'スト6道場_控え_' + today() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function backupIn(inp) {
+  const f = inp.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const x = JSON.parse(r.result);
+      if (!isO(x) || !('qs' in x) || !('sessions' in x)) throw 0;
+      if (!confirm('今の記録を、控えの中身で置きかえます。よろしいですか？')) return;
+      S = fixS(x); save(); go('home'); toast('控えから戻しました');
+    } catch (err) { alert('このファイルは読めませんでした。'); }
+    finally { inp.value = ''; }
+  };
+  r.readAsText(f);
+}
+function resetAll() { if (confirm('キャラ・ランク・練習の記録・メモを全部消します。いいですか？') && confirm('本当に消しますか？(控えを取っていない記録は戻せません)')) { S = blank(); save(); go('home'); } }
+
+// ---------- 講座 ----------
+VIEWS.chapters = (mode) => {
+  let html = `<h2>${mode === 'quiz' ? '📚 章をえらんで解く' : '📖 講座'}</h2><div class="grid">`;
+  L.forEach((l, i) => {
+    const qs = chapterQs(l.id), lq = qs.filter(isLearned).length;
+    const sub = mode === 'quiz' ? `${qs.length}問中 ${lq}問 覚えた` : (S.read[l.id] ? '✅ 読んだ' : l.s);
+    const done = mode === 'quiz' ? (qs.length && lq === qs.length) : S.read[l.id];
+    html += `<button class="btn ${done ? 'done' : ''}" onclick="${mode === 'quiz' ? `startQuiz('ch','${l.id}')` : `go('lesson','${l.id}')`}"><b>${l.icon} ${i + 1}. ${h(l.t)}</b><small>${h(sub)}</small></button>`;
+  });
+  app.innerHTML = html + '</div>';
+};
+VIEWS.lesson = (id) => {
+  const l = LBY[id]; if (!l) return go('home');
+  const idx = L.indexOf(l);
+  let html = `<div class="card"><span class="tag">第${idx + 1}章</span><h2>${l.icon} ${h(l.t)}</h2><p class="muted">${h(l.s)}</p>`;
+  l.b.forEach(([k, v]) => {
+    if (k === 'h') html += `<h3>${h(v)}</h3>`;
+    else if (k === 'p') html += `<p>${h(v)}</p>`;
+    else if (k === 'ul') html += '<ul>' + v.map(x => `<li>${h(x)}</li>`).join('') + '</ul>';
+    else if (k === 'tip') html += `<div class="tip">${h(v)}</div>`;
+    else if (k === 'warn') html += `<div class="warn">${h(v)}</div>`;
+    else if (k === 'tbl') html += tbl(v);
+  });
+  const ds = DRILLS.filter(d => d.lesson === id);
+  if (ds.length) html += `<h3>この章の練習メニュー</h3>${ds.map(d => `<button class="sub-btn" onclick="go('drill','${d.id}')">${d.icon} ${h(d.t)}</button>`).join('')}`;
+  html += `</div><div class="card">`;
+  html += S.read[id] ? `<p>✅ 読みました(${h(S.read[id])})</p>` : `<button class="main-btn" onclick="markRead('${id}')">読んだ!</button>`;
+  if (chapterQs(id).length) html += `<button class="sub-btn" onclick="startQuiz('ch','${id}')">この章の問題を解く(${chapterQs(id).length}問)</button>`;
+  html += `<div class="row" style="margin-top:10px">${idx > 0 ? `<button class="sub-btn" onclick="go('lesson','${L[idx - 1].id}')">← 前の章</button>` : ''}${idx < L.length - 1 ? `<button class="sub-btn" onclick="go('lesson','${L[idx + 1].id}')">次の章 →</button>` : ''}</div></div>`;
+  app.innerHTML = html;
+};
+function markRead(id) { S.read[id] = today(); save(); toast('1章読み終わったね!'); go('lesson', id); }
+
+// ---------- クイズ ----------
+let QS = null;
+function startQuiz(mode, c) {
+  let pool;
+  if (mode === 'ch') pool = shuffle(chapterQs(c));
+  else if (mode === 'weak') { pool = shuffle(QZ.filter(isWeak)).slice(0, 10); if (!pool.length) { alert('苦手な問題はありません。すごい!'); return; } }
+  else if (mode === 'review') { pool = shuffle(dueQs().slice(0, 20)); if (!pool.length) { toast('今日の復習はおわりました。えらい!'); go('home'); return; } }
+  else if (mode === 'new') {
+    pool = shuffle(QZ.filter(q => !S.srs[qKey(q)])).slice(0, 10);
+    if (!pool.length) { toast('全部の問題に一度は挑戦ずみ! ごちゃまぜ10問にします'); return startQuiz('mix'); }
+  }
+  else {
+    const notYet = shuffle(QZ.filter(q => !isLearned(q))), learned = shuffle(QZ.filter(isLearned));
+    pool = shuffle(notYet.slice(0, 8).concat(learned).slice(0, 10).concat(notYet.slice(8)).slice(0, 10));
+  }
+  if (!pool.length) { alert('この章の問題はまだありません'); return; }
+  QS = {list: pool, i: 0, ok: 0, mode, c, ng: []};
+  window.scrollTo(0, 0); showQ();
+}
+function showQ() {
+  const q = QS.list[QS.i];
+  if (!q) return endQuiz();
+  QS.order = shuffle(q.a.map((t, i) => ({t, i})));
+  const l = LBY[q.c];
+  app.innerHTML = `<div class="card"><div class="row"><span class="tag">${QS.i + 1} / ${QS.list.length}</span><span class="tag">${l ? l.icon + ' ' + h(l.t) : ''}</span></div>
+   <div class="q">${h(q.q)}</div>
+   ${QS.order.map((o, k) => `<button class="choice" id="ch${k}" onclick="answer(${k})">${h(o.t)}</button>`).join('')}
+   <div id="res"></div></div>`;
+}
+function answer(k) {
+  const q = QS.list[QS.i], right = QS.order[k].i === 0;
+  QS.order.forEach((o, j) => { const b = document.getElementById('ch' + j); b.disabled = true; if (o.i === 0) b.classList.add('ok'); else if (j === k) b.classList.add('ng'); });
+  const st = qStat(q); st.last = right ? 'ok' : 'ng'; if (right) { st.ok++; QS.ok++; } else { st.ng++; QS.ng.push(q); }
+  S.qs[qKey(q)] = st;
+  // どの出し方で答えても、間隔反復の記録を進める
+  const prev = srsFix(S.srs[qKey(q)]), gap = SRS_DAYS[Math.min(prev ? prev.st : 0, SRS_DAYS.length - 1)];
+  const early = right && prev && prev.due > today();
+  S.srs[qKey(q)] = srsNext(prev, right, today()); save();
+  const nxMsg = early ? `正解! 次の復習の日(${prev.due.slice(5).replace('-', '/')})はそのままです` : right ? `次は${gap}日後にもう一度出します${gap >= 14 ? '。しっかり身についてきたね' : ''}` : '明日もう一度出すので、そこで思い出せれば大丈夫';
+  document.getElementById('res').innerHTML = `<div class="res ${right ? 'ok' : 'ng'}"><b>${right ? pick(OK_LINES) : pick(NG_LINES)}</b><br>${h(q.w)}<br><span class="muted">🔁 ${h(nxMsg)}</span></div>
+   <button class="main-btn" style="margin-top:10px" onclick="QS.i++;showQ()">${QS.i + 1 < QS.list.length ? '次の問題 →' : '結果を見る'}</button>
+   ${!right ? `<button class="sub-btn" onclick="go('lesson','${q.c}')">講座を読み直す</button>` : ''}`;
+}
+function endQuiz() {
+  const n = QS.list.length, p = Math.round(QS.ok / n * 100);
+  const msg = p === 100 ? '全問正解! すばらしい!' : p >= 80 ? 'よくできました! あと少しで完ぺき' : p >= 50 ? 'いい感じ。まちがえた所をもう一度見ておこう' : 'ここからが伸びる所。講座を読み直してからもう一度やってみよう';
+  let html = `<div class="card"><h2>結果:${n}問中 ${QS.ok}問 正解</h2><p class="one"><b>${msg}</b></p>`;
+  if (QS.mode === 'review') { const left = dueQs().length; html += `<p>${left ? `今日の復習は、あと${left}問あります。続けてもいいし、また明日でも大丈夫。` : '🎉 今日の復習は全部おわりました。おつかれさま!'}</p>`; }
+  if (QS.ng.length) html += '<h3>まちがえた問題</h3>' + QS.ng.map(q => `<p><b>${h(q.q)}</b><br>答え:${h(q.a[0])}<br><span class="muted">${h(q.w)}</span></p>`).join('');
+  html += `<button class="main-btn" onclick="startQuiz('${QS.mode}','${QS.c || ''}')">もう一度</button><button class="sub-btn" onclick="go('home')">ホームへ</button></div>`;
+  app.innerHTML = html;
+}
+
+const START = location.hash.match(/^#(\w+)(?:=(\w+))?/);
+go(START ? START[1] : 'home', START && START[2]);
+window.addEventListener('hashchange', () => { const m = location.hash.match(/^#(\w+)(?:=(\w+))?/); if (m) go(m[1], m[2]); });
+</script>
+</body>
+</html>

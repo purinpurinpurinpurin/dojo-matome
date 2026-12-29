@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>考え方道場</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Yu Gothic UI","Meiryo",sans-serif;background:#f4f1ea;color:#2b2b2b;font-size:17px;line-height:1.7}
+header{background:#2f4858;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+header h1{font-size:20px;margin:0;cursor:pointer}
+header button{background:#fff2;color:#fff;border:1px solid #fff6;border-radius:8px;padding:6px 12px;font-size:15px;cursor:pointer;font-family:inherit}
+.sp{flex:1}
+main{max-width:860px;margin:0 auto;padding:16px 16px 60px}
+.card{background:#fff;border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:0 1px 4px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.btn{display:block;width:100%;text-align:left;background:#fff;border:2px solid #d9d2c3;border-radius:12px;padding:12px 14px;font-size:17px;cursor:pointer;font-family:inherit;color:inherit}
+.btn:hover{border-color:#2f4858}
+.btn b{display:block;font-size:18px}
+.btn small{color:#666}
+.sec{font-size:15px;color:#2f4858;font-weight:bold;margin:20px 0 4px;border-left:5px solid #f08a24;padding-left:8px}
+.main-btn{background:#2f4858;color:#fff;border:none;border-radius:10px;padding:10px 20px;font-size:17px;cursor:pointer;font-family:inherit;margin:4px 4px 4px 0}
+.sub-btn{display:inline-block;background:#fff;color:#2f4858;border:2px solid #2f4858;border-radius:10px;padding:8px 16px;font-size:16px;cursor:pointer;font-family:inherit;margin:4px 4px 4px 0}
+.bar{height:14px;background:#e6e0d4;border-radius:7px;overflow:hidden}
+.bar>div{height:100%;background:#f08a24}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:9px;background:#e8eef2;color:#2f4858;margin-right:4px}
+.rank{display:inline-block;font-size:15px;padding:2px 12px;border-radius:9px;background:#2f4858;color:#fff;font-weight:bold}
+.lv0{color:#aaa}.lv1{color:#6b8fa3}.lv2{color:#3c8d5a}.lv3{color:#d98b00}.lv4{color:#c2410c}
+h2{font-size:22px;margin:4px 0 8px}
+h3{font-size:18px;margin:14px 0 4px;color:#2f4858}
+.one{font-size:19px;font-weight:bold;color:#c2410c}
+ol.steps li{margin:4px 0}
+.q{font-size:19px;font-weight:bold;margin:6px 0 14px;white-space:pre-wrap}
+.story{background:#f8f5ee;border-radius:10px;padding:10px 14px;margin:8px 0}
+.choice{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;font-size:17px;border:2px solid #d9d2c3;border-radius:12px;background:#fff;cursor:pointer;font-family:inherit;color:inherit}
+.choice:hover:not(:disabled){border-color:#2f4858}
+.choice.ok{background:#e3f4e6;border-color:#3c8d5a}
+.choice.ng{background:#fde8e4;border-color:#d9534f}
+.choice:disabled{cursor:default}
+.res{border-radius:12px;padding:12px 14px;margin-top:10px}
+.res.ok{background:#e3f4e6}.res.ng{background:#fff4dc}
+.model{background:#eef5fb;border-radius:12px;padding:10px 14px;margin-top:8px}
+textarea,input[type=text]{width:100%;font-size:17px;font-family:inherit;padding:8px 10px;border:2px solid #d9d2c3;border-radius:10px}
+textarea{min-height:70px}
+.muted{color:#777;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border-bottom:1px solid #eee;padding:6px 4px;text-align:left}
+.order-pick{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:2px dashed #bbb;border-radius:10px;background:#fff;font-size:16px;cursor:pointer;font-family:inherit}
+.order-done{padding:8px 12px;margin:6px 0;background:#e8eef2;border-radius:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label.chk{display:block;margin:6px 0;font-size:17px;cursor:pointer}
+label.chk input{transform:scale(1.4);margin-right:10px}
+</style>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>.mtm-back{display:block;padding:9px 14px;background:#26324a;color:#fff!important;text-decoration:none!important;font:600 15px/1.4 sans-serif}
+@media (max-width:600px){body{overflow-wrap:anywhere}main table{display:block;overflow-x:auto;overflow-wrap:normal}main pre{overflow-x:auto}}</style>
+</head>
+<body>
+<a class="mtm-back" href="../index.html">◀ 道場まとめ</a>
+<header>
+  <h1 onclick="go('home')">🧠 考え方道場</h1>
+  <div class="sp"></div>
+  <button onclick="go('home')">ホーム</button>
+</header>
+<main id="app"></main>
+
+<script src="data/methods.js"></script>
+<script src="data/scenes.js"></script>
+<script src="data/scenes2.js"></script>
+<script src="data/scenes3.js"></script>
+<script src="data/compare.js"></script>
+<script src="data/oyo.js"></script>
+<script src="data/compare2.js"></script>
+<script src="data/oyo2.js"></script>
+<script src="data/scenes4.js"></script>
+<script src="data/scenes5.js"></script>
+<script src="data/scenes6.js"></script>
+<script src="data/compare3.js"></script>
+<script src="data/compare4.js"></script>
+<script src="data/compare5.js"></script>
+<script src="data/oyo3.js"></script>
+<script src="data/models.js"></script>
+<script>
+const M = window.METHODS || [];
+const SC = (window.SCENES || []).concat(window.SCENES2 || [], window.SCENES3 || [], window.SCENES4 || []);
+const CP = (window.COMPARE || []).concat(window.COMPARE2 || [], window.COMPARE3 || []);
+const OYO = (window.OYO || []).concat(window.OYO2 || [], window.OYO3 || []);
+const MD = window.MODELS || {};
+const BY = {}; M.forEach(m => BY[m.id] = m);
+const CPQ = []; CP.forEach((p, pi) => p.qs.forEach(q => CPQ.push(Object.assign({pi}, q))));
+const KEY = 'shikou_dojo_v1';
+const IV = [1, 3, 7, 14, 30, 60];   // 復習の間隔(日)
+const LV_NAME = ['まだ', '読んだ', 'わかった', '使えた', '身についた'];
+const OK_LINES = ['正解! よく見抜けたね', 'その通り! いい感じ', '正解! しっかり身についてきたね', 'お見事!', '正解! その調子'];
+const NG_LINES = ['おしい! ここで覚えれば大丈夫', 'おしい! 次はきっとわかるよ', 'いい線いってたよ。答えはこちら', 'まちがえた所が一番のびる所だよ'];
+// 場面クイズで、まぎらわしいので選択肢に並べない組み合わせ
+const NEAR_LIST = [['logical','critical'],['logical','naze'],['critical','sowhat'],['naze','tree'],['design','pdca'],['design','hypothesis'],['pdca','hypothesis'],['abstract','backcast'],['abstract','analogy'],['abstract','induction'],['strategy','lateral'],['strategy','swot'],['strategy','both'],['system','naze'],['eisenhower','mece'],['eisenhower','tree'],['framework','5w1h'],['framework','swot'],['framework','pdca'],['expected','logical'],['hypothesis','induction'],['lateral','logical'],['lateral','analogy'],['backcast','tree'],['abstract','sowhat'],['system','tree'],['eisenhower','strategy'],['analogy','induction'],['pyramid','logical'],['framework','eisenhower'],['framework','pyramid']];
+const NEAR = {}; NEAR_LIST.forEach(([a, b]) => { (NEAR[a] = NEAR[a] || []).push(b); (NEAR[b] = NEAR[b] || []).push(a); });
+const RANKS = [
+  {n:'10級', t:['name','mean'], c:10, p:8},
+  {n:'9級', t:['name','mean'], c:10, p:9},
+  {n:'8級', t:['name','mean','scene'], c:10, p:8},
+  {n:'7級', t:['scene'], c:10, p:8},
+  {n:'6級', t:['scene'], c:10, p:9},
+  {n:'5級', t:['scene','cmp'], c:10, p:8},
+  {n:'4級', t:['scene','cmp'], c:10, p:9},
+  {n:'3級', t:['scene','cmp','name','mean'], c:15, p:13},
+  {n:'2級', t:['scene','cmp'], c:15, p:14},
+  {n:'1級', t:['scene','cmp','name','mean'], c:20, p:18},
+  {n:'初段', t:['scene','cmp'], c:20, p:20}
+];
+
+// ---------- 保存 ----------
+function blank() { return {read:{}, quiz:{}, work:{}, rev:{}, notes:[], days:{}, expl:{}, oyo:{}, rank:-1}; }
+// 記録の形をそろえる(壊れた所があっても止まらないように)
+function fixS(raw) {
+  const o = Object.assign(blank(), raw), isO = x => x && typeof x === 'object' && !Array.isArray(x);
+  for (const k of ['read', 'quiz', 'work', 'rev', 'days', 'expl', 'oyo']) if (!isO(o[k])) o[k] = {};
+  if (!Array.isArray(o.notes)) o.notes = [];
+  o.notes = o.notes.filter(isO).map(n => ({
+    at: Number(n.at) || 0, date: String(n.date || ''), m: String(n.m || ''), title: String(n.title || ''),
+    ans: Array.isArray(n.ans) ? n.ans.map(a => String(a == null ? '' : a)) : [], memo: String(n.memo || '')
+  }));
+  o.rank = Number.isFinite(Number(o.rank)) ? Number(o.rank) : -1;
+  // 応用問題の最高記録は「何番目」ではなく題名で覚える(問題を足しても記録がずれないように)
+  for (const k of Object.keys(o.oyo)) {
+    if (/^\d+$/.test(k) && OYO[+k]) { const t = OYO[+k].t; if (o.oyo[t] === undefined) o.oyo[t] = o.oyo[k]; delete o.oyo[k]; }
+  }
+  return o;
+}
+let S = blank(), LOAD_NOTE = '';
+try {
+  const txt = localStorage.getItem(KEY);
+  if (txt) {
+    try {
+      const raw = JSON.parse(txt);
+      if (raw && typeof raw === 'object') S = fixS(raw); else throw new Error();
+    } catch (e) {
+      // 壊れた記録(自分で書いたノートを含む)は消さずに別の名前で控えてから始める
+      try { const bk = KEY + '_broken'; if (localStorage.getItem(bk) == null) localStorage.setItem(bk, txt); else localStorage.setItem(bk + '_' + Date.now(), txt); } catch (e2) {}
+      LOAD_NOTE = '前の記録がうまく読めなかったので、控えに残して新しく始めました。';
+    }
+  }
+} catch (e) { LOAD_NOTE = 'このブラウザでは記録を保存できない設定です。閉じると記録は残りません。'; }
+let SAVE_WARNED = false;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { if (!SAVE_WARNED) { SAVE_WARNED = true; alert('記録を保存できませんでした(空き容量が少ないかもしれません)。ノートは「記録をファイルに保存」で控えてください'); } } }
+if (LOAD_NOTE) setTimeout(() => alert(LOAD_NOTE), 500);
+
+// ---------- 小道具 ----------
+function h(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function br(s) { return h(s).replace(/\n/g, '<br>'); }
+function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function today() { return ymd(new Date()); }
+function addDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function markDay() { S.days[today()] = true; }
+function qs(id) { return S.quiz[id] || (S.quiz[id] = {ok:0, ng:0}); }
+function markRead(id) { if (!S.read[id]) { S.read[id] = true; if (!S.rev[id]) S.rev[id] = {st:0, next:addDays(1)}; } }
+function level(id) {
+  let l = 0;
+  if (S.read[id]) l = 1;
+  if (l >= 1 && (S.quiz[id]?.ok || 0) >= 3) l = 2;
+  if (l >= 2 && (S.work[id] || 0) >= 1) l = 3;
+  if (l >= 3 && (S.rev[id]?.st || 0) >= 4 && (S.expl[id] || 0) >= 1) l = 4;
+  return l;
+}
+function stars(l) { return '★'.repeat(l) + '☆'.repeat(4 - l); }
+function rankName() { return S.rank >= 0 ? RANKS[S.rank].n : '無級'; }
+function streak() {
+  let n = 0; const d = new Date();
+  if (!S.days[ymd(d)]) d.setDate(d.getDate() - 1);
+  while (S.days[ymd(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function dueList() { const t = today(); return M.filter(m => S.rev[m.id] && S.rev[m.id].next <= t); }
+function weakList() { return M.filter(m => { const q = S.quiz[m.id]; return q && q.ng > 0 && q.ng >= q.ok / 2; }); }
+function todayMethod() {
+  const t = today().replace(/-/g, ''); let s = 0;
+  for (const c of t) s = (s * 31 + c.charCodeAt(0)) % 100000;
+  return M[s % M.length];
+}
+const app = document.getElementById('app');
+function go(screen, arg) { window.scrollTo(0, 0); (SCREENS[screen] || SCREENS.home)(arg); }
+const SCREENS = {};
+
+// ---------- ホーム ----------
+SCREENS.home = function () {
+  const total = M.reduce((a, m) => a + level(m.id), 0);
+  const pct = M.length ? Math.round(total / (M.length * 4) * 100) : 0;
+  const due = dueList().length;
+  const weak = weakList().length;
+  const tm = todayMethod();
+  const mastered = M.filter(m => level(m.id) === 4).length;
+  const nextRank = RANKS[S.rank + 1];
+  app.innerHTML = `
+  <div class="card">
+    <div class="row"><span class="rank">${rankName()}</span><b>習得率 ${pct}%</b><span class="muted">(身についた ${mastered} / ${M.length}種類)</span><span class="sp"></span><span class="muted">連続 ${streak()}日</span></div>
+    <div class="bar" style="margin-top:6px"><div style="width:${pct}%"></div></div>
+  </div>
+  ${due ? `<div class="card" style="border:2px solid #f08a24"><b>📅 今日の復習が ${due}個 あります</b><br><span class="muted">日をあけて思い出すと、忘れにくくなります。最初にやるのがおすすめ。</span><br><button class="main-btn" style="margin-top:8px" onclick="startReview()">復習する</button></div>` : ''}
+  <div class="card">
+    <div class="muted">今日の考え方</div>
+    <h2>${h(tm.name)}</h2>
+    <div class="one">${h(tm.one)}</div>
+    <button class="sub-btn" style="margin-top:8px" onclick="go('detail','${tm.id}')">くわしく読む</button>
+  </div>
+  <div class="sec">① 覚える</div>
+  <div class="grid">
+    <button class="btn" onclick="go('list')"><b>📖 図鑑</b><small>27種類の考え方を読む</small></button>
+    <button class="btn" onclick="go('cmpList')"><b>⚖️ 違いを読む</b><small>まぎらわしい2つの違い(${CP.length}組)</small></button>
+  </div>
+  <div class="sec">② 練習する</div>
+  <div class="grid">
+    <button class="btn" onclick="startQuiz('mix')"><b>🎯 ごちゃまぜ</b><small>いろんな問題を10問</small></button>
+    <button class="btn" onclick="startQuiz('scene')"><b>🏙️ 場面クイズ</b><small>この場面ならどれ?(${SC.length}問)</small></button>
+    <button class="btn" onclick="startQuiz('cmp')"><b>🔍 見分けクイズ</b><small>どっちの考え方?(${CPQ.length}問)</small></button>
+    <button class="btn" onclick="startQuiz('name')"><b>🔤 名前当て</b><small>説明から名前を当てる</small></button>
+    <button class="btn" onclick="startQuiz('mean')"><b>💡 意味当て</b><small>名前から意味を当てる</small></button>
+    <button class="btn" onclick="startOrder()"><b>🔢 手順ならべ</b><small>使い方の順番を並べる</small></button>
+    ${weak ? `<button class="btn" onclick="startQuiz('weak')"><b>💪 苦手を練習</b><small>まちがいが多い ${weak}種類</small></button>` : ''}
+  </div>
+  <div class="sec">③ 使ってみる(ここが一番身につきます)</div>
+  <div class="grid">
+    <button class="btn" onclick="go('explPick')"><b>🗣️ 説明の練習</b><small>何も見ずに自分の言葉で説明</small></button>
+    <button class="btn" onclick="go('workPick')"><b>✍️ 実践ワーク</b><small>自分のことで書いて、お手本と比べる</small></button>
+    <button class="btn" onclick="go('oyoList')"><b>🧩 応用問題</b><small>悩みに考え方をつなげて解く(${OYO.length}本)</small></button>
+  </div>
+  <div class="sec">④ 力を試す</div>
+  <div class="grid">
+    <button class="btn" onclick="go('exam')"><b>🥋 昇段試験</b><small>${nextRank ? `次は ${nextRank.n}(${nextRank.c}問中${nextRank.p}問で合格)` : '初段合格! 全部クリア'}</small></button>
+  </div>
+  <div class="sec">記録</div>
+  <div class="grid">
+    <button class="btn" onclick="go('notes')"><b>📒 ノート</b><small>書いたワーク(${S.notes.length}件)</small></button>
+    <button class="btn" onclick="go('record')"><b>📊 記録</b><small>考え方ごとの習得度</small></button>
+    <button class="btn" onclick="go('help')"><b>❓ 使い方</b><small>どう進めればいい?</small></button>
+  </div>`;
+};
+
+// ---------- 図鑑 ----------
+SCREENS.list = function () {
+  const groups = [['考え方', '考え方(頭の使い方)'], ['道具', '道具(考えるための型)']];
+  app.innerHTML = groups.map(([g, label]) => `
+    <div class="sec">${label}</div>
+    <div class="grid">${M.filter(m => m.group === g).map(m => {
+      const l = level(m.id);
+      return `<button class="btn" onclick="go('detail','${m.id}')"><b>${h(m.name)}</b><small>${h(m.one)}</small><br><small class="lv${l}">${stars(l)} ${LV_NAME[l]}</small></button>`;
+    }).join('')}</div>`).join('');
+};
+
+SCREENS.detail = function (id) {
+  const m = BY[id]; if (!m) return go('list');
+  if (!S.read[id]) { markRead(id); markDay(); save(); }
+  const l = level(id);
+  const q = S.quiz[id] || {ok:0, ng:0};
+  const pairs = CP.map((p, i) => ({p, i})).filter(x => x.p.a === id || x.p.b === id);
+  app.innerHTML = `
+  <div class="card">
+    <span class="tag">${h(m.group)}</span><span class="tag">${h(m.sub)}</span>
+    <h2>${h(m.name)}</h2>
+    <div class="one">${h(m.one)}</div>
+    <p>${h(m.desc)}</p>
+    <h3>例</h3><p>${h(m.ex)}</p>
+    <h3>使い方の手順</h3><ol class="steps">${m.steps.map(s => `<li>${h(s)}</li>`).join('')}</ol>
+    <h3>💰 お金を稼ぐ時の使い方</h3><p>${h(m.money)}</p>
+    <h3>⚠️ 気をつけること</h3><p>${h(m.trap)}</p>
+    ${pairs.length ? `<h3>⚖️ まちがえやすい考え方</h3>${pairs.map(x => { const o = BY[x.p.a === id ? x.p.b : x.p.a]; return `<p><b>${h(o.name)}との違い:</b> ${h(x.p.d)}</p>`; }).join('')}` : ''}
+  </div>
+  <div class="card">
+    <div class="lv${l}"><b>${stars(l)} ${LV_NAME[l]}</b></div>
+    <div class="muted">${nextGoal(id)}</div>
+    <div class="muted">クイズ正解 ${q.ok}回 / ワーク ${S.work[id] || 0}回 / 説明の練習 ${S.expl[id] || 0}回 / 復習 ${S.rev[id]?.st || 0}段階目</div>
+    <div style="margin-top:8px">
+      <button class="main-btn" onclick="startQuiz('one','${id}')">この考え方のクイズ</button>
+      <button class="sub-btn" onclick="go('work','${id}')">実践ワーク</button>
+      <button class="sub-btn" onclick="go('expl','${id}')">説明の練習</button>
+      <button class="sub-btn" onclick="go('list')">図鑑にもどる</button>
+    </div>
+  </div>`;
+};
+function nextGoal(id) {
+  const l = level(id);
+  if (l === 1) return '次の目標: この考え方の問題に合計3回正解すると「わかった」';
+  if (l === 2) return '次の目標: 実践ワークを1回書くと「使えた」';
+  if (l === 3) {
+    const need = [];
+    if ((S.rev[id]?.st || 0) < 4) need.push(`日をあけた復習にあと${4 - (S.rev[id]?.st || 0)}回正解`);
+    if (!(S.expl[id] >= 1)) need.push('説明の練習で合格(3つ中2つ以上)');
+    return '次の目標: ' + need.join('、') + 'で「身についた」';
+  }
+  if (l === 4) return 'この考え方は身につきました! 実生活でどんどん使ってみよう';
+  return '';
+}
+
+// ---------- 違いを読む ----------
+SCREENS.cmpList = function () {
+  app.innerHTML = `<h2>⚖️ まぎらわしい2つの違い</h2>` + CP.map((p, i) => `
+    <div class="card">
+      <h3 style="margin-top:0">${h(BY[p.a].name)} と ${h(BY[p.b].name)}</h3>
+      <p>${h(p.d)}</p>
+      <button class="sub-btn" onclick="startQuiz('pair',${i})">この2つの見分けクイズ(${p.qs.length}問)</button>
+    </div>`).join('');
+};
+
+// ---------- 問題を作る ----------
+function qName(m) {
+  const others = shuffle(M.filter(x => x.id !== m.id)).slice(0, 3);
+  return {m:m.id, kind:'名前当て', prompt:`この考え方の名前は?\n「${m.one}」`,
+    choices: shuffle([m, ...others].map(x => ({label:x.name, ok:x.id === m.id})))};
+}
+function qMean(m) {
+  const others = shuffle(M.filter(x => x.id !== m.id)).slice(0, 3);
+  return {m:m.id, kind:'意味当て', prompt:`「${m.name}」はどんな考え方?`,
+    choices: shuffle([m, ...others].map(x => ({label:x.one, ok:x.id === m.id})))};
+}
+function qScene(s) {
+  const m = BY[s.m]; const near = NEAR[m.id] || [];
+  const others = shuffle(M.filter(x => x.id !== m.id && x.fam !== m.fam && !near.includes(x.id))).slice(0, 3);
+  return {m:m.id, kind:'場面クイズ', prompt:`この場面で使うなら、どの考え方?\n${s.q}`, why:s.w,
+    choices: shuffle([m, ...others].map(x => ({label:x.name, ok:x.id === m.id})))};
+}
+function qCmp(c) {
+  const p = CP[c.pi];
+  return {m:c.ans, kind:'見分けクイズ', prompt:`これはどっち?\n${c.q}`, why:c.w, diff:p.d,
+    choices: shuffle([p.a, p.b].map(id => ({label:BY[id].name, ok:id === c.ans})))};
+}
+function anyQ(m) {
+  const sc = SC.filter(s => s.m === m.id);
+  const cq = CPQ.filter(c => c.ans === m.id);
+  const r = Math.random();
+  if (cq.length && r < 0.2) return qCmp(pick(cq));
+  if (sc.length && r < 0.65) return qScene(pick(sc));
+  return r < 0.85 ? qName(m) : qMean(m);
+}
+function startQuiz(mode, arg) {
+  let list = [];
+  if (mode === 'scene') list = shuffle(SC).slice(0, 10).map(qScene);
+  else if (mode === 'cmp') list = shuffle(CPQ).slice(0, 10).map(qCmp);
+  else if (mode === 'pair') list = shuffle(CPQ.filter(c => c.pi === arg)).map(qCmp);
+  else if (mode === 'name') list = shuffle(M).slice(0, 10).map(qName);
+  else if (mode === 'mean') list = shuffle(M).slice(0, 10).map(qMean);
+  else if (mode === 'one') {
+    const m = BY[arg];
+    list = [qName(m), qMean(m), ...shuffle(SC.filter(s => s.m === arg)).slice(0, 4).map(qScene), ...shuffle(CPQ.filter(c => c.ans === arg)).slice(0, 2).map(qCmp)];
+  } else if (mode === 'weak') {
+    const w = weakList(); if (!w.length) return go('home');
+    for (let i = 0; i < 10; i++) list.push(anyQ(w[i % w.length]));
+    list = shuffle(list);
+  } else {
+    const ms = shuffle(M).slice(0, 7).map(anyQ);
+    list = shuffle(ms.concat(shuffle(CPQ).slice(0, 3).map(qCmp)));
+  }
+  Q = {mode, arg, list, i:0, ok:0, answered:false};
+  showQ();
+}
+function startReview() {
+  const due = shuffle(dueList());
+  if (!due.length) return go('home');
+  Q = {mode:'review', list: due.map(anyQ), i:0, ok:0, answered:false};
+  showQ();
+}
+function buildExam(r) {
+  const R = RANKS[r];
+  const pools = {name: shuffle(M), mean: shuffle(M), scene: shuffle(SC), cmp: shuffle(CPQ)};
+  const list = [];
+  for (let i = 0; i < R.c; i++) {
+    const t = R.t[i % R.t.length];
+    const item = pools[t].pop();
+    if (!item) { list.push(qScene(pick(SC))); continue; }
+    list.push(t === 'name' ? qName(item) : t === 'mean' ? qMean(item) : t === 'scene' ? qScene(item) : qCmp(item));
+  }
+  return shuffle(list);
+}
+
+// ---------- クイズを解く ----------
+let Q = null;
+function showQ() {
+  const q = Q.list[Q.i];
+  if (!q) return showEnd();
+  Q.answered = false;
+  const label = Q.mode === 'review' ? '復習' : Q.mode === 'exam' ? RANKS[Q.arg].n + ' 試験' : q.kind;
+  app.innerHTML = `
+  <div class="card">
+    <div class="row"><span class="tag">${h(label)}</span><span class="muted">${Q.i + 1} / ${Q.list.length}問</span>${Q.mode === 'exam' ? `<span class="muted">正解 ${Q.ok}</span>` : ''}</div>
+    <div class="q">${h(q.prompt)}</div>
+    <div id="choices">${q.choices.map((c, i) => `<button class="choice" onclick="answer(${i})">${h(c.label)}</button>`).join('')}</div>
+    <div id="res"></div>
+  </div>`;
+}
+function answer(i) {
+  if (Q.answered) return; Q.answered = true;
+  const q = Q.list[Q.i]; const c = q.choices[i]; const m = BY[q.m];
+  const btns = document.querySelectorAll('#choices .choice');
+  btns.forEach((b, k) => { b.disabled = true; if (q.choices[k].ok) b.classList.add('ok'); });
+  if (!c.ok) btns[i].classList.add('ng');
+  const st = qs(q.m);
+  if (c.ok) { st.ok++; Q.ok++; } else st.ng++;
+  if (Q.mode === 'review') {
+    const r = S.rev[q.m] || {st:0};
+    if (c.ok) { r.st = (r.st || 0) + 1; r.next = addDays(IV[Math.min(r.st, IV.length - 1)]); }
+    else { r.st = Math.max(0, (r.st || 0) - 1); r.next = addDays(1); }
+    S.rev[q.m] = r;
+  }
+  markDay(); save();
+  const last = Q.i + 1 >= Q.list.length;
+  document.getElementById('res').innerHTML = `
+    <div class="res ${c.ok ? 'ok' : 'ng'}">
+      <b>${c.ok ? pick(OK_LINES) : pick(NG_LINES)}</b><br>
+      ${q.why ? `${h(q.why)}<br>` : ''}
+      <b>${h(m.name)}</b>: ${h(m.one)}<br>
+      ${q.diff ? `<span class="muted">違い: ${h(q.diff)}</span>` : `<span class="muted">例: ${h(m.ex)}</span>`}
+    </div>
+    <div style="margin-top:10px">
+      <button class="main-btn" onclick="Q.i++;showQ()">${last ? '結果を見る' : '次へ'}</button>
+      ${Q.mode === 'exam' ? '' : `<button class="sub-btn" onclick="go('detail','${m.id}')">この考え方を読む</button>`}
+    </div>`;
+}
+function showEnd() {
+  const n = Q.list.length;
+  if (Q.mode === 'exam') {
+    const R = RANKS[Q.arg]; const pass = Q.ok >= R.p;
+    if (pass && S.rank < Q.arg) { S.rank = Q.arg; save(); }
+    app.innerHTML = `<div class="card"><h2>${pass ? `🎉 ${R.n} 合格!` : `${R.n} は、あと少し!`}</h2>
+      <p>${Q.ok} / ${n}問 正解(合格は${R.p}問)</p>
+      <p>${pass ? 'おめでとう! 力がついてきています。' : 'まちがえた所は「苦手を練習」に出てきます。少し練習してから、また挑戦してみよう。'}</p>
+      <button class="main-btn" onclick="go('exam')">昇段試験へ</button> <button class="sub-btn" onclick="go('home')">ホーム</button></div>`;
+    return;
+  }
+  const msg = Q.ok === n ? '全問正解! すばらしい!' : Q.ok >= n * 0.7 ? 'よくできました! かなり身についてきたね' : 'おつかれさま! まちがえた所は図鑑で読み直すと覚えやすいよ';
+  const again = Q.mode === 'review' ? "go('home')" : `startQuiz('${Q.mode}'${Q.arg !== undefined ? `,${JSON.stringify(Q.arg).replace(/"/g, "'")}` : ''})`;
+  app.innerHTML = `
+  <div class="card">
+    <h2>${Q.ok} / ${n}問 正解</h2>
+    <p>${msg}</p>
+    ${Q.mode === 'review' ? '<p class="muted">正解した考え方は、次の復習日が先にのびました。</p>' : ''}
+    <button class="main-btn" onclick="${again}">${Q.mode === 'review' ? 'ホームへ' : 'もう一回'}</button>
+    <button class="sub-btn" onclick="go('home')">ホーム</button>
+  </div>`;
+}
+
+// ---------- 昇段試験 ----------
+SCREENS.exam = function () {
+  const next = S.rank + 1;
+  app.innerHTML = `<div class="card"><h2>🥋 昇段試験</h2>
+    <p>今の段位: <span class="rank">${rankName()}</span></p>
+    <p class="muted">試験は記録に残りますが、復習の日にちは変わりません。何度でも受けられます。</p>
+    ${RANKS[next] ? `<button class="main-btn" onclick="startExam(${next})">${RANKS[next].n} を受ける(${RANKS[next].c}問中${RANKS[next].p}問で合格)</button>` : '<p><b>初段合格! すべての試験をクリアしました。</b></p>'}
+  </div>
+  <div class="card"><table><tr><th>段位</th><th>問題</th><th>合格</th><th></th></tr>
+  ${RANKS.map((R, i) => `<tr><td>${R.n}</td><td>${R.c}問(${R.t.map(t => ({name:'名前',mean:'意味',scene:'場面',cmp:'見分け'})[t]).join('・')})</td><td>${R.p}問</td><td>${i <= S.rank ? '✅ 合格' : i === next ? '← 次' : ''}</td></tr>`).join('')}
+  </table></div>`;
+};
+function startExam(r) {
+  if (r > S.rank + 1) return;
+  Q = {mode:'exam', arg:r, list: buildExam(r), i:0, ok:0, answered:false};
+  showQ();
+}
+
+// ---------- 手順ならべ ----------
+let OD = null;
+function startOrder() { OD = {list: shuffle(M).slice(0, 5), i:0, ok:0}; showOrder(); }
+function showOrder() {
+  const m = OD.list[OD.i];
+  if (!m) {
+    app.innerHTML = `<div class="card"><h2>${OD.ok} / ${OD.list.length}問 正解</h2><p>${OD.ok === OD.list.length ? '全部正しく並べられたね! すばらしい!' : 'おつかれさま! 手順は図鑑でいつでも見直せるよ'}</p><button class="main-btn" onclick="startOrder()">もう一回</button> <button class="sub-btn" onclick="go('home')">ホーム</button></div>`;
+    return;
+  }
+  OD.picked = []; OD.rest = shuffle(m.steps.map((s, k) => ({s, k})));
+  drawOrder();
+}
+function drawOrder() {
+  const m = OD.list[OD.i];
+  app.innerHTML = `
+  <div class="card">
+    <div class="row"><span class="tag">手順ならべ</span><span class="muted">${OD.i + 1} / ${OD.list.length}問</span></div>
+    <div class="q">「${h(m.name)}」の手順を、最初から順番にタップしてね</div>
+    ${OD.picked.map((p, n) => `<div class="order-done">${n + 1}. ${h(p.s)}</div>`).join('')}
+    ${OD.rest.map((p, n) => `<button class="order-pick" onclick="pickOrder(${n})">${h(p.s)}</button>`).join('')}
+    ${OD.picked.length && OD.rest.length ? '<button class="sub-btn" onclick="undoOrder()">ひとつもどす</button>' : ''}
+    <div id="res"></div>
+  </div>`;
+  if (!OD.rest.length) judgeOrder();
+}
+function pickOrder(n) { OD.picked.push(OD.rest.splice(n, 1)[0]); drawOrder(); }
+function undoOrder() { OD.rest.unshift(OD.picked.pop()); drawOrder(); }
+function judgeOrder() {
+  const m = OD.list[OD.i];
+  const ok = OD.picked.every((p, n) => p.k === n);
+  if (ok) { OD.ok++; qs(m.id).ok++; } else qs(m.id).ng++;
+  markDay(); save();
+  document.getElementById('res').innerHTML = `
+    <div class="res ${ok ? 'ok' : 'ng'}"><b>${ok ? pick(OK_LINES) : pick(NG_LINES)}</b>
+    ${ok ? '' : `<br>正しい順番:<ol class="steps">${m.steps.map(s => `<li>${h(s)}</li>`).join('')}</ol>`}</div>
+    <div style="margin-top:10px"><button class="main-btn" onclick="OD.i++;showOrder()">次へ</button></div>`;
+}
+
+// ---------- 説明の練習 ----------
+SCREENS.explPick = function () {
+  const read = M.filter(m => S.read[m.id]);
+  app.innerHTML = `<div class="card"><h2>🗣️ 説明の練習</h2>
+    <p>名前だけを見て、<b>何も見ずに</b>自分の言葉で説明します。思い出そうとする時に、一番記憶に残ります。</p>
+    <p class="muted">うまく書けなくて大丈夫。書いた後にお手本と比べて、自分で丸をつけます。声に出して説明するのもおすすめ。</p>
+    <button class="main-btn" onclick="go('expl', pick(${read.length ? 'M.filter(m => S.read[m.id])' : 'M'}).id)">おまかせで1つ</button></div>
+    <div class="grid">${M.map(m => `<button class="btn" onclick="go('expl','${m.id}')"><b>${h(m.name)}</b><small>説明の練習 ${S.expl[m.id] || 0}回合格</small></button>`).join('')}</div>`;
+};
+// ---------- 書きかけ(下書き) ----------
+// 書きかけの文章は、記録とは別の場所に置いておく(ホームに戻っても消えない。保存したら消す)
+const DKEY = KEY + '_draft';
+function draftAll() { try { const o = JSON.parse(localStorage.getItem(DKEY) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+function draftGet(k) { return draftAll()[k]; }
+function draftSet(k, v) { try { const o = draftAll(); if (v == null) delete o[k]; else o[k] = v; localStorage.setItem(DKEY, JSON.stringify(o)); } catch (e) {} }
+function saveWorkDraft(id) {
+  const m = BY[id]; if (!m) return;
+  const v = x => { const el = document.getElementById(x); return el ? el.value : ''; };
+  const d = {title: v('w_title'), a: m.steps.map((s, k) => v('w_' + k)), memo: v('w_memo')};
+  const has = d.a.some(x => x) || d.memo || (d.title && d.title !== m.work);
+  draftSet('w|' + id, has ? d : null);
+}
+SCREENS.expl = function (id) {
+  const m = BY[id]; if (!m) return go('explPick');
+  const dr = draftGet('e|' + id);
+  app.innerHTML = `<div class="card"><span class="tag">説明の練習</span>
+    <h2>「${h(m.name)}」を説明してみよう</h2>
+    <p class="muted">次の3つが入るとよいです: ① どんな考え方か ② どんな時に使うか ③ 例(自分の生活の例だとなお良い)</p>
+    <textarea id="ex_text" style="min-height:140px" placeholder="例: これは〜する考え方で、〜の時に使う。例えば〜" oninput="draftSet('e|${id}', this.value || null)">${h(typeof dr === 'string' ? dr : '')}</textarea>
+    <button class="main-btn" onclick="checkExpl('${id}')">お手本と比べる</button>
+    <div id="res"></div></div>`;
+};
+function checkExpl(id) {
+  const m = BY[id]; const md = MD[id] || {k:[]};
+  const txt = document.getElementById('ex_text').value.trim();
+  if (txt.length < 10) { alert('もう少しだけ書いてみよう! 思い出せる所だけで大丈夫'); return; }
+  document.querySelector('.main-btn').remove();
+  document.getElementById('ex_text').readOnly = true;
+  document.getElementById('res').innerHTML = `
+    <div class="model"><b>お手本</b><br><b>${h(m.name)}</b>: ${h(m.one)}<br>${h(m.desc)}<br><span class="muted">例: ${h(m.ex)}</span></div>
+    <h3>自分の説明に入っていたものに、チェックをつけよう</h3>
+    ${md.k.map((k, i) => `<label class="chk"><input type="checkbox" id="ek_${i}">${h(k)}</label>`).join('')}
+    <label class="chk"><input type="checkbox" id="ek_ex">自分の言葉で例を出せた</label>
+    <button class="main-btn" onclick="gradeExpl('${id}')">記録する</button>`;
+}
+function gradeExpl(id) {
+  const md = MD[id] || {k:[]};
+  let n = 0; md.k.forEach((k, i) => { if (document.getElementById('ek_' + i).checked) n++; });
+  const ex = document.getElementById('ek_ex').checked;
+  const pass = n >= 2;
+  if (pass) { S.expl[id] = (S.expl[id] || 0) + 1; qs(id).ok++; }
+  markRead(id); markDay(); save(); draftSet('e|' + id, null);
+  app.innerHTML = `<div class="card"><h2>${pass ? '合格! よく説明できたね' : 'おつかれさま! 書いてみたことが一番大事'}</h2>
+    <p>ポイント ${n} / ${md.k.length}${ex ? '+ 自分の例' : ''}</p>
+    <p class="muted">${pass ? (ex ? '自分の例まで出せたのはすごい! 人に説明できる考え方は、実生活でも使えます。' : '次は自分の生活の例も入れてみよう。') : 'お手本を読んでから、明日もう一度やってみよう。2回目はぐっと書けるようになります。'}</p>
+    <button class="main-btn" onclick="go('expl', pick(M).id)">別の考え方で</button>
+    <button class="sub-btn" onclick="go('detail','${id}')">この考え方を読む</button>
+    <button class="sub-btn" onclick="go('home')">ホーム</button></div>`;
+}
+
+// ---------- 実践ワーク ----------
+SCREENS.workPick = function () {
+  app.innerHTML = `
+  <div class="card"><h2>✍️ 実践ワーク</h2>
+  <p>考え方の手順にそって、<b>自分のこと</b>を実際に書いてみます。書いた後に、お手本と見比べられます。</p>
+  <p class="muted">迷ったら「逆算思考」か「なぜなぜ分析」がおすすめ。書いたノートをチャットのClaudeに貼れば、添削もできます。</p></div>
+  <div class="grid">${M.map(m => `<button class="btn" onclick="go('work','${m.id}')"><b>${h(m.name)}</b><small>お題: ${h(m.work)}</small><br><small>書いた回数 ${S.work[m.id] || 0}回</small></button>`).join('')}</div>`;
+};
+function modelHtml(id) {
+  const m = BY[id]; const md = MD[id];
+  if (!md) return '';
+  return `<div class="model"><b>お手本(例)</b> <span class="muted">お題:「${h(m.work)}」の場合</span>
+    <ol class="steps">${m.steps.map((s, k) => `<li><span class="muted">${h(s)}</span><br>${h(md.a[k] || '')}</li>`).join('')}</ol>
+    <span class="muted">比べるポイント: ${md.k.map(h).join(' / ')}</span></div>`;
+}
+SCREENS.work = function (id) {
+  const m = BY[id]; if (!m) return go('workPick');
+  const dr = draftGet('w|' + id), d = (dr && typeof dr === 'object') ? dr : {}, da = Array.isArray(d.a) ? d.a : [];
+  app.innerHTML = `
+  <div class="card">
+    <span class="tag">実践ワーク</span>
+    <h2>${h(m.name)}</h2>
+    <div class="one">${h(m.one)}</div>
+    <h3>お題</h3>
+    <input type="text" id="w_title" value="${h(typeof d.title === 'string' && d.title ? d.title : m.work)}" oninput="saveWorkDraft('${id}')">
+    <div class="muted">自分で考えたいお題があれば、書きかえてOK</div>
+    ${m.steps.map((s, k) => `<h3>${k + 1}. ${h(s)}</h3><textarea id="w_${k}" oninput="saveWorkDraft('${id}')">${h(da[k] || '')}</textarea>`).join('')}
+    <h3>やってみて気づいたこと(なくてもOK)</h3><textarea id="w_memo" oninput="saveWorkDraft('${id}')">${h(d.memo || '')}</textarea>
+    ${dr ? '<div class="muted">前に書きかけた内容を戻しました。</div>' : ''}
+    <div style="margin-top:12px">
+      <button class="main-btn" onclick="saveWork('${id}')">ノートに保存して、お手本と比べる</button>
+      <button class="sub-btn" onclick="document.getElementById('w_model').innerHTML=modelHtml('${id}')">先にお手本を見る</button>
+    </div>
+    <div id="w_model"></div>
+    <p class="muted">自分で書いてからお手本を見る方が、ずっと身につきます。どうしても書けない時だけ先に見よう。</p>
+  </div>`;
+};
+function saveWork(id) {
+  const m = BY[id];
+  const ans = m.steps.map((s, k) => document.getElementById('w_' + k).value.trim());
+  if (ans.filter(a => a).length < 2) { alert('手順のうち、2つ以上は書いてみよう!'); return; }
+  S.notes.unshift({at: Date.now(), date: today(), m: id, title: document.getElementById('w_title').value.trim() || m.work, ans, memo: document.getElementById('w_memo').value.trim()});
+  S.work[id] = (S.work[id] || 0) + 1;
+  markRead(id); markDay(); save(); draftSet('w|' + id, null);
+  app.innerHTML = `<div class="card"><h2>保存しました!</h2><p>実際に書けたのはすごいことです。考え方は「使った回数」で身につきます。</p>
+  <h3>自分の答え</h3>
+  <ol class="steps">${m.steps.map((s, k) => `<li><span class="muted">${h(s)}</span><br>${ans[k] ? br(ans[k]) : '<span class="muted">(空欄)</span>'}</li>`).join('')}</ol>
+  ${modelHtml(id)}
+  <p class="muted">お手本と同じでなくて大丈夫。「比べるポイント」が入っていれば合格です。</p>
+  <button class="main-btn" onclick="go('notes')">ノートを見る</button> <button class="sub-btn" onclick="go('workPick')">別のワーク</button> <button class="sub-btn" onclick="go('home')">ホーム</button></div>`;
+}
+SCREENS.notes = function () {
+  if (!S.notes.length) { app.innerHTML = `<div class="card"><h2>📒 ノート</h2><p>まだワークがありません。実践ワークを書くとここにたまります。</p><button class="main-btn" onclick="go('workPick')">ワークをやる</button></div>`; return; }
+  app.innerHTML = `<h2>📒 ノート(${S.notes.length}件)</h2>` + S.notes.map((n, i) => {
+    const m = BY[n.m];
+    if (!m) return '';
+    return `<div class="card">
+      <div class="row"><span class="tag">${h(m.name)}</span><span class="muted">${h(n.date)}</span></div>
+      <h3 style="margin-top:6px">${h(n.title)}</h3>
+      <ol class="steps">${m.steps.map((s, k) => n.ans[k] ? `<li><span class="muted">${h(s)}</span><br>${br(n.ans[k])}</li>` : '').join('')}</ol>
+      ${n.memo ? `<p><b>気づいたこと:</b> ${br(n.memo)}</p>` : ''}
+      <button class="sub-btn" onclick="copyNote(${i})">コピー(添削用)</button>
+      <button class="sub-btn" onclick="delNote(${i})">消す</button>
+    </div>`;
+  }).join('');
+};
+function copyNote(i) {
+  const n = S.notes[i]; const m = BY[n.m];
+  const t = `【${m.name}】${n.title}\n` + m.steps.map((s, k) => `${k + 1}. ${s}\n→ ${n.ans[k] || '(空欄)'}`).join('\n') + (n.memo ? `\n気づいたこと: ${n.memo}` : '');
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => alert('コピーしました。Claudeのチャットに貼れば添削できます'), () => prompt('コピーしてください', t));
+  else prompt('コピーしてください', t);
+}
+function delNote(i) {
+  if (!confirm('このノートを消しますか?(書いた回数はそのまま残ります)')) return;
+  S.notes.splice(i, 1); save(); go('notes');
+}
+
+// ---------- 応用問題 ----------
+SCREENS.oyoList = function () {
+  app.innerHTML = `<div class="card"><h2>🧩 応用問題</h2>
+    <p>実際の悩みは、考え方を<b>2〜3個つなげて</b>解きます。「次はどれを使う?」を順番に選んでいきます。</p></div>
+    <div class="grid">${OYO.map((o, i) => `<button class="btn" onclick="startOyo(${i})"><b>${h(o.t)}</b><small>${h(o.story)}</small><br><small>${S.oyo[o.t] !== undefined ? `最高 ${S.oyo[o.t]} / ${o.st.length}` : 'まだ'}</small></button>`).join('')}</div>`;
+};
+let OY = null;
+function startOyo(i) { OY = {i, si:0, ok:0, done:[]}; showOyo(); }
+function showOyo() {
+  const o = OYO[OY.i]; const st = o.st[OY.si];
+  if (!st) return endOyo();
+  OY.answered = false;
+  OY.ch = shuffle(st.ch);
+  app.innerHTML = `<div class="card"><div class="row"><span class="tag">応用問題</span><span class="muted">${OY.si + 1} / ${o.st.length}段目</span></div>
+    <h2>${h(o.t)}</h2>
+    <div class="story">${h(o.story)}</div>
+    ${OY.done.map((d, k) => `<div class="muted">${k + 1}段目: ${h(BY[d].name)}</div>`).join('')}
+    <div class="q">${h(st.ask)}</div>
+    <div id="choices">${OY.ch.map((id, k) => `<button class="choice" onclick="answerOyo(${k})">${h(BY[id].name)}</button>`).join('')}</div>
+    <div id="res"></div></div>`;
+}
+function answerOyo(k) {
+  if (OY.answered) return; OY.answered = true;
+  const o = OYO[OY.i]; const st = o.st[OY.si];
+  const ok = OY.ch[k] === st.ans;
+  const btns = document.querySelectorAll('#choices .choice');
+  btns.forEach((b, n) => { b.disabled = true; if (OY.ch[n] === st.ans) b.classList.add('ok'); });
+  if (!ok) btns[k].classList.add('ng');
+  if (ok) { OY.ok++; qs(st.ans).ok++; } else qs(st.ans).ng++;
+  OY.done.push(st.ans);
+  markDay(); save();
+  document.getElementById('res').innerHTML = `<div class="res ${ok ? 'ok' : 'ng'}"><b>${ok ? pick(OK_LINES) : pick(NG_LINES)}</b><br>${h(st.w)}</div>
+    <div class="model"><b>実際にやると(例)</b><br>${h(st.model)}</div>
+    <button class="main-btn" style="margin-top:10px" onclick="OY.si++;showOyo()">${OY.si + 1 >= o.st.length ? 'まとめを見る' : '次の段へ'}</button>`;
+}
+function endOyo() {
+  const o = OYO[OY.i];
+  { const ok = OYO[OY.i].t; if (S.oyo[ok] === undefined || OY.ok > S.oyo[ok]) S.oyo[ok] = OY.ok; }
+  save();
+  app.innerHTML = `<div class="card"><h2>まとめ: ${h(o.t)}</h2>
+    <p>${OY.ok} / ${o.st.length}段 正解。${OY.ok === o.st.length ? '完ぺき! 考え方をつなげて使えています。' : 'おつかれさま! 流れを読み返すと、次はつなげやすくなるよ。'}</p>
+    <div class="story">${h(o.story)}</div>
+    <ol class="steps">${o.st.map(s => `<li><b>${h(BY[s.ans].name)}</b>: ${h(s.model)}</li>`).join('')}</ol>
+    <p class="muted">自分の悩みでも、同じように「まず原因 → 次に案 → 最後に確かめる」とつなげてみよう。</p>
+    <button class="main-btn" onclick="startOyo(${(OY.i + 1) % OYO.length})">次の問題</button>
+    <button class="sub-btn" onclick="go('oyoList')">一覧へ</button> <button class="sub-btn" onclick="go('home')">ホーム</button></div>`;
+}
+
+// ---------- 記録 ----------
+SCREENS.record = function () {
+  const days = Object.keys(S.days).length;
+  app.innerHTML = `
+  <div class="card"><h2>📊 記録</h2>
+    <p>段位 <span class="rank">${rankName()}</span> / 練習した日 ${days}日 / 連続 ${streak()}日 / ノート ${S.notes.length}件 / 応用問題 ${Object.keys(S.oyo).length} / ${OYO.length}本</p>
+    <table><tr><th>考え方</th><th>習得度</th><th>正解</th><th>まちがい</th><th>ワーク</th><th>説明</th><th>次の復習</th></tr>
+    ${M.map(m => { const l = level(m.id); const q = S.quiz[m.id] || {ok:0, ng:0}; return `<tr>
+      <td><a href="#" onclick="go('detail','${m.id}');return false">${h(m.name)}</a></td>
+      <td class="lv${l}">${stars(l)} ${LV_NAME[l]}</td><td>${q.ok}</td><td>${q.ng}</td><td>${S.work[m.id] || 0}</td><td>${S.expl[m.id] || 0}</td><td>${S.rev[m.id] ? h(S.rev[m.id].next) : '-'}</td></tr>`; }).join('')}
+    </table>
+  </div>
+  <div class="card"><h3>記録の控え</h3>
+    <p class="muted">PCを変える時や、念のための控えに使います。</p>
+    <button class="sub-btn" onclick="exportData()">記録をファイルに保存</button>
+    <label class="sub-btn">ファイルから戻す<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label>
+  </div>`;
+};
+function exportData() {
+  const blob = new Blob([JSON.stringify(S, null, 1)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = '考え方道場_記録_' + today() + '.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function importData(inp) {
+  const f = inp.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!d || typeof d !== 'object' || typeof d.read !== 'object' || !Array.isArray(d.notes)) throw 0;
+      if (!confirm('今の記録を、このファイルの中身で置きかえますか?')) return;
+      try { localStorage.setItem(KEY + '_before_restore', JSON.stringify(S)); } catch (e2) {}
+      S = fixS(d); save(); alert('戻しました'); go('home');
+    } catch (e) { alert('このファイルは読めませんでした'); }
+  };
+  r.readAsText(f);
+}
+
+// ---------- 使い方 ----------
+SCREENS.help = function () {
+  app.innerHTML = `<div class="card"><h2>❓ 使い方</h2>
+  <p><b>おすすめの1日(15分くらい)</b></p>
+  <ol class="steps">
+    <li>ホームに<b>今日の復習</b>が出ていたら、最初にやる(3分)</li>
+    <li><b>図鑑</b>で新しい考え方を1つ読む(3分)</li>
+    <li>その考え方の<b>クイズ</b>をやる(3分)</li>
+    <li><b>説明の練習</b>か<b>実践ワーク</b>を1つやる(5分)</li>
+  </ol>
+  <p>週に1回くらい、<b>応用問題</b>と<b>昇段試験</b>で力を試そう。</p>
+  <p><b>習得度の4段階</b></p>
+  <ul>
+    <li>★ 読んだ: 図鑑で読んだ</li>
+    <li>★★ わかった: その考え方の問題に合計3回正解</li>
+    <li>★★★ 使えた: 実践ワークを1回書いた</li>
+    <li>★★★★ 身についた: 日をあけた復習に4回正解(1日後→3日後→7日後→14日後)+ 説明の練習に合格</li>
+  </ul>
+  <p><b>なぜこの順番?</b></p>
+  <p class="muted">覚え方の研究では、①日をあけてくり返す ②見ないで思い出す ③自分のことに使ってみる、の3つが特に効くと言われています。このアプリはその3つを入れています。読むだけ・クイズだけでは身につきにくいので、「説明の練習」と「実践ワーク」を大事にしてください。</p>
+  <p class="muted">27種類すべてを急いで覚えなくて大丈夫です。1日1つで、約1か月で一周できます。</p>
+  <p class="muted">ノートの「コピー」ボタンで書いたワークをコピーして、Claudeのチャットに貼れば添削できます。記録はこのスマホの中に保存されます。</p>
+  </div>`;
+};
+
+go('home');
+</script>
+</body>
+</html>

@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ポモドーロタイマー</title>
+<style>
+:root{
+  --bg:#f6f4ef; --card:#ffffff; --ink:#1f1d1a; --sub:#6b665e; --line:#e3ded4;
+  --work:#d9483b; --short:#2b8a5e; --long:#3168c4;
+  --accent:var(--work); --soft:#fbe9e6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#17161a; --card:#222126; --ink:#efece6; --sub:#a39e95; --line:#36343b;
+    --work:#f06a5c; --short:#4cc08a; --long:#6a9cf0; --soft:#3a2523;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#17161a; --card:#222126; --ink:#efece6; --sub:#a39e95; --line:#36343b;
+  --work:#f06a5c; --short:#4cc08a; --long:#6a9cf0; --soft:#3a2523;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  line-height:1.6;transition:background .4s}
+body.phase-short{--accent:var(--short)}
+body.phase-long{--accent:var(--long)}
+.wrap{max-width:520px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:18px;margin:0}
+.iconbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;
+  padding:6px 12px;font-size:14px;cursor:pointer}
+.tabs{display:flex;gap:6px;margin:16px 0 8px}
+.tab{flex:1;border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:999px;
+  padding:8px 4px;font-size:14px;cursor:pointer;font-weight:600}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ringbox{position:relative;width:min(300px,80vw);aspect-ratio:1;margin:8px auto 4px}
+.ringbox svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring-bg{stroke:var(--line)}
+.ring-fg{stroke:var(--accent);transition:stroke-dashoffset .5s linear, stroke .4s}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.time{font-size:clamp(48px,15vw,72px);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.label{color:var(--sub);font-size:15px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--work)}
+.dot.f{background:var(--work)}
+.controls{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.btn{border:none;border-radius:14px;padding:12px 18px;font-size:16px;font-weight:700;cursor:pointer;
+  background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.main{background:var(--accent);color:#fff;border-color:var(--accent);min-width:150px;font-size:18px}
+.btn:active{transform:scale(.97)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0}
+.card h2{font-size:15px;margin:0 0 8px}
+input[type=text],input[type=number]{width:100%;font-size:16px;padding:9px 10px;border-radius:10px;
+  border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.hint{color:var(--sub);font-size:13px;margin:6px 0 0}
+.today{font-size:15px}
+.tomatoes{font-size:22px;letter-spacing:2px;word-break:break-all;min-height:30px}
+.week{width:100%;border-collapse:collapse;font-size:14px}
+.week td{padding:4px 2px;border-bottom:1px solid var(--line)}
+.week td.n{text-align:right;font-variant-numeric:tabular-nums}
+.break-idea{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px;display:none}
+body.phase-short .break-idea, body.phase-long .break-idea{display:block;background:transparent;border:1px dashed var(--accent)}
+.row{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;margin:8px 0}
+.row label{font-size:15px}
+.check{display:flex;gap:8px;align-items:center;margin:10px 0;font-size:15px}
+.check input{width:20px;height:20px}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);
+  width:min(440px,calc(100vw - 32px));padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.note{display:none;background:#fff4c2;color:#3d3200;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}
+.note.show{display:block}
+body.flash{animation:flash 1s ease-in-out 4}
+@keyframes flash{50%{background:var(--accent)}}
+.small{font-size:13px;color:var(--sub)}
+.alarm{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);align-items:center;justify-content:center}
+.alarm.show{display:flex}
+.alarm button{border:none;border-radius:20px;padding:26px 44px;font-size:28px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.alarm small{display:block;font-size:15px;font-weight:400;margin-top:6px}
+/* 小さい窓の時は時計だけ */
+.tomatoes:empty{display:none}
+@media (max-height:420px){
+  header,.tabs,.card,.dots,.hint{display:none}
+  .wrap{padding:8px}
+  .ringbox{width:min(210px,58vh);margin:0 auto}
+  .time{font-size:clamp(28px,13vh,46px)}
+  .label{font-size:12px}
+  .controls{margin:6px 0;gap:6px}
+  .btn{padding:8px 10px;font-size:14px}
+  .btn.main{min-width:96px;font-size:15px}
+}
+</style>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>.mtm-back{display:block;padding:9px 14px;background:#26324a;color:#fff!important;text-decoration:none!important;font:600 15px/1.4 sans-serif}
+@media (max-width:600px){body{overflow-wrap:anywhere}main table{display:block;overflow-x:auto;overflow-wrap:normal}main pre{overflow-x:auto}}</style>
+</head>
+<body class="phase-work">
+<a class="mtm-back" href="../index.html">◀ 道場まとめ</a>
+<div class="wrap">
+  <header>
+    <h1>🍅 ポモドーロタイマー</h1>
+    <div style="display:flex;gap:6px">
+      <button class="iconbtn" id="miniBtn" title="いつも前に出る小さい窓">小窓</button>
+      <button class="iconbtn" id="setBtn">設定</button>
+    </div>
+  </header>
+
+  <div class="note" id="audioNote">音を鳴らすために、画面のどこかを1回クリックしてください。</div>
+  <div class="note" id="loadNote"></div>
+  <div class="note" id="tabNote">別のタブで動いています。タイマーはそちらで使ってください(このタブを閉じても記録は消えません)。</div>
+
+  <div class="tabs">
+    <button class="tab" data-p="work">集中</button>
+    <button class="tab" data-p="short">休憩</button>
+    <button class="tab" data-p="long">長い休憩</button>
+  </div>
+
+  <div class="ringbox">
+    <svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="54" fill="none" stroke-width="7"/>
+      <circle class="ring-fg" id="ring" cx="60" cy="60" r="54" fill="none" stroke-width="7" stroke-linecap="round"/></svg>
+    <div class="center">
+      <div class="time" id="time">25:00</div>
+      <div class="label" id="label">集中</div>
+      <div class="dots" id="dots"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn main" id="startBtn">はじめる</button>
+    <button class="btn" id="skipBtn" title="次に進む">次へ</button>
+    <button class="btn" id="resetBtn" title="この回を最初から">戻す</button>
+  </div>
+  <p class="hint" style="text-align:center">スペースキーでも はじめる/止める ができます</p>
+
+  <div class="card">
+    <h2>いまやること</h2>
+    <input type="text" id="task" placeholder="例: 英単語 50個、部屋の片づけ" maxlength="40">
+    <div class="break-idea" id="breakIdea"></div>
+  </div>
+
+  <div class="card">
+    <h2>今日のがんばり</h2>
+    <div class="tomatoes" id="tomatoes"></div>
+    <div class="today" id="todayText"></div>
+    <div class="small" id="todayTasks"></div>
+  </div>
+
+  <div class="card">
+    <h2>この7日間</h2>
+    <table class="week" id="week"></table>
+  </div>
+</div>
+
+<div class="alarm" id="alarm"><button id="alarmStop">🔔 止める<small id="alarmMsg"></small></button></div>
+
+<dialog id="dlg">
+  <h2 style="margin-top:0;font-size:17px">設定</h2>
+  <div class="row"><label for="sWork">集中(分)</label><input type="number" id="sWork" min="1" max="120"></div>
+  <div class="row"><label for="sShort">休憩(分)</label><input type="number" id="sShort" min="1" max="60"></div>
+  <div class="row"><label for="sLong">長い休憩(分)</label><input type="number" id="sLong" min="1" max="60"></div>
+  <div class="row"><label for="sEvery">何回ごとに長い休憩</label><input type="number" id="sEvery" min="2" max="8"></div>
+  <label class="check"><input type="checkbox" id="sAuto"> 終わったら次も自動で始める</label>
+  <label class="check"><input type="checkbox" id="sLoop"> 止めるまで鳴らし続ける(最大3分)</label>
+  <label class="check"><input type="checkbox" id="sNotify"> Windowsの通知も出す</label>
+  <div class="row"><label for="sVol">音の大きさ</label><input type="range" id="sVol" min="0" max="100"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+    <button class="iconbtn" id="testSound">音を試す</button>
+    <button class="iconbtn" id="resetSet">回数を1回目に戻す</button>
+    <button class="iconbtn" id="clearLog">記録を全部消す</button>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+    <button class="iconbtn" id="backupOut">記録の控えを保存</button>
+    <label class="iconbtn">控えから戻す<input type="file" id="backupIn" accept=".json" style="display:none"></label>
+  </div>
+  <p class="small">ふつうは 集中25分・休憩5分・4回ごとに長い休憩15分 です。</p>
+  <div style="text-align:right"><button class="btn main" id="closeDlg" style="min-width:auto">閉じる</button></div>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+const KEY = 'pomodoro_v1';
+const NAMES = {work:'集中', short:'休憩', long:'長い休憩'};
+const BREAK_IDEAS = [
+  '立ち上がって、両手を上にぐーっと伸ばす',
+  '水を1杯のむ',
+  '窓の外など、遠くを20秒ながめる(目の休憩)',
+  '肩を前に5回・後ろに5回まわす',
+  'スマホは見ないで、目を閉じて深呼吸を5回',
+  'スクワットを10回(ゆっくりでOK)',
+  '部屋を1周あるく',
+  '首をゆっくり左右にたおす',
+];
+
+// ---- 保存 ----
+let db = {
+  settings:{work:25, short:5, long:15, every:4, auto:false, vol:70, loop:true, notify:true},
+  records:{},             // 'YYYY-MM-DD': {n, min, tasks:{名前:回数}}
+  state:{phase:'work', done:0, running:false, endAt:0, remain:25*60*1000},
+  task:''
+};
+let LOAD_NOTE = '';
+// 保存された記録を db に読み込む(db.state / db.settings は同じ入れ物のまま中身だけ入れかえる)
+function applyStored(s){
+  if(!s || typeof s !== 'object' || Array.isArray(s)) return false;
+  Object.assign(db.settings, (s.settings && typeof s.settings==='object') ? s.settings : {});
+  db.records = (s.records && typeof s.records==='object' && !Array.isArray(s.records)) ? s.records : {};
+  Object.assign(db.state, (s.state && typeof s.state==='object') ? s.state : {});
+  db.task = typeof s.task==='string' ? s.task : '';
+  return true;
+}
+try{
+  const txt = localStorage.getItem(KEY);
+  if(txt){
+    try{ if(!applyStored(JSON.parse(txt))) throw 0; }
+    catch(e){
+      // 読めなかった記録は消さずに別の場所へ退避しておく(前の退避があれば上書きしない)
+      try{ const bk = KEY+'_broken'; if(localStorage.getItem(bk)==null) localStorage.setItem(bk, txt); else localStorage.setItem(bk+'_'+Date.now(), txt); }catch(e2){}
+      LOAD_NOTE = '前の記録がうまく読めなかったので、控えに残して新しく始めました。(残した記録は消えていません)';
+    }
+  }
+}catch(e){ LOAD_NOTE = 'このブラウザでは記録を保存できない設定です。閉じると記録は残りません。'; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){} }
+// 他のタブが保存した中身を読み直す
+function reloadStored(){ try{ const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if(s) applyStored(s); }catch(e){} }
+
+// ---- 2つ目のタブ対策(先に開いていたタブが「心拍」を書き続ける。新しい心拍があれば、こちらはタイマーを動かさない) ----
+const HB_KEY = KEY + '_tab', ME = Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+let otherTab = false, hbLast = 0;
+function readHb(){ try{ return JSON.parse(localStorage.getItem(HB_KEY) || 'null'); }catch(e){ return null; } }
+function checkTab(){
+  const now = Date.now(), hb = readHb();
+  const busy = !!(hb && hb.id !== ME && now - hb.t < 4000 && hb.t <= now + 1000);
+  if(busy) return true;
+  if(now - hbLast > 1000){ hbLast = now; try{ localStorage.setItem(HB_KEY, JSON.stringify({id:ME, t:now})); }catch(e){} }
+  return false;
+}
+
+const $ = id => document.getElementById(id);
+const st = db.state, se = db.settings;
+const durMs = p => (p==='work'?se.work:p==='short'?se.short:se.long) * 60000;
+function dayKey(t){ const d=new Date(t); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+
+// ---- 音(パソコンの中で音を作る。時刻を先に予約しておくので、裏に回っていても時間ぴったりに鳴る) ----
+let ctx = null, master = null, booked = [];
+function ensureAudio(){
+  try{
+    if(!ctx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      ctx = new AC();
+      master = ctx.createGain();
+      // 音を大きくしても割れないように、最後に大きさをならす装置(コンプレッサー)を通す
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -12; comp.knee.value = 6; comp.ratio.value = 12;
+      comp.attack.value = 0.003; comp.release.value = 0.25;
+      master.connect(comp); comp.connect(ctx.destination);
+      setVol();
+    }
+    if(ctx.state === 'suspended') ctx.resume().then(()=>{ hideNote(); arm(); });
+  }catch(e){}
+}
+function setVol(){ if(master) master.gain.value = (se.vol/100) * 2.6; }  // 2026-12-21 音量を大きく(前は0.9)
+// 集中が終わった時 = 下がる音(ひと休み)、休憩が終わった時 = 上がる音(さあ始めよう)
+function chime(atSec, kind){
+  if(!ctx) return [];
+  const t0 = ctx.currentTime + Math.max(0, atSec);
+  const notes = kind==='toBreak' ? [784, 659, 523] : [523, 659, 784];
+  const nodes = [];
+  for(let rep=0; rep<3; rep++){
+    notes.forEach((f,i)=>{
+      const t = t0 + rep*1.6 + i*0.32;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.6, t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t+1.1);
+      g.connect(master);
+      // よく通る音にするため、元の音(三角波)に1オクターブ上の音を少し重ねる
+      [[f,'triangle',1],[f*2,'sine',0.35]].forEach(([fr,type,lv])=>{
+        const o = ctx.createOscillator(), og = ctx.createGain();
+        o.type = type; o.frequency.value = fr; og.gain.value = lv;
+        o.connect(og); og.connect(g);
+        o.start(t); o.stop(t+1.2);
+        nodes.push(o);
+      });
+    });
+  }
+  return nodes;
+}
+function cancelChime(){ booked.forEach(o=>{ try{ o.stop(0); o.disconnect(); }catch(e){} }); booked = []; }
+function arm(){
+  cancelChime();
+  if(!st.running || !ctx || ctx.state !== 'running') return;
+  booked = chime((st.endAt - Date.now())/1000, st.phase==='work' ? 'toBreak' : 'toWork');
+}
+function showNote(){ $('audioNote').classList.add('show'); }
+function hideNote(){ $('audioNote').classList.remove('show'); }
+
+// ---- タイマー ----
+function blockedByOtherTab(){
+  if(!otherTab) return false;
+  alert('別のタブで動いています。タイマーはそちらのタブで使ってください。');
+  return true;
+}
+function start(){
+  if(blockedByOtherTab()) return;
+  stopAlarm();
+  ensureAudio(); askNotify();
+  st.endAt = Date.now() + st.remain;
+  st.running = true;
+  save(); arm(); render();
+}
+function pause(){
+  if(blockedByOtherTab()) return;
+  st.remain = Math.max(0, st.endAt - Date.now());
+  st.running = false;
+  cancelChime(); save(); render();
+}
+function toggle(){ st.running ? pause() : start(); }
+
+function nextPhaseOf(phase, counted){
+  if(phase !== 'work') return 'work';
+  return (counted && st.done > 0 && st.done % se.every === 0) ? 'long' : 'short';
+}
+function record(at){
+  const k = dayKey(at);
+  const r = db.records[k] || (db.records[k] = {n:0, min:0, tasks:{}});
+  r.n++; r.min += se.work;
+  const name = (db.task||'').trim() || '(名前なし)';
+  r.tasks[name] = (r.tasks[name]||0) + 1;
+}
+// at = 本当に終わった時刻(裏に回っていて気づくのが遅れても、ずれないように)
+function finish(at, counted){
+  const was = st.phase;
+  if(was === 'work' && counted){ record(at); st.done++; }
+  if(was === 'long') st.done = 0;
+  const nxt = nextPhaseOf(was, counted);
+  st.phase = nxt;
+  st.remain = durMs(nxt);
+  const chained = se.auto && counted && (at + st.remain > Date.now());
+  if(chained){
+    st.endAt = at + st.remain;
+    st.running = true;
+  }else{
+    st.running = false;
+  }
+  save();
+  if(chained) arm(); else booked = [];
+  render();
+}
+function onTimeUp(){
+  // 他のタブがもう終わらせていないか、保存の中身で確かめる(2回数えないように)
+  reloadStored();
+  if(!(st.running && Date.now() >= st.endAt)){ render(); renderLog(); return; }
+  const at = st.endAt;
+  const wasPhase = st.phase;
+  // 予約した音がなければ今鳴らす
+  // 鳴っている音は ringNodes に移す(「止める」で止められるように)
+  ringNodes = booked.length ? booked : chime(0, wasPhase==='work' ? 'toBreak' : 'toWork');
+  booked = [];
+  finish(at, true);
+  document.body.classList.remove('flash'); void document.body.offsetWidth;
+  document.body.classList.add('flash');
+  setTimeout(()=>document.body.classList.remove('flash'), 4200);
+  const msg = wasPhase==='work' ? '休憩しよう' : '集中しよう';
+  flashTitle('🔔 ' + msg);
+  notify(msg, at);
+  if(se.loop) startAlarm(at, msg);
+}
+// ---- 止めるまで鳴らす(最大3分)。最初のチャイムは時間ぴったりに予約済みなので、その後から鳴らし直す ----
+const RING_GAP = 4800, RING_MAX = 3*60*1000;
+let alarm = null;   // {from, next, msg}
+let ringNodes = [];
+function startAlarm(at, msg){
+  alarm = {from: at, next: Math.max(at + RING_GAP, Date.now() + 300), msg};
+  $('alarmMsg').textContent = msg;
+  $('alarm').classList.add('show');
+}
+function alarmBeat(){
+  if(!alarm) return;
+  const now = Date.now();
+  if(now - alarm.from > RING_MAX){ stopAlarm(); return; }
+  if(now >= alarm.next){ ensureAudio(); ringNodes = ringNodes.concat(chime(0, alarm.msg==='休憩しよう' ? 'toBreak' : 'toWork')); alarm.next = now + RING_GAP; }
+}
+function stopAlarm(){
+  if(!alarm) return false;
+  alarm = null;
+  ringNodes.forEach(o=>{ try{ o.stop(0); o.disconnect(); }catch(e){} }); ringNodes = [];
+  $('alarm').classList.remove('show');
+  return true;
+}
+// ---- Windowsの通知 ----
+function askNotify(){ try{ if(se.notify && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission(); }catch(e){} }
+function notify(msg, at){
+  try{
+    if(!se.notify || !('Notification' in window) || Notification.permission !== 'granted') return;
+    const n = new Notification('🍅 ' + msg, {body: (db.task||'').trim() ? 'いまやること: ' + db.task : 'ポモドーロタイマー', tag:'pomodoro', requireInteraction: !!se.loop});
+    n.onclick = ()=>{ window.focus(); stopAlarm(); n.close(); };
+  }catch(e){}
+}
+let titleFlash = 0;
+function flashTitle(msg){ titleFlash = Date.now() + 8000; titleMsg = msg; }
+let titleMsg = '';
+
+function skip(){
+  if(blockedByOtherTab()) return;
+  cancelChime();
+  st.running = false;
+  finish(Date.now(), false);
+}
+function resetPhase(){
+  if(blockedByOtherTab()) return;
+  cancelChime();
+  st.running = false; st.remain = durMs(st.phase);
+  save(); render();
+}
+function setPhase(p){
+  if(p === st.phase && !st.running) return;
+  if(blockedByOtherTab()) return;
+  if(st.running && !confirm('タイマーを止めて「'+NAMES[p]+'」に切り替えますか？')) return;
+  cancelChime();
+  st.phase = p; st.running = false; st.remain = durMs(p);
+  save(); render();
+}
+
+function tick(){
+  if(!otherTab && st.running && Date.now() >= st.endAt) onTimeUp();
+  else render();
+}
+
+// ---- 表示 ----
+const C = 2*Math.PI*54;
+$('ring').style.strokeDasharray = C;
+function fmt(ms){ const s = Math.ceil(ms/1000); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+let lastIdea = -1;
+function render(){
+  const left = st.running ? Math.max(0, st.endAt - Date.now()) : st.remain;
+  const total = durMs(st.phase);
+  $('time').textContent = fmt(left);
+  $('ring').style.strokeDashoffset = C * (1 - Math.min(1, left/total));
+  document.body.classList.remove('phase-work','phase-short','phase-long');
+  document.body.classList.add('phase-'+st.phase);
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on', b.dataset.p===st.phase));
+  const n = (st.done % se.every);
+  $('label').textContent = st.phase==='work' ? '集中 '+(n+1)+'回目 / '+se.every : NAMES[st.phase];
+  let dh = '';
+  for(let i=0;i<se.every;i++) dh += '<span class="dot'+(i<n || (st.phase==='long' && n===0 && st.done>0) ? ' f':'')+'"></span>';
+  $('dots').innerHTML = dh;
+  $('startBtn').textContent = st.running ? '一時停止' : (left < total ? 'つづける' : 'はじめる');
+  if(Date.now() < titleFlash) document.title = titleMsg;
+  else document.title = (st.running ? '' : '⏸ ') + fmt(left) + ' ' + NAMES[st.phase];
+  if(st.phase !== 'work'){
+    if(lastIdea < 0) lastIdea = Math.floor(Math.random()*BREAK_IDEAS.length);
+    $('breakIdea').textContent = '休憩のおすすめ: ' + BREAK_IDEAS[lastIdea];
+  }else lastIdea = -1;
+  renderMini(left);
+}
+function renderLog(){
+  const r = db.records[dayKey(Date.now())] || {n:0,min:0,tasks:{}};
+  $('tomatoes').textContent = r.n ? '🍅'.repeat(Math.min(r.n,40)) : '';
+  const h = Math.floor(r.min/60), m = r.min%60;
+  $('todayText').textContent = r.n ? ('今日は '+r.n+'回・'+(h? h+'時間':'')+m+'分 集中しました') : 'まだ0回。1回目をはじめよう';
+  const tk = Object.entries(r.tasks||{}).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' ×'+v).join('　');
+  $('todayTasks').textContent = tk;
+  const W = ['日','月','火','水','木','金','土'];
+  let html = '';
+  for(let i=0;i<7;i++){
+    const t = Date.now() - i*86400000, d = new Date(t), k = dayKey(t);
+    const x = db.records[k] || {n:0,min:0};
+    html += '<tr><td>'+(i===0?'今日 ':'')+(d.getMonth()+1)+'/'+d.getDate()+'('+W[d.getDay()]+')</td>'
+          + '<td class="n">'+x.n+'回</td><td class="n">'+x.min+'分</td></tr>';
+  }
+  $('week').innerHTML = html;
+}
+
+// ---- 小窓(いつも前に出る小さい窓) ----
+let pip = null;
+async function openMini(){
+  if(pip){ pip.close(); return; }
+  if(!('documentPictureInPicture' in window)){
+    alert('このブラウザでは小窓が使えません。\nかわりに、この窓を小さくして Win + Ctrl + T を押すと、いつも前に出せます(PowerToys)。');
+    return;
+  }
+  try{
+    pip = await documentPictureInPicture.requestWindow({width:240, height:170});
+  }catch(e){
+    alert('小窓を開けませんでした。\nかわりに、この窓を小さくして Win + Ctrl + T を押すと、いつも前に出せます(PowerToys)。');
+    return;
+  }
+  const d = pip.document;
+  const css = d.createElement('style');
+  css.textContent = 'body{margin:0;font-family:"Yu Gothic UI",Meiryo,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;color:#fff;transition:background .4s}'
+    + '#mt{font-size:46px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}'
+    + '#ml{font-size:14px;opacity:.9}'
+    + '#mk{font-size:12px;opacity:.9;max-width:94vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+    + 'button{margin-top:6px;border:none;border-radius:10px;padding:5px 16px;font-size:14px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.9);color:#222}';
+  d.head.appendChild(css);
+  d.body.innerHTML = '<div id="ml"></div><div id="mt"></div><div id="mk"></div><button id="mb"></button>';
+  d.getElementById('mb').addEventListener('click', ()=>{ if(!stopAlarm()) toggle(); });
+  pip.addEventListener('pagehide', ()=>{ pip = null; });
+  render();
+}
+function renderMini(left){
+  if(!pip) return;
+  try{
+    const d = pip.document;
+    const col = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#d9483b';
+    d.body.style.background = col;
+    d.getElementById('mt').textContent = fmt(left);
+    d.getElementById('ml').textContent = NAMES[st.phase];
+    d.getElementById('mb').textContent = alarm ? '🔔 止める' : st.running ? '一時停止' : 'はじめる';
+    d.getElementById('mk').textContent = (db.task||'').trim();
+    d.title = document.title;
+  }catch(e){}
+}
+
+// ---- 設定 ----
+function clamp(v, lo, hi, def){ v = parseInt(v,10); return isNaN(v) ? def : Math.min(hi, Math.max(lo, v)); }
+function openSettings(){
+  $('sWork').value = se.work; $('sShort').value = se.short; $('sLong').value = se.long;
+  $('sEvery').value = se.every; $('sAuto').checked = se.auto; $('sVol').value = se.vol;
+  $('sLoop').checked = se.loop !== false; $('sNotify').checked = se.notify !== false;
+  $('dlg').showModal();
+}
+function applySettings(){
+  const before = durMs(st.phase);
+  se.work = clamp($('sWork').value,1,120,25);
+  se.short = clamp($('sShort').value,1,60,5);
+  se.long = clamp($('sLong').value,1,60,15);
+  se.every = clamp($('sEvery').value,2,8,4);
+  se.auto = $('sAuto').checked;
+  se.loop = $('sLoop').checked;
+  const nb = se.notify; se.notify = $('sNotify').checked; if(se.notify && !nb) askNotify();
+  se.vol = clamp($('sVol').value,0,100,70);
+  setVol();
+  // 止まっていて、まだ手をつけていない回なら、新しい分数にそろえる
+  if(!st.running && st.remain === before) st.remain = durMs(st.phase);
+  save(); render(); renderLog();
+}
+
+// ---- つなぐ ----
+$('startBtn').addEventListener('click', toggle);
+$('skipBtn').addEventListener('click', skip);
+$('resetBtn').addEventListener('click', resetPhase);
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click', ()=>setPhase(b.dataset.p)));
+$('setBtn').addEventListener('click', openSettings);
+$('closeDlg').addEventListener('click', ()=>{ applySettings(); $('dlg').close(); });
+$('dlg').addEventListener('close', applySettings);
+['sWork','sShort','sLong','sEvery','sAuto','sLoop','sNotify'].forEach(id=>$(id).addEventListener('change', applySettings));
+$('sVol').addEventListener('input', ()=>{ se.vol = clamp($('sVol').value,0,100,70); setVol(); save(); });
+$('testSound').addEventListener('click', ()=>{ ensureAudio(); setTimeout(()=>chime(0,'toBreak'), 50); });
+$('resetSet').addEventListener('click', ()=>{ st.done = 0; if(!st.running){ st.phase='work'; st.remain=durMs('work'); } save(); render(); });
+$('clearLog').addEventListener('click', ()=>{ if(confirm('今までの記録を全部消します。よろしいですか？')){ db.records = {}; save(); renderLog(); } });
+$('miniBtn').addEventListener('click', openMini);
+$('alarmStop').addEventListener('click', stopAlarm);
+function todayStr(){ return dayKey(Date.now()); }
+$('backupOut').addEventListener('click', ()=>{
+  const b = new Blob([JSON.stringify(db, null, 1)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'ポモドーロ_控え_' + todayStr() + '.json'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+});
+$('backupIn').addEventListener('change', e=>{
+  const inp = e.target, f = inp.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const x = JSON.parse(r.result);
+      if(!x || typeof x !== 'object' || !x.records || typeof x.records !== 'object' || Array.isArray(x.records)) throw 0;
+      if(!confirm('今の記録と設定を、控えの中身で置きかえます。よろしいですか？')) return;
+      stopAlarm(); cancelChime();
+      applyStored(x); st.running = false; if(!(st.remain > 0)) st.remain = durMs(st.phase);
+      save(); $('task').value = db.task; render(); renderLog(); openSettings(); alert('控えから戻しました');
+    }catch(err){ alert('このファイルは読めませんでした。'); }
+    finally{ inp.value = ''; }
+  };
+  r.readAsText(f);
+});
+$('task').value = db.task;
+$('task').addEventListener('input', ()=>{ db.task = $('task').value; save(); });
+document.addEventListener('keydown', e=>{
+  if(alarm){ e.preventDefault(); stopAlarm(); return; }
+  if(e.code === 'Space' && !/INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName) && !$('dlg').open){
+    e.preventDefault(); toggle();
+  }
+});
+document.addEventListener('pointerdown', ()=>{ if(ctx && ctx.state==='suspended') ensureAudio(); else if(!ctx && st.running){ ensureAudio(); arm(); hideNote(); } });
+document.addEventListener('visibilitychange', tick);
+// 他のタブで保存されたら読み直す(記録や設定を古い中身で上書きしないように)
+window.addEventListener('storage', e=>{
+  if(e.key !== KEY || e.newValue == null) return;
+  try{ if(!applyStored(JSON.parse(e.newValue))) return; }catch(err){ return; }
+  if(document.activeElement !== $('task')) $('task').value = db.task;
+  if(otherTab) cancelChime(); else arm();
+  render(); renderLog();
+});
+// このタブを閉じる時は心拍を消す(残ったタブがすぐ使えるように)
+window.addEventListener('pagehide', ()=>{ try{ const hb = readHb(); if(hb && hb.id === ME) localStorage.removeItem(HB_KEY); }catch(e){} });
+
+// 1秒より細かく時計を見る。裏に回っても止まりにくい「別の作業係(Worker)」を使い、だめなら普通のタイマー
+let lastDay = dayKey(Date.now()), lastDone = st.done;
+function setOtherTab(v){
+  if(v === otherTab) return;
+  otherTab = v;
+  $('tabNote').classList.toggle('show', v);
+  if(v){ cancelChime(); hideNote(); }
+  else{ reloadStored(); if(st.running){ if(ctx) arm(); else showNote(); } }
+  render(); renderLog();
+}
+function beat(){
+  setOtherTab(checkTab());
+  tick();
+  if(!otherTab) alarmBeat(); else if(alarm) stopAlarm();
+  if(st.done !== lastDone || dayKey(Date.now()) !== lastDay){ lastDone = st.done; lastDay = dayKey(Date.now()); renderLog(); }
+}
+// ボタンを押した後はボタンから手を放す(スペースキーで いつも はじめる/止める になるように)
+document.querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>b.blur()));
+try{
+  const w = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},500)'],{type:'text/javascript'})));
+  w.onmessage = beat;
+}catch(e){
+  setInterval(beat, 500);
+}
+
+// 開き直した時: 動いていたら続きから(音は1回クリックしてから)
+if(LOAD_NOTE){ $('loadNote').textContent = LOAD_NOTE; $('loadNote').classList.add('show'); }
+otherTab = checkTab();
+if(otherTab) $('tabNote').classList.add('show');
+else if(st.running){
+  if(Date.now() >= st.endAt){
+    finish(st.endAt, true);
+  }else{
+    showNote();
+  }
+}
+render(); renderLog();
+})();
+</script>
+</body>
+</html>

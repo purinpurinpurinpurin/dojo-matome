@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ダイエット記録</title>
+<style>
+:root{
+  --bg:#f4f3ef; --surface:#fcfcfb; --card:#ffffff; --line:#e3e1da;
+  --text:#0b0b0b; --text2:#52514e; --muted:#8a8984;
+  --accent:#2a78d6; --plan:#8a8984; --goal:#c3c2b7;
+  --good:#0a7d0a; --goodbg:#e6f4e6; --warn:#9a5b00; --warnbg:#fdf1dc; --info:#1c5cab; --infobg:#e5effb;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121211; --surface:#1a1a19; --card:#222220; --line:#383835;
+    --text:#f0efec; --text2:#c3c2b7; --muted:#8f8e88;
+    --accent:#3987e5; --plan:#9a998f; --goal:#5a5954;
+    --good:#5fd45f; --goodbg:#1d2e1d; --warn:#f0b54a; --warnbg:#33291a; --info:#86b6ef; --infobg:#1b2636;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Yu Gothic UI","Meiryo",sans-serif;font-size:17px;line-height:1.7}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 16px;position:sticky;top:0;z-index:5}
+header h1{margin:0 0 8px;font-size:20px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:6px 14px;font-size:15px;cursor:pointer}
+nav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{max-width:860px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:18px}
+.big{font-size:40px;font-weight:700;line-height:1.2}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.stat{flex:1 1 150px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat .l{font-size:13px;color:var(--text2)}
+.stat .v{font-size:24px;font-weight:700}
+.msg{border-radius:10px;padding:12px 14px;margin-top:10px}
+.msg.good{background:var(--goodbg);color:var(--text)} .msg.good b{color:var(--good)}
+.msg.warn{background:var(--warnbg);color:var(--text)} .msg.warn b{color:var(--warn)}
+.msg.info{background:var(--infobg);color:var(--text)} .msg.info b{color:var(--info)}
+input[type=number],input[type=date],textarea{font-size:20px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)}
+input[type=number]{width:130px}
+textarea{width:100%;font-size:16px;min-height:60px}
+.btn{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:17px;cursor:pointer}
+.btn.sub{background:var(--surface);color:var(--text);border:1px solid var(--line)}
+.checks label{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line);cursor:pointer}
+.checks label:last-child{border-bottom:none}
+.checks input{width:22px;height:22px}
+.checks .hint{font-size:13px;color:var(--text2);margin-left:auto;text-align:right}
+.plans{display:flex;gap:10px;flex-wrap:wrap}
+.plans button{flex:1 1 200px;text-align:left;border:2px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:10px 14px;cursor:pointer;font-size:15px}
+.plans button.on{border-color:var(--accent)}
+.plans b{font-size:17px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+th{color:var(--text2);font-weight:600}
+td.num{font-variant-numeric:tabular-nums}
+ul{padding-left:1.3em;margin:6px 0} li{margin:2px 0}
+.ok{color:var(--good);font-weight:700} .ng{color:var(--warn);font-weight:700}
+.chartwrap{position:relative}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--text2);margin-bottom:6px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:22px;height:0;border-top:2px solid var(--accent)}
+.sw.plan{border-top:2px dashed var(--plan)} .sw.goal{border-top:2px dashed var(--goal)}
+#tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;white-space:nowrap}
+svg text{fill:var(--text2);font-size:12px}
+.small{font-size:14px;color:var(--text2)}
+@media (max-width:560px){ .big{font-size:32px} body{font-size:16px} }
+</style>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>.mtm-back{display:block;padding:9px 14px;background:#26324a;color:#fff!important;text-decoration:none!important;font:600 15px/1.4 sans-serif}
+@media (max-width:600px){body{overflow-wrap:anywhere}main table{display:block;overflow-x:auto;overflow-wrap:normal}main pre{overflow-x:auto}}</style>
+</head>
+<body>
+<a class="mtm-back" href="../index.html">◀ 道場まとめ</a>
+<header>
+  <h1>ダイエット記録</h1>
+  <nav id="nav">
+    <button data-v="today">今日</button>
+    <button data-v="graph">グラフ</button>
+    <button data-v="list">記録一覧</button>
+    <button data-v="food">食べ方</button>
+    <button data-v="train">筋トレ</button>
+    <button data-v="sick">風邪の時</button>
+    <button data-v="setting">設定</button>
+  </nav>
+</header>
+<main id="main"></main>
+
+<script>
+// ===== 保存 =====
+const KEY = 'diet_app_v1';
+const HABITS = [
+  {id:'noalc',  t:'お酒を飲まなかった',        h:'いちばん効く'},
+  {id:'night',  t:'夜はご飯・パン・麺なし',     h:'風邪の日は食べてOK', sickSkip:true},
+  {id:'walk',   t:'8,000歩くらい歩いた',        h:'分けて歩いてOK'},
+  {id:'train',  t:'筋トレした(1日おき)',        h:'休みの日はチェックなしでOK', sickSkip:true},
+  {id:'water',  t:'水・お茶を2リットル',         h:''},
+  {id:'salt',   t:'しょっぱい物をひかえた',      h:'ラーメンの汁・カップ麺など'},
+  {id:'sleep',  t:'7時間寝た',                  h:'前の晩の分'},
+  {id:'late',   t:'夜10時以降に食べなかった',    h:''},
+];
+const PLANS = {
+  d6:  {get name(){return md(S.ends.d6)+'まで'}, get end(){return S.ends.d6}, sub:'短め。きつめのペース',
+        pts:[[0,0],[3,.25],[6,.5],[9,.75],[12,1]]},
+  d26: {get name(){return md(S.ends.d26)+'まで'}, get end(){return S.ends.d26}, sub:'長め。ふつうのペース',
+        pts:[[0,0],[3,.16],[12,.52],[32,1]]},
+};
+function defaults(){
+  const t=todayStr(); return {start:{date:t, w:60}, plan:'d26', goals:{d6:59, d26:58}, ends:{d6:addDays(t,14), d26:addDays(t,32)}, logs:{}};
+}
+// 読み込みに失敗した時の状態: null=問題なし / {key:'退避先'} =退避して空で開始 / {key:null}=退避できず(保存を止める)
+let LOAD_PROBLEM = null;
+function load(){
+  let raw;
+  try{ raw = localStorage.getItem(KEY); }
+  catch(e){ LOAD_PROBLEM = {key:null}; return defaults(); }
+  if(raw === null) return defaults(); // はじめて使う時
+  try{ const s = JSON.parse(raw); if(s && typeof s==='object' && s.start) return Object.assign(defaults(), s); }catch(e){}
+  // 記録はあるのに読めない → 消さずに別のキーへ退避する
+  const d=new Date(), p=n=>String(n).padStart(2,'0');
+  const bk = KEY+'_broken_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());
+  try{ localStorage.setItem(bk, raw); if(localStorage.getItem(bk)!==raw) throw 0; LOAD_PROBLEM = {key:bk}; }
+  catch(e){ LOAD_PROBLEM = {key:null}; }
+  return defaults();
+}
+let S = load();
+function save(){
+  if(LOAD_PROBLEM && !LOAD_PROBLEM.key){ alert('前の記録が読めず、退避もできなかったので、上書きしないように保存を止めています。このままアプリを閉じて、相談してください。'); return; }
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ alert('保存できませんでした'); }
+}
+// 控えファイルの中身を確かめる(おかしければ ok:false と理由)
+function checkBackup(text){
+  let d; try{ d=JSON.parse(text); }catch(e){ return {ok:false, why:'ファイルの中身が控えの形(JSON)になっていません'}; }
+  if(!d || typeof d!=='object' || Array.isArray(d)) return {ok:false, why:'ファイルの中身が控えの形になっていません'};
+  const isDate=s=>typeof s==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s+'T00:00:00'));
+  const okW=w=>typeof w==='number' && isFinite(w) && w>=30 && w<=150;
+  if(!d.start || typeof d.start!=='object') return {ok:false, why:'「はじめの日・体重」が入っていません'};
+  if(!isDate(d.start.date)) return {ok:false, why:'はじめの日の日付の形がおかしいです'};
+  if(!okW(d.start.w)) return {ok:false, why:'はじめの体重の数字がおかしいです'};
+  if(!d.logs || typeof d.logs!=='object' || Array.isArray(d.logs)) return {ok:false, why:'毎日の記録が入っていません'};
+  const days=Object.keys(d.logs);
+  for(const k of days){
+    const l=d.logs[k];
+    if(!isDate(k)) return {ok:false, why:'記録の日付の形がおかしい所があります('+String(k).slice(0,20)+')'};
+    if(!l || typeof l!=='object' || Array.isArray(l)) return {ok:false, why:k+' の記録の形がおかしいです'};
+    if(l.w!==undefined && !okW(l.w)) return {ok:false, why:k+' の体重の数字がおかしいです'};
+    if(l.c!==undefined && (typeof l.c!=='object' || l.c===null)) return {ok:false, why:k+' のチェックの形がおかしいです'};
+  }
+  if(d.goals!==undefined && (typeof d.goals!=='object' || d.goals===null)) return {ok:false, why:'目標の形がおかしいです'};
+  return {ok:true, d:d, n:days.length};
+}
+function brokenKeys(){ const a=[]; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.indexOf(KEY+'_broken_')===0) a.push(k); } }catch(e){} return a.sort(); }
+
+// ===== 日付 =====
+function todayStr(){ const d=new Date(); return ymd(d); }
+function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function dnum(s){ const [y,m,d]=s.split('-').map(Number); return Date.UTC(y,m-1,d)/86400000; }
+function addDays(s,n){ const t=new Date((dnum(s)+n)*86400000); return t.getUTCFullYear()+'-'+String(t.getUTCMonth()+1).padStart(2,'0')+'-'+String(t.getUTCDate()).padStart(2,'0'); }
+function md(s){ const [,m,d]=s.split('-').map(Number); return m+'/'+d; }
+const WD='日月火水木金土';
+function mdw(s){ const t=new Date(dnum(s)*86400000); return md(s)+'('+WD[t.getUTCDay()]+')'; }
+function f1(x){ return (Math.round(x*10)/10).toFixed(1); }
+
+// ===== 予定の線 =====
+function planOK(planId){ return dnum(PLANS[planId].end) > dnum(S.start.date); } // はじめの日が予定の終わりより前の時だけ予定の線がある
+function planW(planId, s){ // 予定の線が無い時は null
+  if(!planOK(planId)) return null;
+  const p=PLANS[planId], total=S.start.w - S.goals[planId];
+  const span = dnum(p.end)-dnum(S.start.date);
+  const lastPt = p.pts[p.pts.length-1][0];
+  // pts の日数は 11/24 起点の想定。開始日がずれても全体の長さに合わせて伸び縮みさせる
+  let x = (dnum(s)-dnum(S.start.date)) * lastPt / span;
+  if(x<=0) return S.start.w;
+  if(x>=lastPt) return S.goals[planId];
+  for(let i=1;i<p.pts.length;i++){
+    const [x0,f0]=p.pts[i-1],[x1,f1_]=p.pts[i];
+    if(x<=x1){ const f=f0+(f1_-f0)*(x-x0)/(x1-x0); return S.start.w - total*f; }
+  }
+  return S.goals[planId];
+}
+function weights(){ // [[date,w]] 開始日+記録 (日付順)
+  const arr=[[S.start.date,S.start.w]];
+  Object.keys(S.logs).sort().forEach(d=>{ const w=S.logs[d].w; if(typeof w==='number' && d!==S.start.date) arr.push([d,w]); });
+  return arr.sort((a,b)=>a[0]<b[0]?-1:1);
+}
+function recentAvg(){ // 直近3回の平均(日ごとの上下をならす)
+  const w=weights(); const last=w.slice(-3);
+  return {avg: last.reduce((a,b)=>a+b[1],0)/last.length, date: w[w.length-1][0], latest: w[w.length-1][1], n:w.length};
+}
+
+// ===== 画面 =====
+const V = {};
+let cur = 'today';
+let shownDay = todayStr();
+function show(v){ cur=v; shownDay=todayStr(); document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===v)); document.getElementById('main').innerHTML=''; V[v](document.getElementById('main')); window.scrollTo(0,0); }
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible' && todayStr()!==shownDay) show(cur); }); // 画面に戻った時、日付が変わっていたら描き直す
+document.getElementById('nav').addEventListener('click', e=>{ const b=e.target.closest('button'); if(b) show(b.dataset.v); });
+function el(html){ const t=document.createElement('div'); t.innerHTML=html; return t.firstElementChild; }
+
+V.today = (m)=>{
+  const t = todayStr();
+  const lg = S.logs[t] || {c:{}};
+  const pid = S.plan, P = PLANS[pid], goal = S.goals[pid];
+  const left = dnum(P.end) - dnum(t);
+  const r = recentAvg();
+  const planNow = planW(pid, r.date);
+  const lost = S.start.w - r.latest;
+
+  // プラン選択
+  m.appendChild(el(`<div class="card"><h2>どっちの目標でいく？</h2><div class="plans">
+    ${Object.keys(PLANS).map(k=>`<button data-p="${k}" class="${k===pid?'on':''}"><b>${PLANS[k].name}に ${f1(S.goals[k])}kg</b><br>${PLANS[k].sub}(${f1(S.start.w-S.goals[k])}kg減)</button>`).join('')}
+  </div></div>`));
+  m.querySelectorAll('.plans button').forEach(b=>b.onclick=()=>{ S.plan=b.dataset.p; save(); show('today'); });
+
+  // 状況
+  let verdict;
+  if(r.n<2){
+    verdict = `<div class="msg info"><b>まずは明日の朝から。</b> 起きてトイレの後、何も食べる前に測って下に書きこんでください。</div>`;
+  }else if(planNow===null){
+    verdict = `<div class="msg info"><b>はじめの日が${P.name}より後なので、予定の線はありません。</b> 「目標まで」の数字を見ながら進めてください。</div>`;
+  }else{
+    const diff = r.avg - planNow;
+    if(diff <= 0) verdict = `<div class="msg good"><b>予定より進んでいます。</b> この調子で大丈夫です。無理に減らしすぎず、たんぱく質はしっかり食べてくださいね。</div>`;
+    else if(diff <= 0.6) verdict = `<div class="msg good"><b>ほぼ予定どおりです。</b> 1日0.5kgくらいの上下はふつうなので、気にしなくて大丈夫です。</div>`;
+    else verdict = `<div class="msg warn"><b>予定より ${f1(diff)}kg ゆっくりです。</b> ${slowTip()}</div>`;
+  }
+  const need = left>0 ? (r.latest-goal)/left : 0;
+  m.appendChild(el(`<div class="card"><h2>いまの状況(${P.name})</h2>
+    <div class="row">
+      <div class="stat"><div class="l">いちばん新しい体重(${md(r.date)})</div><div class="v">${f1(r.latest)} kg</div></div>
+      <div class="stat"><div class="l">はじめから</div><div class="v">${lost>=0?'−':'+'}${f1(Math.abs(lost))} kg</div></div>
+      <div class="stat"><div class="l">目標まで</div><div class="v">${r.latest<=goal?'達成！':f1(r.latest-goal)+' kg'}</div></div>
+      <div class="stat"><div class="l">${P.name}あと</div><div class="v">${left>0?left+'日':left===0?'今日！':'おわり'}</div></div>
+    </div>
+    ${verdict}
+    ${left>0 && r.latest>goal ? `<p class="small">目標までは、1日あたり約${Math.round(need*1000)}gずつ減らすペースです。${need>0.4?'少しきついので、できる日にがんばれば十分です。':''}</p>`:''}
+    ${extraNote(t)}
+  </div>`));
+
+  // 体重入力
+  const card = el(`<div class="card"><h2>今日の記録 ${mdw(t)}</h2>
+    <div class="row"><input type="number" id="w" step="0.1" min="30" max="150" placeholder="例 60.5" value="${typeof lg.w==='number'?lg.w:''}"> <span>kg</span>
+    <label style="display:flex;align-items:center;gap:6px;margin-left:8px"><input type="checkbox" id="sick" ${lg.sick?'checked':''} style="width:20px;height:20px"> 風邪っぽい・体調が悪い</label></div>
+    <p class="small">朝おきてトイレの後、何も食べる前に測った数字を書いてください。</p>
+    <div class="checks" id="ck">${HABITS.map(h=>`<label><input type="checkbox" data-h="${h.id}" ${lg.c&&lg.c[h.id]?'checked':''}> ${h.t}<span class="hint">${h.h}</span></label>`).join('')}</div>
+    <p style="margin:10px 0 4px">ひとことメモ(食べた物・気分など)</p>
+    <textarea id="memo">${esc(lg.memo||'')}</textarea>
+    <div class="row" style="margin-top:10px"><button class="btn" id="sv">記録する</button><span id="done" class="small"></span></div>
+  </div>`);
+  m.appendChild(card);
+  card.querySelector('#sv').onclick=()=>{
+    const t=todayStr(); // 押した時の日付で記録する(画面を開いたまま日付が変わっても今日の分になる)
+    const v=parseFloat(card.querySelector('#w').value);
+    const rec = S.logs[t] || {c:{}};
+    if(!isNaN(v)){ if(v<30||v>150){ alert('体重の数字を確かめてください'); return; } rec.w=Math.round(v*10)/10; }
+    rec.sick = card.querySelector('#sick').checked;
+    rec.c = {}; card.querySelectorAll('#ck input').forEach(i=>{ if(i.checked) rec.c[i.dataset.h]=true; });
+    rec.memo = card.querySelector('#memo').value;
+    S.logs[t]=rec; save(); show('today');
+    setTimeout(()=>{ const d=document.getElementById('done'); if(d) d.textContent='記録しました。おつかれさまです！'; },0);
+  };
+  card.querySelector('#sick').onchange=()=>{ if(card.querySelector('#sick').checked) alert('体調が悪い日は、筋トレは休んで、夜もおかゆやうどんを少し食べてOKです。治すのが先です。'); };
+
+  // 今日のひとこと
+  m.appendChild(el(`<div class="card"><h2>今日のひとこと</h2><p style="margin:0">${tipOfDay(t)}</p></div>`));
+};
+
+function slowTip(){
+  const days = Object.keys(S.logs).sort().slice(-3).map(d=>S.logs[d]);
+  const miss = {}; days.forEach(d=>HABITS.forEach(h=>{ if(!(d.c&&d.c[h.id]) && !(h.sickSkip&&d.sick)) miss[h.id]=(miss[h.id]||0)+1; }));
+  if((miss.noalc||0)>=1) return 'ここ数日でお酒を飲んだ日があります。まずはお酒なしを続けるのがいちばんの近道です。';
+  if((miss.night||0)>=2) return '夜のご飯・パン・麺を抜く日を増やすと、また落ち始めます。';
+  if((miss.salt||0)>=2) return 'しょっぱい物でむくんでいるかもしれません。汁物の汁を残すだけでも変わります。';
+  if((miss.walk||0)>=2) return '歩く時間を少し増やしてみてください。10分×3回でも大丈夫です。';
+  return 'ちゃんとできているなら、体が止まっているだけのことが多いです。2〜3日続ければまた落ちます。筋トレを始めた最初の数日は、水分で増えて見えることもあります。';
+}
+function extraNote(t){
+  const n=[];
+  const lg=S.logs[t]; if(lg&&lg.sick) n.push('<div class="msg warn"><b>体調が悪い日です。</b> 筋トレは休み、温かい物をちゃんと食べて早く寝てください。数字は気にしなくて大丈夫です。</div>');
+  return n.join('');
+}
+const TIPS=[
+  'お腹が空いたら、まず水かお茶を1杯。それでも空いていたら、ゆで卵かきゅうりを食べましょう。',
+  '鶏むね肉はレンジで温めてポン酢をかけるだけで立派なおかずです。',
+  '毎朝同じ条件で測るのがコツです。1日ごとの上下より、1週間の流れを見てくださいね。',
+  'コンビニなら、サラダチキン・ゆで卵・おでん(大根・卵・こんにゃく)が心強い味方です。',
+  'ドレッシングはノンオイルかポン酢に。ごまドレッシングは意外とカロリーが高めです。',
+  '歩く時は少し速めに。会話はできるけど歌うのはきつい、くらいがちょうどいいです。',
+  '寝不足だとお腹が空きやすくなります。今夜は少し早めに布団に入りましょう。',
+  'お酒をやめているだけで、もう大きく前に進んでいます。',
+  'ひよこ豆のおかしは、ひとつかみ(30〜40g)までにしておくと安心です。',
+  '体重が止まる日は誰にでもあります。続けている人だけが最後に落ちます。',
+  'たんぱく質は1日100gが目安です。鶏むね肉300g+卵2個+納豆でとれます。',
+  'じゃがいも・かぼちゃ・とうもろこしはご飯の仲間です。食べるなら量を少なめに。',
+];
+function tipOfDay(t){ return TIPS[dnum(t)%TIPS.length]; }
+function esc(s){ return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+// ===== グラフ =====
+V.graph = (m)=>{
+  const pid=S.plan, P=PLANS[pid], goal=S.goals[pid];
+  const card=el(`<div class="card"><h2>体重の流れ(${P.name}・目標${f1(goal)}kg)</h2>
+    <div class="legend"><span><i class="sw"></i>じっさいの体重</span><span><i class="sw plan"></i>予定</span><span><i class="sw goal"></i>目標</span></div>
+    <div class="chartwrap" id="cw"><div id="tip"></div></div>
+    <p class="small">点にさわると、その日の数字が出ます。くわしい数字は「記録一覧」にあります。</p></div>`);
+  m.appendChild(card);
+  drawChart(card.querySelector('#cw'), pid);
+};
+function drawChart(wrap, pid){
+  const P=PLANS[pid], goal=S.goals[pid];
+  const d0=S.start.date;
+  const ws=weights();
+  const hasPlan=planOK(pid);
+  // 横軸の終わり = 予定の終わりと、いちばん新しい記録の日の遅いほう(最低でも開始日の翌日)
+  let d1=ws[ws.length-1][0];
+  if(hasPlan && P.end>d1) d1=P.end;
+  if(dnum(d1)<=dnum(d0)) d1=addDays(d0,1);
+  const W=Math.max(320, Math.min(820, wrap.clientWidth||800)), H=320, L=44, R=56, T=14, B=34;
+  const allW=ws.map(x=>x[1]).concat([S.start.w, goal]);
+  let ymin=Math.floor(Math.min(...allW)-0.5), ymax=Math.ceil(Math.max(...allW)+0.5);
+  const X=s=> L + (dnum(s)-dnum(d0))/(dnum(d1)-dnum(d0))*(W-L-R);
+  const Y=w=> T + (ymax-w)/(ymax-ymin)*(H-T-B);
+  let g='';
+  // 横線
+  const step = (ymax-ymin)>8?2:1;
+  for(let y=ymin;y<=ymax;y+=step){ g+=`<line x1="${L}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${Y(y)+4}" text-anchor="end">${y}</text>`; }
+  // 日付
+  const span=dnum(d1)-dnum(d0), every = span>70?14:span>20?7:3;
+  for(let i=0;i<=span;i+=every){ const s=addDays(d0,i); g+=`<text x="${X(s)}" y="${H-12}" text-anchor="middle">${md(s)}</text>`; }
+  g+=`<text x="${X(d1)}" y="${H-12}" text-anchor="middle">${md(d1)}</text>`;
+  // 目標
+  g+=`<line x1="${L}" x2="${W-R}" y1="${Y(goal)}" y2="${Y(goal)}" stroke="var(--goal)" stroke-width="2" stroke-dasharray="6 5"/><text x="${W-R+4}" y="${Y(goal)+4}">目標</text>`;
+  // 予定
+  if(hasPlan){
+    let pp=''; for(let i=0;i<=span;i++){ const s=addDays(d0,i); pp+=(i?'L':'M')+X(s).toFixed(1)+','+Y(planW(pid,s)).toFixed(1); }
+    g+=`<path d="${pp}" fill="none" stroke="var(--plan)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  }
+  // 今日
+  const t=todayStr(); if(t>=d0&&t<=d1) g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${T}" y2="${H-B}" stroke="var(--line)" stroke-width="2"/><text x="${X(t)+4}" y="${T+12}" text-anchor="start">今日</text>`;
+  // じっさい
+  if(ws.length>1){ g+=`<path d="${ws.map((x,i)=>(i?'L':'M')+X(x[0]).toFixed(1)+','+Y(x[1]).toFixed(1)).join('')}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>`; }
+  ws.forEach(x=>{ g+=`<circle cx="${X(x[0])}" cy="${Y(x[1])}" r="4.5" fill="var(--accent)" stroke="var(--card)" stroke-width="2"/>`; });
+  const lastP=ws[ws.length-1];
+  if(lastP) g+=`<text x="${Math.min(X(lastP[0])+8, W-R-4)}" y="${Y(lastP[1])-8}" style="fill:var(--text);font-weight:700">${f1(lastP[1])}</text>`;
+  // さわる場所
+  ws.forEach((x,i)=>{ g+=`<circle data-i="${i}" cx="${X(x[0])}" cy="${Y(x[1])}" r="14" fill="transparent" style="cursor:pointer"/>`; });
+  const svg=el(`<svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="体重のグラフ">${g}</svg>`);
+  wrap.appendChild(svg);
+  const tip=wrap.querySelector('#tip');
+  svg.querySelectorAll('circle[data-i]').forEach(c=>{
+    const on=()=>{ const x=ws[+c.dataset.i]; const pl=planW(pid,x[0]); const diff=pl===null?0:x[1]-pl;
+      tip.innerHTML=`<b>${mdw(x[0])}</b><br>体重 ${f1(x[1])}kg`+(pl===null?'':`<br>予定 ${f1(pl)}kg(${diff<=0?'予定より'+f1(-diff)+'kg先':'あと'+f1(diff)+'kg'})`);
+      const r=svg.getBoundingClientRect(), sc=r.width/W; tip.style.display='block';
+      let lx=+c.getAttribute('cx')*sc+10; if(lx>r.width-170) lx=+c.getAttribute('cx')*sc-180;
+      tip.style.left=lx+'px'; tip.style.top=(+c.getAttribute('cy')*sc-10)+'px'; };
+    c.addEventListener('mouseenter',on); c.addEventListener('click',on);
+    c.addEventListener('mouseleave',()=>tip.style.display='none');
+  });
+}
+
+// ===== 記録一覧 =====
+V.list = (m)=>{
+  const days=Object.keys(S.logs).sort().reverse();
+  const pid=S.plan;
+  const rows=days.map(d=>{ const l=S.logs[d]; const n=HABITS.filter(h=>l.c&&l.c[h.id]).length;
+    const pl=planW(pid,d);
+    return `<tr><td>${mdw(d)}${l.sick?' 🤧':''}</td><td class="num">${typeof l.w==='number'?f1(l.w):'―'}</td><td class="num">${pl===null?'―':f1(pl)}</td><td class="num">${n}/${HABITS.length}</td><td>${esc(l.memo||'')}</td><td><button class="btn sub" data-del="${d}" style="padding:2px 8px;font-size:13px">消す</button></td></tr>`; }).join('');
+  m.appendChild(el(`<div class="card"><h2>記録一覧</h2>
+    <p class="small">はじめ: ${mdw(S.start.date)} ${f1(S.start.w)}kg ・ 予定は「${PLANS[pid].name}」の線</p>
+    ${days.length?`<div style="overflow-x:auto"><table><tr><th>日付</th><th>体重</th><th>予定</th><th>できた</th><th>メモ</th><th></th></tr>${rows}</table></div>`:'<p>まだ記録がありません。「今日」から書きこんでください。</p>'}
+  </div>`));
+  m.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ if(confirm(md(b.dataset.del)+'の記録を消しますか？')){ delete S.logs[b.dataset.del]; save(); show('list'); } });
+
+  // 前の日を書きたす
+  const c=el(`<div class="card"><h2>書き忘れた日を足す</h2>
+    <div class="row"><input type="date" id="pd" value="${addDays(todayStr(),-1)}"> <input type="number" id="pw" step="0.1" placeholder="体重"> kg <button class="btn" id="pa">足す</button></div></div>`);
+  m.appendChild(c);
+  c.querySelector('#pa').onclick=()=>{ const d=c.querySelector('#pd').value, w=parseFloat(c.querySelector('#pw').value);
+    if(!d||isNaN(w)||w<30||w>150){ alert('日付と体重を確かめてください'); return; }
+    S.logs[d]=Object.assign(S.logs[d]||{c:{}}, {w:Math.round(w*10)/10}); save(); show('list'); };
+};
+
+// ===== 食べ方 =====
+V.food = (m)=>{
+  m.appendChild(el(`<div class="card"><h2>1日の食べ方</h2><ul>
+    <li><b>朝</b>: 卵2個かゆで卵、納豆かヨーグルト、味噌汁</li>
+    <li><b>昼</b>: ご飯は茶わんに軽く半分。おかずは肉か魚、野菜をたっぷり</li>
+    <li><b>夜</b>: <b>ご飯・パン・麺はなし</b>。肉・魚・豆腐・野菜・きのこ(風邪の日はおかゆやうどんを少しOK)</li>
+    <li>ご飯は抜かない。3食食べて、夜だけ主食をやめるのがいちばん落ちます</li>
+    <li>たんぱく質は1日100gが目安(鶏むね肉300g+卵2個+納豆くらい)</li></ul></div>`));
+  m.appendChild(el(`<div class="card"><h2>鶏むね肉</h2><ul>
+    <li><span class="ok">皮なしなら1日400〜500gまでOK</span>(100gで約110kcal)</li>
+    <li>焼く・ゆでる・レンジ。味つけは塩こしょう・ポン酢・わさび醤油・カレー粉・レモン</li>
+    <li><span class="ng">唐揚げ・フライ・マヨネーズたっぷりはNG</span></li>
+    <li>サラダチキンは塩分が多めなので1日2個まで</li></ul></div>`));
+  m.appendChild(el(`<div class="card"><h2>野菜</h2>
+    <p><span class="ok">好きなだけOK</span>: キャベツ・レタス・白菜・もやし・ブロッコリー・きゅうり・トマト・ほうれん草・小松菜・玉ねぎ・ピーマン・大根・きのこ・こんにゃく・海藻</p>
+    <p><span class="ng">ご飯の仲間(少なめに)</span>: じゃがいも・さつまいも・かぼちゃ・とうもろこし・れんこん・ポテトサラダ・マカロニサラダ</p>
+    <p>ドレッシングはノンオイルかポン酢に。ごま・シーザーは高めです。</p></div>`));
+  m.appendChild(el(`<div class="card"><h2>おやつ</h2>
+    <p><span class="ok">いくらでも寄り</span>: ゆで卵・きゅうり/セロリ/大根スティック(味噌少し)・0kcalこんにゃくゼリー・無糖ヨーグルト・するめ(塩分があるので少しずつ)</p>
+    <p><span class="ng">量に気をつける</span>: ひよこ豆のおかしは1日ひとつかみ(30〜40g)まで。油なしで焼き、砂糖・はちみつはなし</p></div>`));
+  m.appendChild(el(`<div class="card"><h2>やめるもの</h2><ul>
+    <li><b>お酒</b>(いちばん効く)</li><li>ジュース・甘い缶コーヒー</li><li>お菓子・揚げ物・ラーメン・カップ麺</li><li>夜10時以降に食べること</li></ul>
+    <p><b>コンビニなら</b>: サラダチキン・ゆで卵・おでん(大根・卵・こんにゃく・ちくわ、汁は飲まない)・カット野菜</p></div>`));
+  m.appendChild(el(`<div class="card"><h2>人に会う前の2日</h2><ul>
+    <li>しょっぱい物を特に減らす(顔のむくみが取れる)</li><li>前の晩は絶対にお酒なし</li><li>当日の朝はふつうに食べる(抜くと顔色が悪くなる)</li></ul></div>`));
+  m.appendChild(el(`<div class="card"><h2>気をつけること</h2><ul>
+    <li><b>ふらつく・動悸・気分が悪い時は、すぐにご飯を少し食べる</b></li>
+    <li>3〜4日目に体重が止まるのはふつう。続ければまた落ちます</li>
+    <li>食べた後に測ると1〜2kg多く出ます。比べるのは朝の空腹の数字だけ</li></ul></div>`));
+};
+
+// ===== 筋トレ =====
+V.train = (m)=>{
+  m.appendChild(el(`<div class="card"><h2>家でできるメニュー(1日おき・20分)</h2>
+    <table><tr><th>種目</th><th>回数</th><th>きたえる所</th></tr>
+    <tr><td>腕立て伏せ(きつければ膝をついて)</td><td>10回×3</td><td>胸・腕</td></tr>
+    <tr><td>スクワット</td><td>15回×3</td><td>脚・お尻</td></tr>
+    <tr><td>うつ伏せで上体を起こす</td><td>15回×3</td><td>背中</td></tr>
+    <tr><td>プランク(肘をついて体をまっすぐ)</td><td>30秒×3</td><td>お腹</td></tr></table>
+    <ul><li>間の休けいは1分</li><li>最後の2〜3回がきついくらいがちょうどいい。楽になったら回数を増やす</li><li>筋肉痛の日は休むか、歩くだけ</li><li>会う日の朝に軽くやると、少し張って見えます</li></ul></div>`));
+  m.appendChild(el(`<div class="card"><h2>知っておくこと</h2><ul>
+    <li>12日でムキムキにはなりません。見た目が変わるのは2〜3か月続けてから</li>
+    <li>でも、やせる時に筋肉が落ちるのを防いで、体が引きしまって見えます</li>
+    <li>始めた最初の数日は、筋肉が水分をためて0.5〜1kg増えることがあります。太ったわけではありません</li></ul></div>`));
+  // 休けいタイマー
+  const c=el(`<div class="card"><h2>休けいタイマー</h2><div class="row"><div class="big" id="tm">1:00</div><button class="btn" id="ts">1分はかる</button><button class="btn sub" id="tp">30秒(プランク)</button></div></div>`);
+  m.appendChild(c);
+  let iv=null;
+  const run=(sec)=>{ clearInterval(iv); let s=sec; const tm=c.querySelector('#tm');
+    const draw=()=>tm.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); draw();
+    iv=setInterval(()=>{ s--; draw(); if(s<=0){ clearInterval(iv); tm.textContent='おわり！'; beep(); } },1000); };
+  c.querySelector('#ts').onclick=()=>run(60); c.querySelector('#tp').onclick=()=>run(30);
+};
+function beep(){ try{ const a=new AudioContext(), o=a.createOscillator(); o.frequency.value=880; o.connect(a.destination); o.start(); o.stop(a.currentTime+0.4); }catch(e){} }
+
+// ===== 風邪の時 =====
+V.sick = (m)=>{
+  m.appendChild(el(`<div class="card"><h2>風邪っぽい時は、治すのが先</h2><ul>
+    <li><b>筋トレは休む</b>。だるければ歩くのも休んでOK</li>
+    <li>夜はおかゆ・うどん・雑炊を少し食べてOK</li>
+    <li>卵・鶏肉・豆腐・納豆は続ける(免疫の材料)</li>
+    <li>温かい汁物(鶏むね肉と野菜のスープ、味噌汁)。しょうがとねぎを入れる</li>
+    <li>水分を多めに、いつもより長く寝る</li>
+    <li><b>お酒は絶対に飲まない</b></li></ul>
+    <p>体重は1〜2日止まっても大丈夫。治ってから再開すれば間に合います。</p></div>`));
+  m.appendChild(el(`<div class="card"><h2>病院に行った方がいい時</h2><ul>
+    <li>38度以上の熱が2日以上続く</li><li>息苦しい・胸が痛い</li><li>水も飲めない・ふらふらする</li></ul></div>`));
+};
+
+// ===== 設定 =====
+V.setting = (m)=>{
+  const c=el(`<div class="card"><h2>はじめの体重と目標</h2>
+    <p>はじめの日 <input type="date" id="sd" value="${S.start.date}"> 体重 <input type="number" id="sw" step="0.1" value="${S.start.w}"> kg</p>
+    <p>短めの目標 <input type="date" id="e6" value="${S.ends.d6}"> までに <input type="number" id="g6" step="0.1" value="${S.goals.d6}"> kg</p>
+    <p>長めの目標 <input type="date" id="e26" value="${S.ends.d26}"> までに <input type="number" id="g26" step="0.1" value="${S.goals.d26}"> kg</p>
+    <button class="btn" id="ss">変える</button></div>`);
+  m.appendChild(c);
+  c.querySelector('#ss').onclick=()=>{ const sw=parseFloat(c.querySelector('#sw').value), g6=parseFloat(c.querySelector('#g6').value), g26=parseFloat(c.querySelector('#g26').value), sd=c.querySelector('#sd').value, e6=c.querySelector('#e6').value, e26=c.querySelector('#e26').value;
+    if([sw,g6,g26].some(x=>isNaN(x)||x<30||x>150)||!sd||!e6||!e26){ alert('数字と日付を確かめてください'); return; }
+    if(e6<=sd||e26<=sd){ alert('目標の日は、はじめの日より後にしてください'); return; }
+    S.start={date:sd,w:sw}; S.goals={d6:g6,d26:g26}; S.ends={d6:e6,d26:e26}; save(); alert('変えました'); show('today'); };
+  const b=el(`<div class="card"><h2>控え(バックアップ)</h2>
+    <p class="small">記録はこのスマホの中だけに入っています。ときどき控えを保存しておくと安心です。</p>
+    <div class="row"><button class="btn sub" id="ex">控えを保存する</button><label class="btn sub" style="display:inline-block">控えから戻す<input type="file" id="im" accept=".json" style="display:none"></label></div></div>`);
+  m.appendChild(b);
+  b.querySelector('#ex').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'})); a.download='ダイエット記録_控え_'+todayStr()+'.json'; a.click(); };
+  b.querySelector('#im').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; f.text().then(t=>{
+    const r=checkBackup(t);
+    if(!r.ok){ alert('この控えは使えないので、置きかえませんでした。今の記録はそのままです。\n\n理由: '+r.why); return; }
+    if(!confirm('控えの中身: 記録 '+r.n+' 日分(はじめの日 '+r.d.start.date+' '+r.d.start.w+'kg)\n\n今の記録を、この控えの中身に置きかえますか？\n(今の記録は、念のため別の場所に残しておきます)')) return;
+    // 置きかえる前に今の記録を別キーへ控える
+    const dt=new Date(), p=n=>String(n).padStart(2,'0');
+    const pk=KEY+'_before_restore_'+dt.getFullYear()+p(dt.getMonth()+1)+p(dt.getDate())+'_'+p(dt.getHours())+p(dt.getMinutes())+p(dt.getSeconds());
+    try{ const cur=JSON.stringify(S); localStorage.setItem(pk, cur); if(localStorage.getItem(pk)!==cur) throw 0; }
+    catch(err){ alert('今の記録を控えられなかったので、置きかえを止めました。今の記録はそのままです。'); return; }
+    S=Object.assign(defaults(), r.d); save(); show('today');
+  }).catch(()=>alert('控えのファイルが読めませんでした。今の記録はそのままです。')); };
+
+  // 読めなかった記録(退避分)を取り出す
+  const bks=brokenKeys();
+  if(bks.length){
+    const k=el(`<div class="card"><h2>読めなかった記録(退避分)</h2>
+      <p class="small">前に読めなかった記録を、消さずにとっておいてあります。ファイルにして取り出せます(このアプリでそのまま戻せない場合は、相談してください)。</p>
+      <div class="row">${bks.map(x=>`<button class="btn sub" data-bk="${x}">${x.replace(KEY+'_broken_','')} の分を保存</button>`).join('')}</div></div>`);
+    m.appendChild(k);
+    k.querySelectorAll('[data-bk]').forEach(btn=>btn.onclick=()=>{ let raw=''; try{ raw=localStorage.getItem(btn.dataset.bk)||''; }catch(e){}
+      const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'})); a.download='ダイエット記録_読めなかった分_'+btn.dataset.bk.replace(KEY+'_broken_','')+'.json'; a.click(); });
+  }
+};
+
+// ===== 読み込みに失敗した時のお知らせ =====
+if(LOAD_PROBLEM){
+  const msg = LOAD_PROBLEM.key
+    ? '<b>記録が読めませんでした。</b> 元のデータは消さずに別の場所へ退避してあります。控えのファイル(.json)があれば、設定の「控えから戻す」で戻せます。退避した分は設定の一番下から取り出せます。'
+    : '<b>記録が読めず、退避もできませんでした。</b> 前の記録を消さないように、保存を止めています。何も書きこまずにアプリを閉じて、相談してください。';
+  const bn=el(`<div class="msg warn" style="max-width:860px;margin:12px auto 0;position:relative">${msg} <button class="btn sub" style="padding:2px 10px;font-size:13px;margin-left:6px">閉じる</button></div>`);
+  bn.querySelector('button').onclick=()=>bn.remove();
+  document.body.insertBefore(bn, document.getElementById('main'));
+}
+
+show(location.hash.replace('#','') in V ? location.hash.replace('#','') : 'today');
+if(localStorage.getItem(KEY)===null){ show('setting'); alert('はじめに、今の体重と目標を入れて「変える」を押してください'); }
+</script>
+</body>
+</html>

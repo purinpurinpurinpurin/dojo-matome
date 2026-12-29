@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>独学道場</title>
+<style>
+:root{
+  --bg:#f5f3ee; --card:#ffffff; --ink:#22201c; --sub:#6d675d; --line:#e2ddd2;
+  --acc:#2f6f5e; --acc2:#e8f1ee; --warn:#9a4b16; --warnbg:#fbefe4; --tipbg:#eef4fb; --tip:#2b5a8a;
+  --ok:#2e7d4f; --ng:#b3412f; --hl:#fff3c4;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16171a; --card:#212328; --ink:#eceae5; --sub:#a5a097; --line:#363a41;
+    --acc:#5fb89f; --acc2:#1f3530; --warn:#f0a36b; --warnbg:#3a2a1e; --tipbg:#1d2a38; --tip:#8fbdea;
+    --ok:#6cc792; --ng:#f08a77; --hl:#4a4220;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16171a; --card:#212328; --ink:#eceae5; --sub:#a5a097; --line:#363a41;
+  --acc:#5fb89f; --acc2:#1f3530; --warn:#f0a36b; --warnbg:#3a2a1e; --tipbg:#1d2a38; --tip:#8fbdea;
+  --ok:#6cc792; --ng:#f08a77; --hl:#4a4220;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Yu Gothic UI","Meiryo",system-ui,sans-serif;line-height:1.75;font-size:16px}
+a{color:var(--acc)}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.bar{max-width:980px;margin:0 auto;padding:8px 16px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.logo{font-weight:800;font-size:18px;margin-right:8px;white-space:nowrap}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{border:none;background:transparent;color:var(--sub);font-size:14px;padding:6px 10px;border-radius:8px;cursor:pointer;font-weight:600}
+nav button.on{background:var(--acc2);color:var(--acc)}
+main{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 14px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:16px;margin:18px 0 6px}
+.sub{color:var(--sub);font-size:14px}
+.small{font-size:13px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.tile{display:block;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;font-size:15px;line-height:1.5;width:100%}
+.tile:hover{border-color:var(--acc)}
+.tile .no{color:var(--acc);font-weight:800;margin-right:4px}
+.tile .s{display:block;color:var(--sub);font-size:13px;margin-top:2px}
+.tile.done{background:var(--acc2)}
+.tile .badge{float:right;font-size:12px;color:var(--acc)}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:10px;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer}
+.btn.sub{background:var(--card);color:var(--acc)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:22px}
+.meter{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--acc)}
+ol.steps{padding-left:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:6px 0 6px 40px;border-bottom:1px dashed var(--line)}
+ol.steps li:last-child{border-bottom:none}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:6px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;text-align:center;line-height:28px;font-size:14px}
+ul.l{padding-left:1.3em;margin:6px 0}
+.tip{background:var(--tipbg);color:var(--ink);border-left:4px solid var(--tip);border-radius:8px;padding:8px 12px;margin:8px 0}
+.warn{background:var(--warnbg);border-left:4px solid var(--warn);border-radius:8px;padding:8px 12px;margin:8px 0}
+.hito{font-size:17px;font-weight:700;color:var(--acc);margin:4px 0 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;background:var(--card);color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--acc)}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.t th{background:var(--acc2);white-space:nowrap}
+.tw{overflow-x:auto}
+label.f{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{width:100%;font:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+.entry{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}
+.entry dt{font-weight:700;color:var(--sub);font-size:13px}
+.entry dd{margin:0 0 6px;white-space:pre-wrap}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.q .opt{display:block;width:100%;text-align:left;margin:6px 0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font-size:15px;cursor:pointer}
+.q .opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.q .opt.ng{border-color:var(--ng);background:color-mix(in srgb,var(--ng) 14%,var(--card))}
+.q .x{display:none;margin-top:6px;font-size:14px}
+.q.answered .x{display:block}
+.timer{font-size:52px;font-weight:800;font-variant-numeric:tabular-nums;text-align:center;margin:6px 0}
+.toolbox{border:2px solid var(--acc);border-radius:14px;padding:12px 16px;margin:12px 0;background:color-mix(in srgb,var(--acc2) 50%,var(--card))}
+.navrow{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+.hide{display:none}
+.part-h{margin:18px 0 8px;font-size:17px}
+.chap-h{margin:10px 0 6px;font-size:14px;color:var(--sub);font-weight:700}
+.search{max-width:360px}
+.due{background:var(--hl)}
+@media (max-width:600px){ .logo{width:100%} main{padding:12px} .card{padding:14px} }
+</style>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>.mtm-back{display:block;padding:9px 14px;background:#26324a;color:#fff!important;text-decoration:none!important;font:600 15px/1.4 sans-serif}
+@media (max-width:600px){body{overflow-wrap:anywhere}main table{display:block;overflow-x:auto;overflow-wrap:normal}main pre{overflow-x:auto}}</style>
+</head>
+<body>
+<a class="mtm-back" href="../index.html">◀ 道場まとめ</a>
+<header><div class="bar">
+  <div class="logo">📚 独学道場</div>
+  <nav id="nav">
+    <button data-v="home">ホーム</button>
+    <button data-v="techs">55の技法</button>
+    <button data-v="worry">悩みから探す</button>
+    <button data-v="cases">組み合わせ例</button>
+    <button data-v="quiz">問題</button>
+    <button data-v="notes">自分の記録</button>
+    <button data-v="about">この本の考え方</button>
+  </nav>
+</div></header>
+<main id="main"></main>
+
+<script src="data/techs_A.js?v=2"></script>
+<script src="data/techs_B.js?v=2"></script>
+<script src="data/techs_C1.js?v=2"></script>
+<script src="data/techs_C2.js?v=2"></script>
+<script src="data/techs_D.js?v=2"></script>
+<script src="data/techs_E.js?v=2"></script>
+<script src="data/techs_F.js?v=2"></script>
+<script src="data/quiz_more1.js?v=1"></script>
+<script src="data/quiz_more2.js?v=1"></script>
+<script src="data/guide.js?v=1"></script>
+<script>
+'use strict';
+const TECHS = (window.TECHS || []).slice().sort((a,b)=>a.n-b.n);
+const GUIDE = window.GUIDE || {intro:[],parts:[],cases:[],worries:[],starter:[]};
+const TMAP = {}; TECHS.forEach(t=>TMAP[t.n]=t);
+const LOGN = (TECHS.find(t=>t.tool==='log')||{n:12}).n;
+const PARTS = {1:'第1部 なぜ学ぶのかに立ち返ろう',2:'第2部 何を学べばよいかを見つけよう',3:'第3部 どのように学べばよいかを知ろう'};
+const PDF = '';
+const POMO = '../pomodoro/index.html';
+const KEY = 'dokugaku_dojo_v1';
+// ポモドーロは1つだけ開く。もう開いていれば、そのタブを前に出すだけ(動いているタイマーを最初に戻さない)
+function openPomo(){
+  try{
+    const w = window.open('', 'dokugaku_pomo');
+    if(!w) return true; // 開けなかった時は、ふつうのリンクとして開く
+    let blank = false;
+    try{ blank = (w.location.href === 'about:blank'); }catch(e){ blank = false; }
+    if(blank) w.location.href = POMO;
+    w.focus();
+    return false;
+  }catch(e){ return true; }
+}
+window.openPomo = openPomo;
+
+// ---------- 保存 ----------
+let S = {read:{}, sheets:{}, q:{}, log:[], review:[], timelog:{}};
+let LOAD_NOTE = '';
+let NO_SAVE = false; // 壊れた記録を控えに残せなかった時は、その起動では保存しない(上書きで消さないため)
+try{
+  const txt = localStorage.getItem(KEY);
+  if(txt){
+    try{ const s = JSON.parse(txt); if(s && typeof s==='object' && !Array.isArray(s)) S = Object.assign(S, s); else throw 0; }
+    catch(e){
+      // 読めなかった記録は消さずに別の場所へ退避しておく(前の退避があれば上書きしない)
+      try{ const bk = KEY+'_broken'; if(localStorage.getItem(bk)==null) localStorage.setItem(bk, txt); else localStorage.setItem(bk+'_'+Date.now(), txt); }catch(e2){ NO_SAVE=true; }
+      LOAD_NOTE = '前の記録がうまく読めなかったので、控えに残して新しく始めました。(残した記録は消えていません)';
+    }
+  }
+}catch(e){ LOAD_NOTE = 'このブラウザでは記録を保存できない設定です。閉じると記録は残りません。'; }
+// 中身の形がくずれていた時だけ、空の形に直す(正しい記録はそのまま)
+// 中身の形をそろえる(読み込んだ時・控えから戻した時・他のタブから読み直した時に使う)
+function fixS(){
+  ['read','sheets','q','timelog'].forEach(k=>{ if(!S[k] || typeof S[k]!=='object' || Array.isArray(S[k])) S[k]={}; });
+  ['log','review'].forEach(k=>{ if(!Array.isArray(S[k])) S[k]=[]; });
+}
+fixS();
+// 他のタブ(独学道場を2つ開いた時)で保存されたら読み直す。古い中身で上書きしないように
+window.addEventListener('storage', e=>{
+  if(e.key !== KEY || e.newValue == null) return;
+  try{ const s = JSON.parse(e.newValue); if(!s || typeof s!=='object' || Array.isArray(s)) return; S = Object.assign({read:{}, sheets:{}, q:{}, log:[], review:[], timelog:{}}, s); fixS(); }catch(err){ return; }
+  // 書きかけ・タイマー中でなければ描き直す
+  const a = document.activeElement;
+  if(!TIMER && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) route();
+});
+if(NO_SAVE) LOAD_NOTE = '前の記録がうまく読めず、控えにも残せませんでした。前の記録を消さないように、今回は自動保存を止めています(このまま使えますが、閉じると今回の分は残りません)。';
+if(LOAD_NOTE) setTimeout(()=>alert(LOAD_NOTE), 500);
+function save(){ if(NO_SAVE) return; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ alert('保存できませんでした(ブラウザの保存領域がいっぱいかもしれません)'); } }
+
+// ---------- 小道具 ----------
+const $ = (s, r=document) => r.querySelector(s);
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function today(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function addDays(ds, n){ const d=new Date(ds+'T00:00:00'); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function md(ds){ const d=new Date(ds+'T00:00:00'); return (d.getMonth()+1)+'/'+d.getDate()+'('+'日月火水木金土'[d.getDay()]+')'; }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+function card(html){ const d=document.createElement('div'); d.className='card'; d.innerHTML=html; return d; }
+function techLink(n){ const t=TMAP[n]; return t ? `<button class="chip" onclick="go('t=${n}')">${n}. ${esc(t.name)}</button>` : `<span class="chip">技法${n}</span>`; }
+function bookBtn(page, label){ return PDF && page ? `<a class="btn sub sm" href="${PDF}#page=${page}" target="_blank" rel="noopener">📖 ${esc(label||'本のこのページを開く')}(p.${page})</a>` : ''; }
+function sheetCount(n){ return (S.sheets[n]||[]).length; }
+
+// 音(タイマー用)
+let actx=null;
+// ボタンを押した時に音の準備だけしておく(押さずに鳴らそうとするとブラウザに止められるため)
+function unlockAudio(){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); }catch(e){} }
+function beep(){
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+    [0,0.35,0.7].forEach((d,i)=>{
+      const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+d;
+      o.frequency.value=[660,784,988][i]; o.type='sine';
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.4,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.9);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+1);
+    });
+  }catch(e){}
+}
+
+// ---------- 画面の切り替え ----------
+function go(h){ location.hash = h; }
+window.go = go;
+function route(){
+  const h = decodeURIComponent(location.hash.slice(1)) || 'home';
+  const [k, v] = h.split('=');
+  stopTimer();
+  const m = $('#main'); m.innerHTML = '';
+  const view = (k==='t') ? 'techs' : k;
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===view));
+  if(!TECHS.length){ m.appendChild(card('<h2>データがまだありません</h2><p>data フォルダの中身を確かめてください。</p>')); return; }
+  ({home:vHome, techs:vTechs, t:()=>vTech(+v), worry:vWorry, cases:vCases, quiz:()=>vQuiz(v), notes:vNotes, about:vAbout}[k] || vHome)();
+  // 「2分ためし」が動いている(止めてある)なら、ホームに戻った時にそのまま出す
+  if($('#quick') && ((RUN_T && RUN_T.key==='quick') || PAUSE_T.quick)) window.quickTimer();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
+window.addEventListener('hashchange', route);
+
+// ---------- ホーム ----------
+function vHome(){
+  const m=$('#main');
+  const nRead = TECHS.filter(t=>S.read[t.n]).length;
+  const nTried = TECHS.filter(t=>sheetCount(t.n)>0).length;
+  const allQ = TECHS.reduce((a,t)=>a+(t.quiz||[]).length,0);
+  const nOk = Object.values(S.q).filter(x=>x.last===1).length;
+  const wk = weekMinutes();
+  const due = S.review.filter(r=>!r.done && r.due<=today()).length;
+  const st=(lab,val,a,b)=>`<div class="stat"><span class="small">${lab}</span><b>${val}</b>${b?`<div class="meter"><i style="width:${Math.round(a/b*100)}%"></i></div>`:''}</div>`;
+  m.appendChild(card(`<h1>独学道場</h1><p class="sub">『独学大全』の55の技法を、読んで・やってみて・身につけるための道場です。説明はアプリ用に短くまとめ直したものなので、くわしくは本を読んでください。</p>
+   <div class="stats">${st('読んだ技法', nRead+' / '+TECHS.length, nRead, TECHS.length)}${st('やってみた技法', nTried+' / '+TECHS.length, nTried, TECHS.length)}${st('正解した問題', nOk+' / '+allQ, nOk, allQ)}${st('今週の勉強時間', wk+'分')}</div>`));
+  const next = TECHS.find(t=>!S.read[t.n]);
+  m.appendChild(card(`<h2>今日の独学</h2>
+   <div class="row">
+    <button class="btn" onclick="quickTimer()">⏱ とりあえず2分だけやる</button>
+    <a class="btn sub" href="${POMO}" target="dokugaku_pomo" onclick="return openPomo()">🍅 ポモドーロタイマーを開く</a>
+    <button class="btn sub" onclick="go('t='+LOGN)">📝 今日の記録をつける</button>
+    ${due?`<button class="btn sub" onclick="go('notes')">🔁 今日の復習 ${due}件</button>`:''}
+   </div>
+   <div id="quick"></div>
+   ${next?`<p style="margin-top:12px">次に読む技法: ${techLink(next.n)}</p>`:'<p style="margin-top:12px">55の技法をぜんぶ読みました。気になる技法の「やってみる」を続けましょう。</p>'}`));
+  if(GUIDE.starter && GUIDE.starter.length){
+    m.appendChild(card(`<h2>はじめての人へ: 最初の1週間</h2><ol class="steps">${GUIDE.starter.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`));
+  }
+  m.appendChild(card(`<h2>こんな使い方がおすすめ</h2><ul class="l">
+   <li>「悩みから探す」で、いま困っていることに効く技法を見つける</li>
+   <li>技法のページで「やり方」を読み、下の「やってみる」シートに書き込む(書いた分は「自分の記録」にたまります)</li>
+   <li>3問の問題で、わかったか確かめる</li>
+   <li>くわしく知りたくなったら、本のそのページを開いて読む</li></ul>`));
+}
+window.quickTimer = function(){
+  const q=$('#quick'); q.innerHTML='';
+  q.appendChild(timerBox(2, '2分だけでいいので、手をつけます。2分たったら、やめてもOK。続けたくなったら続けましょう。', 'quick'));
+};
+
+// ---------- 55の技法 ----------
+function vTechs(){
+  const m=$('#main');
+  const c=card(`<h2>55の技法</h2><div class="row"><input class="search" type="text" id="tq" placeholder="さがす(例: 読む、覚える、時間)"><span class="small">✓=読んだ ✎=やってみた回数</span></div><div id="tl"></div>`);
+  m.appendChild(c);
+  const draw=()=>{
+    const q=$('#tq').value.trim();
+    const hit=t=>!q || [t.name,t.hito,t.chap,(t.when||[]).join(' '),t.what].join(' ').includes(q);
+    let h='';
+    [1,2,3].forEach(p=>{
+      const ts=TECHS.filter(t=>t.part===p && hit(t)); if(!ts.length) return;
+      h+=`<div class="part-h"><b>${esc(PARTS[p])}</b></div>`;
+      const chaps=[...new Set(ts.map(t=>t.chap))];
+      chaps.forEach(ch=>{
+        h+=`<div class="chap-h">${esc(ch)}</div><div class="grid">`+ts.filter(t=>t.chap===ch).map(t=>
+          `<button class="tile ${S.read[t.n]?'done':''}" onclick="go('t=${t.n}')"><span class="badge">${S.read[t.n]?'✓':''}${sheetCount(t.n)?' ✎'+sheetCount(t.n):''}</span><span class="no">${t.n}</span><b>${esc(t.name)}</b><span class="s">${esc(t.hito)}</span></button>`).join('')+'</div>';
+      });
+    });
+    $('#tl').innerHTML = h || '<p class="sub">見つかりませんでした。</p>';
+  };
+  $('#tq').addEventListener('input', draw); draw();
+}
+
+function vTech(n){
+  const t=TMAP[n] || TECHS[0]; n=t.n;
+  const m=$('#main');
+  const i=TECHS.indexOf(t), prev=TECHS[i-1], next=TECHS[i+1];
+  const li=a=>`<ul class="l">${(a||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  m.appendChild(card(`<div class="small">${esc(PARTS[t.part])} ／ ${esc(t.chap)}</div>
+   <h1>技法${t.n} ${esc(t.name)}</h1>
+   <div class="hito">${esc(t.hito)}</div>
+   <div class="row">${bookBtn(t.page)}
+    <label class="row" style="gap:4px;font-size:14px;cursor:pointer"><input type="checkbox" id="rd" ${S.read[n]?'checked':''}> 読んだ</label></div>
+   <h3>こんな時に</h3>${li(t.when)}
+   <h3>どんな技法?</h3><p>${esc(t.what)}</p>
+   <h3>なぜ効くのか</h3><p>${esc(t.why)}</p>
+   <h3>やり方</h3><ol class="steps">${(t.steps||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+   <h3>コツ</h3>${(t.tips||[]).map(x=>`<div class="tip">${esc(x)}</div>`).join('')}
+   <h3>つまずいた時は</h3>${(t.traps||[]).map(x=>`<div class="warn">${esc(x)}</div>`).join('')}
+   <h3>使ってみた例</h3><p>${esc(t.example)}</p>
+   ${t.ref?`<h3>${esc(t.ref.title)}</h3><div class="tw"><table class="t">${t.ref.items.map(x=>`<tr><th>${esc(x.h)}</th><td>${esc(x.d)}</td></tr>`).join('')}</table></div>`:''}
+   ${(t.related||[]).length?`<h3>一緒に使うとよい技法</h3><div class="chips">${t.related.map(techLink).join('')}</div>`:''}`));
+  $('#rd').addEventListener('change', e=>{ S.read[n]=e.target.checked; if(!S.read[n]) delete S.read[n]; save(); });
+
+  const tool = toolBox(t);
+  if(tool) m.appendChild(tool);
+  m.appendChild(sheetBox(t));
+  if((t.quiz||[]).length){
+    const qc=card(`<h2>わかったかチェック(${t.quiz.length}問)</h2><div id="qz"></div>`);
+    m.appendChild(qc);
+    t.quiz.forEach((q,j)=>$('#qz').appendChild(quizItem(q, n+'-'+j)));
+  }
+  m.appendChild(card(`<div class="navrow">${prev?`<button class="btn sub" onclick="go('t=${prev.n}')">← ${prev.n}. ${esc(prev.name)}</button>`:'<span></span>'}
+   <button class="btn sub" onclick="go('techs')">一覧</button>
+   ${next?`<button class="btn sub" onclick="go('t=${next.n}')">${next.n}. ${esc(next.name)} →</button>`:'<span></span>'}</div>`));
+}
+
+// ---------- やってみるシート ----------
+function sheetBox(t){
+  const n=t.n, sh=t.sheet||{fields:[]};
+  const c=card(`<h2>✎ やってみる</h2><p class="sub">${esc(sh.intro||'')}</p><form id="sf"></form>
+   <div class="row" style="margin-top:10px"><button class="btn" id="ssave">日付をつけて保存</button><span class="small" id="smsg"></span></div>
+   <h3>今までに書いたもの(${sheetCount(n)})</h3><div id="slist"></div>`);
+  const f=$('#sf',c);
+  const draftKey='draft_'+n;
+  let draft={}; try{ draft=JSON.parse(sessionStorage.getItem(draftKey)||'{}'); }catch(e){}
+  sh.fields.forEach(fd=>{
+    const id='f_'+fd.k;
+    let inp;
+    if(fd.type==='area') inp=`<textarea id="${id}" placeholder="${esc(fd.ph||'')}"></textarea>`;
+    else if(fd.type==='select') inp=`<select id="${id}">${(fd.opts||[]).map(o=>`<option>${esc(o)}</option>`).join('')}</select>`;
+    else inp=`<input id="${id}" type="${fd.type==='number'?'number':'text'}" placeholder="${esc(fd.ph||'')}">`;
+    f.insertAdjacentHTML('beforeend', `<label class="f" for="${id}">${esc(fd.label)}</label>${inp}`);
+    const el=$('#'+id,f); if(draft[fd.k]!=null) el.value=draft[fd.k];
+    el.addEventListener('input',()=>{ draft[fd.k]=el.value; try{ sessionStorage.setItem(draftKey, JSON.stringify(draft)); }catch(e){} });
+  });
+  f.addEventListener('submit', e=>e.preventDefault());
+  $('#ssave',c).addEventListener('click', ()=>{
+    const v={}; let any=false;
+    sh.fields.forEach(fd=>{ const x=$('#f_'+fd.k,f).value.trim(); v[fd.k]=x; if(x && fd.type!=='select') any=true; });
+    if(!any){ $('#smsg',c).textContent='どこか1つは書いてから保存してください。'; return; }
+    (S.sheets[n]=S.sheets[n]||[]).unshift({at:new Date().toISOString(), v});
+    save(); try{ sessionStorage.removeItem(draftKey); }catch(e){}
+    sh.fields.forEach(fd=>{ if(fd.type!=='select') $('#f_'+fd.k,f).value=''; });
+    draft={}; $('#smsg',c).textContent='保存しました。'; drawList();
+  });
+  const drawList=()=>{
+    const L=S.sheets[n]||[];
+    $('#slist',c).innerHTML = L.length ? L.map((e,j)=>entryHtml(t,e,j)).join('') : '<p class="small">まだありません。</p>';
+    c.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{
+      if(!confirm('この記入を消しますか?')) return;
+      S.sheets[n].splice(+b.dataset.del,1); save(); drawList();
+    }));
+  };
+  drawList();
+  return c;
+}
+function entryHtml(t,e,j){
+  const d=new Date(e.at);
+  const lab={}; (t.sheet.fields||[]).forEach(f=>lab[f.k]=f.label);
+  return `<div class="entry"><div class="row" style="justify-content:space-between"><span class="small">${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span>${j!=null?`<button class="btn sub sm" data-del="${j}">消す</button>`:''}</div>
+   <dl>${Object.entries(e.v).filter(([k,v])=>v).map(([k,v])=>`<dt>${esc(lab[k]||k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`;
+}
+
+// ---------- 問題 ----------
+function quizItem(q, key){
+  const d=document.createElement('div'); d.className='q';
+  const opts=shuffle(q.a.map((s,i)=>({s,ok:i===0})));
+  d.innerHTML=`<div><b>Q.</b> ${esc(q.q)}</div>${opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o.s)}</button>`).join('')}<div class="x"></div>`;
+  d.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+    if(d.classList.contains('answered')) return;
+    const o=opts[+b.dataset.i];
+    d.classList.add('answered');
+    d.querySelectorAll('.opt').forEach((bb,i)=>{ if(opts[i].ok) bb.classList.add('ok'); });
+    if(!o.ok) b.classList.add('ng');
+    const r=S.q[key]||{ok:0,ng:0}; r.last=o.ok?1:0; o.ok?r.ok++:r.ng++; S.q[key]=r; save();
+    $('.x',d).innerHTML=`<b style="color:var(${o.ok?'--ok':'--ng'})">${o.ok?'正解!':'ざんねん'}</b> ${esc(q.x)}`;
+    d.dispatchEvent(new CustomEvent('answered',{bubbles:true,detail:o.ok}));
+  }));
+  return d;
+}
+function allQuiz(){ const L=[]; TECHS.forEach(t=>(t.quiz||[]).forEach((q,j)=>L.push({q,key:t.n+'-'+j,t}))); return L; }
+function vQuiz(mode){
+  const m=$('#main'); const all=allQuiz();
+  const weak=all.filter(x=>(S.q[x.key]||{}).last===0);
+  if(!mode){
+    m.appendChild(card(`<h2>問題(全${all.length}問)</h2>
+     <div class="row"><button class="btn" onclick="go('quiz=mix')">ごちゃまぜ10問</button>
+     <button class="btn sub" onclick="go('quiz=weak')" ${weak.length?'':'disabled'}>まちがえた問題(${weak.length})</button>
+     <button class="btn sub" onclick="go('quiz=new')">まだ解いていない問題</button></div>
+     <h3>部ごと</h3><div class="row">${[1,2,3].map(p=>`<button class="btn sub" onclick="go('quiz=p${p}')">${esc(PARTS[p])}</button>`).join('')}</div>`));
+    return;
+  }
+  let list;
+  if(mode==='mix') list=shuffle(all).slice(0,10);
+  else if(mode==='weak') list=shuffle(weak);
+  else if(mode==='new') list=shuffle(all.filter(x=>!S.q[x.key])).slice(0,10);
+  else if(/^p\d$/.test(mode)) list=shuffle(all.filter(x=>x.t.part===+mode[1])).slice(0,15);
+  if(!list || !list.length) list=shuffle(all).slice(0,10);
+  const c=card(`<h2>${list.length}問</h2><div id="ql"></div><p id="score" class="sub"></p><div class="row"><button class="btn sub" onclick="go('quiz')">問題のトップへ</button><button class="btn" onclick="route()">もう一度</button></div>`);
+  m.appendChild(c);
+  let done=0, ok=0;
+  list.forEach(x=>{ const el=quizItem(x.q,x.key); el.insertAdjacentHTML('afterbegin',`<div class="small">技法${x.t.n} ${esc(x.t.name)}</div>`); $('#ql',c).appendChild(el); });
+  c.addEventListener('answered',e=>{ done++; if(e.detail) ok++; $('#score',c).textContent=`${done}問中 ${ok}問 正解`+(done===list.length?(ok===list.length?' — 全問正解、すばらしい!':' — おつかれさまでした。まちがえた技法のページを読み直してみましょう'):''); });
+}
+
+// ---------- 道具 ----------
+function toolBox(t){
+  const tool=t.tool||'';
+  if(!tool) return null;
+  const wrap=document.createElement('div'); wrap.className='card';
+  const title={timer:'⏱ タイマー',pomodoro:'🍅 ポモドーロ',calc100:'🧮 計算してみる',review:'🔁 復習の予定',log:'📝 学習の記録',timelog:'🕒 1日の時間の使い方'}[tool]||'道具';
+  wrap.innerHTML=`<h2>${title}</h2>`;
+  const box=document.createElement('div'); box.className='toolbox'; wrap.appendChild(box);
+  if(tool==='timer') box.appendChild(timerBox((t.toolOpt&&t.toolOpt.min)||2));
+  else if(tool==='pomodoro') box.innerHTML=`<p>25分集中して5分休む、をくり返すタイマーは別のアプリにしてあります。</p><a class="btn" href="${POMO}" target="dokugaku_pomo" onclick="return openPomo()">🍅 ポモドーロタイマーを開く</a>`;
+  else if(tool==='calc100') calc100(box);
+  else if(tool==='review') reviewTool(box, t.toolOpt&&t.toolOpt.days);
+  else if(tool==='log') logTool(box);
+  else if(tool==='timelog') timelogTool(box);
+  return wrap;
+}
+let TIMER=null;            // 見えているタイマーの表示を進める係(画面を移ると止める)
+let RUN_T=null, RUN_W=null; // 動いているタイマー {key,end,ms,box,onDone} と、画面を移っても時間を見張る係
+let PAUSE_T={};             // 一時停止中の残り時間(画面を移っても覚えておく)
+function stopTimer(){ if(TIMER){ clearInterval(TIMER); TIMER=null; } }
+function timerNotice(msg){
+  const n=document.createElement('div');
+  n.style.cssText='position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:9999;background:#fff3c4;color:#333;border:2px solid #e0a800;border-radius:10px;padding:12px 18px;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;max-width:90%';
+  n.textContent=msg+'(押すと消えます)';
+  n.addEventListener('click',()=>n.remove());
+  document.body.appendChild(n); setTimeout(()=>n.remove(),20000);
+}
+function timerFinish(){
+  const r=RUN_T; RUN_T=null; if(RUN_W){ clearInterval(RUN_W); RUN_W=null; }
+  if(!r) return;
+  beep(); document.title='⏰ 時間です'; setTimeout(()=>document.title='独学道場',6000);
+  if(r.box && document.body.contains(r.box)) r.onDone();
+  else timerNotice('⏰ タイマーの時間になりました。');
+}
+function timerWatch(){ if(!RUN_W) RUN_W=setInterval(()=>{ if(RUN_T && Date.now()>=RUN_T.end) timerFinish(); },500); }
+function timerBox(min, msg, key){
+  key = key || ((location.hash||'#home')+'|tool');
+  const d=document.createElement('div');
+  d.innerHTML=`${msg?`<p>${esc(msg)}</p>`:''}<div class="row"><label>分: <input type="number" min="1" max="180" value="${min}" style="width:90px" class="tm"></label></div><div class="timer">--:--</div><div class="row" style="justify-content:center"><button class="btn st">はじめる</button><button class="btn sub rs">戻す</button></div>`;
+  let end=0, left=min*60000, run=false;
+  const full=()=>(+$('.tm',d).value||min)*60000;
+  const show=()=>{ const s=Math.ceil(left/1000); $('.timer',d).textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); $('.st',d).textContent=run?'止める':(left<full()?'つづける':'はじめる'); };
+  const done=()=>{ stopTimer(); run=false; $('.timer',d).textContent='おわり!'; left=full(); $('.st',d).textContent='もう一度'; };
+  const tick=()=>{ left=Math.max(0,end-Date.now()); if(left<=0){ timerFinish(); return; } show(); };
+  // 前に動かしていたタイマーの続き(画面を移っている間も時間は進んでいる)
+  if(RUN_T && RUN_T.key===key){
+    if(Date.now()>=RUN_T.end) timerFinish();
+    else { $('.tm',d).value=RUN_T.ms/60000; end=RUN_T.end; run=true; left=Math.max(0,end-Date.now()); RUN_T.box=d; RUN_T.onDone=done; stopTimer(); TIMER=setInterval(tick,250); }
+  } else if(PAUSE_T[key]){ $('.tm',d).value=PAUSE_T[key].ms/60000; left=PAUSE_T[key].left; }
+  $('.st',d).addEventListener('click',()=>{
+    if(run){ run=false; stopTimer(); left=Math.max(0,end-Date.now()); if(RUN_T && RUN_T.key===key){ RUN_T=null; } PAUSE_T[key]={left, ms:full()}; show(); return; }
+    unlockAudio();
+    stopTimer(); end=Date.now()+left; run=true; delete PAUSE_T[key];
+    RUN_T={key, end, ms:full(), box:d, onDone:done}; timerWatch(); TIMER=setInterval(tick,250); show();
+  });
+  $('.rs',d).addEventListener('click',()=>{ stopTimer(); run=false; if(RUN_T && RUN_T.key===key) RUN_T=null; delete PAUSE_T[key]; left=full(); show(); });
+  $('.tm',d).addEventListener('change',()=>{ if(!run){ delete PAUSE_T[key]; left=full(); show(); } });
+  show();
+  return d;
+}
+function calc100(box){
+  box.innerHTML=`<p>やりたいことの全体の量を入れると、1日あたりの量と、「1/100だけ先にやってみる」量がわかります。</p>
+   <label class="f">全体の量(数字)</label><input type="number" id="c_tot" placeholder="例: 1000">
+   <label class="f">単位</label><input type="text" id="c_unit" placeholder="例: 問、ページ、単語" value="問">
+   <label class="f">いつまでに(日付)</label><input type="date" id="c_end">
+   <label class="f">1週間のうち勉強できる日数</label><input type="number" id="c_dpw" value="5" min="1" max="7">
+   <label class="f">1/100 をやってみて、かかった時間(分)※やった後に入れる</label><input type="number" id="c_min" placeholder="例: 12">
+   <div id="c_out" class="tip" style="margin-top:12px"></div>`;
+  const calc=()=>{
+    const tot=+$('#c_tot',box).value||0, unit=$('#c_unit',box).value||'', end=$('#c_end',box).value, dpw=Math.min(7,Math.max(1,+$('#c_dpw',box).value||5)), mn=+$('#c_min',box).value||0;
+    let h='';
+    if(tot>0){
+      h+=`<b>1/100 の量: ${Math.max(1,Math.round(tot/100*10)/10)} ${esc(unit)}</b> … まずこれだけ、今日やってみます。<br>`;
+      if(end){
+        const days=Math.round((new Date(end+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000);
+        if(days>0){ const study=Math.max(1,Math.floor(days*dpw/7)); h+=`期限まで ${days}日(勉強する日はおよそ ${study}日)→ <b>1日 ${Math.ceil(tot/study)} ${esc(unit)}</b><br>`; }
+        else h+='期限が今日より前になっています。<br>';
+      }
+      if(mn>0){ const all=mn*100; h+=`1/100 に ${mn}分 かかったので、全部で約 <b>${Math.floor(all/60)}時間${all%60}分</b>。`;
+        if(end){ const days=Math.round((new Date(end+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000); const study=Math.max(1,Math.floor(days*dpw/7)); if(days>0) h+=` 1日あたり約 <b>${Math.ceil(all/study)}分</b> 必要です。多すぎたら、量を減らすか期限をのばしましょう。`; } }
+    }
+    $('#c_out',box).innerHTML=h||'全体の量を入れてください。';
+  };
+  box.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc)); calc();
+}
+const REV=[1,3,7,14,30];
+function dayWord(k){ return k===1?'翌日':k===7?'1週間後':k===14?'2週間後':k===30?'1か月後':k+'日後'; }
+function reviewTool(box, days){
+  const DAYS=(Array.isArray(days)&&days.length&&days.every(k=>k>0))?days:REV;
+  box.innerHTML=`<p>学んだことを登録すると、<b>${DAYS.map(dayWord).join('・')}</b> に「復習してね」と出します(「自分の記録」のページとホームにも出ます)。</p>
+   <label class="f">学んだこと</label><input type="text" id="r_what" placeholder="例: 英単語 Unit3、民法の総則 1章">
+   <div class="row" style="margin-top:8px"><button class="btn" id="r_add">登録する</button></div><div id="r_list"></div>`;
+  $('#r_add',box).addEventListener('click',()=>{
+    const w=$('#r_what',box).value.trim(); if(!w) return;
+    const d=today(); DAYS.forEach((k,i)=>S.review.push({what:w, learned:d, due:addDays(d,k), step:i+1, done:false}));
+    save(); $('#r_what',box).value=''; drawReview($('#r_list',box));
+  });
+  drawReview($('#r_list',box));
+}
+function drawReview(el){
+  const td=today();
+  const L=S.review.map((r,i)=>({r,i})).filter(x=>!x.r.done).sort((a,b)=>a.r.due<b.r.due?-1:1).slice(0,30);
+  el.innerHTML = L.length ? `<h3>これからの復習</h3><div class="tw"><table class="t"><tr><th>日</th><th>内容</th><th>回目</th><th></th></tr>${L.map(({r,i})=>`<tr class="${r.due<=td?'due':''}"><td>${md(r.due)}${r.due<=td?' 今日':''}</td><td>${esc(r.what)}</td><td>${r.step}回目</td><td><button class="btn sub sm" data-rv="${i}">${r.due<=td?'やった':'先にやった'}</button></td></tr>`).join('')}</table></div>` : '<p class="small">予定はまだありません。</p>';
+  el.querySelectorAll('[data-rv]').forEach(b=>b.addEventListener('click',()=>{ S.review[+b.dataset.rv].done=true; save(); drawReview(el); }));
+}
+function weekMinutes(){ const from=addDays(today(),-6); return S.log.filter(x=>x.d>=from).reduce((a,x)=>a+(+x.min||0),0); }
+function logTool(box){
+  box.innerHTML=`<p>勉強したら、その日のうちに1行だけ記録します。たまっていく記録そのものが、続ける力になります。</p>
+   <div class="row" style="align-items:flex-end">
+    <div style="flex:1 1 130px"><label class="f">日付</label><input type="date" id="l_d" value="${today()}"></div>
+    <div style="flex:3 1 220px"><label class="f">やったこと</label><input type="text" id="l_w" placeholder="例: 英単語 Unit3"></div>
+    <div style="flex:1 1 100px"><label class="f">量</label><input type="text" id="l_a" placeholder="例: 50語"></div>
+    <div style="flex:1 1 90px"><label class="f">分</label><input type="number" id="l_m" placeholder="30"></div></div>
+   <label class="f">ひとことメモ(気づき・つまずき)</label><input type="text" id="l_n" placeholder="例: 発音記号でつまずいた">
+   <div class="row" style="margin-top:8px"><button class="btn" id="l_add">記録する</button></div><div id="l_list"></div>`;
+  $('#l_add',box).addEventListener('click',()=>{
+    const w=$('#l_w',box).value.trim(); if(!w){ $('#l_w',box).focus(); return; }
+    S.log.unshift({d:$('#l_d',box).value||today(), w, a:$('#l_a',box).value.trim(), min:+$('#l_m',box).value||0, note:$('#l_n',box).value.trim()});
+    S.log.sort((a,b)=>a.d<b.d?1:-1); save();
+    ['#l_w','#l_a','#l_m','#l_n'].forEach(s=>$(s,box).value=''); drawLog($('#l_list',box));
+  });
+  drawLog($('#l_list',box));
+}
+function drawLog(el, limit=20){
+  const tot=S.log.reduce((a,x)=>a+(+x.min||0),0);
+  const days=new Set(S.log.map(x=>x.d)).size;
+  el.innerHTML=`<p class="small" style="margin-top:10px">今週 ${weekMinutes()}分 ／ これまで ${Math.floor(tot/60)}時間${tot%60}分 ／ 記録した日 ${days}日</p>`+
+   (S.log.length?`<div class="tw"><table class="t"><tr><th>日</th><th>やったこと</th><th>量</th><th>分</th><th>メモ</th><th></th></tr>${S.log.slice(0,limit).map((x,i)=>`<tr><td>${md(x.d)}</td><td>${esc(x.w)}</td><td>${esc(x.a)}</td><td>${x.min||''}</td><td>${esc(x.note)}</td><td><button class="btn sub sm" data-lg="${i}">消す</button></td></tr>`).join('')}</table></div>`:'<p class="small">まだ記録はありません。</p>');
+  el.querySelectorAll('[data-lg]').forEach(b=>b.addEventListener('click',()=>{ if(confirm('この記録を消しますか?')){ S.log.splice(+b.dataset.lg,1); save(); drawLog(el,limit); } }));
+}
+const CATS=['勉強','仕事','家事・用事','食事・身じたく','スマホ・ネット','テレビ・動画','休み・寝る','その他'];
+function timelogTool(box){
+  const d0=today();
+  box.innerHTML=`<p>1日の中で、何に何分使ったかを書き出します。思っていたのとちがう所に時間が消えていることに気づけます。</p>
+   <div class="row"><label>日付 <input type="date" id="tl_d" value="${d0}" style="width:auto"></label></div>
+   <div class="row" style="align-items:flex-end;margin-top:6px">
+    <div style="flex:1 1 100px"><label class="f">始め</label><input type="time" id="tl_s"></div>
+    <div style="flex:1 1 100px"><label class="f">終わり</label><input type="time" id="tl_e"></div>
+    <div style="flex:2 1 160px"><label class="f">やったこと</label><input type="text" id="tl_w" placeholder="例: スマホでニュース"></div>
+    <div style="flex:1 1 140px"><label class="f">分類</label><select id="tl_c">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div></div>
+   <div class="row" style="margin-top:8px"><button class="btn" id="tl_add">足す</button></div><div id="tl_out"></div>`;
+  const key=()=>$('#tl_d',box).value||d0;
+  const mins=r=>{ const [a,b]=[r.s,r.e].map(x=>{const [h,m]=x.split(':').map(Number); return h*60+m;}); let v=b-a; if(v<0) v+=1440; return v; };
+  const draw=()=>{
+    const L=(S.timelog[key()]||[]).slice().sort((a,b)=>a.s<b.s?-1:1);
+    const sum={}; L.forEach(r=>sum[r.c]=(sum[r.c]||0)+mins(r));
+    const tot=Object.values(sum).reduce((a,b)=>a+b,0);
+    $('#tl_out',box).innerHTML = L.length ? `<div class="tw"><table class="t"><tr><th>時間</th><th>やったこと</th><th>分類</th><th>分</th><th></th></tr>${L.map(r=>`<tr><td>${r.s}〜${r.e}</td><td>${esc(r.w)}</td><td>${esc(r.c)}</td><td>${mins(r)}</td><td><button class="btn sub sm" data-tl="${esc(r.id)}">消す</button></td></tr>`).join('')}</table></div>
+      <h3>分類ごとの合計(${Math.floor(tot/60)}時間${tot%60}分)</h3><div class="tw"><table class="t">${Object.entries(sum).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<tr><th>${esc(c)}</th><td>${Math.floor(v/60)}時間${v%60}分</td><td style="width:45%"><div class="meter" style="margin:6px 0"><i style="width:${tot?Math.round(v/tot*100):0}%"></i></div></td></tr>`).join('')}</table></div>` : '<p class="small">まだありません。</p>';
+    box.querySelectorAll('[data-tl]').forEach(b=>b.addEventListener('click',()=>{ S.timelog[key()]=(S.timelog[key()]||[]).filter(r=>r.id!==b.dataset.tl); save(); draw(); }));
+  };
+  $('#tl_add',box).addEventListener('click',()=>{
+    const s=$('#tl_s',box).value, e=$('#tl_e',box).value, w=$('#tl_w',box).value.trim();
+    if(!s||!e){ alert('始めと終わりの時刻を入れてください'); return; }
+    (S.timelog[key()]=S.timelog[key()]||[]).push({id:Date.now().toString(36), s, e, w, c:$('#tl_c',box).value});
+    save(); $('#tl_s',box).value=e; $('#tl_e',box).value=''; $('#tl_w',box).value=''; draw();
+  });
+  $('#tl_d',box).addEventListener('change',draw);
+  draw();
+}
+
+// ---------- 悩みから探す ----------
+function vWorry(){
+  const m=$('#main');
+  m.appendChild(card(`<h2>悩みから探す</h2><p class="sub">いま困っていることを選ぶと、効きそうな技法が出ます。</p>
+   ${(GUIDE.worries||[]).map(w=>`<div class="q"><b>「${esc(w.q)}」</b><p style="margin:4px 0 8px">${esc(w.d)}</p><div class="chips">${w.techs.map(techLink).join('')}</div></div>`).join('')}`));
+}
+
+// ---------- 組み合わせ例 ----------
+function vCases(){
+  const m=$('#main');
+  m.appendChild(card(`<h2>組み合わせ例</h2><p class="sub">本の第4部では、国語・英語・数学を例に、技法の組み合わせ方を見せています。その流れを短くまとめました。</p>`));
+  (GUIDE.cases||[]).forEach(c=>{
+    m.appendChild(card(`<h2>${esc(c.title)}</h2>${c.who?`<p class="small">${esc(c.who)}</p>`:''}<p><b>目標:</b> ${esc(c.goal)}</p>
+     <ol class="steps">${c.flow.map(f=>`<li>${esc(f.d)}<div class="chips" style="margin-top:4px">${(f.techs||[]).map(techLink).join('')}</div></li>`).join('')}</ol>
+     ${(c.tips||[]).map(x=>`<div class="tip">${esc(x)}</div>`).join('')}
+     <div class="row" style="margin-top:8px">${bookBtn(c.page,'本で読む')}</div>`));
+  });
+}
+
+// ---------- 自分の記録 ----------
+function vNotes(){
+  const m=$('#main');
+  const c1=card(`<h2>🔁 今日の復習</h2><div id="nr"></div>`); m.appendChild(c1); drawReview($('#nr',c1));
+  const c2=card(`<h2>📝 学習の記録(ラーニングログ)</h2><div id="nl"></div><p><button class="btn sub sm" onclick="go('t='+LOGN)">記録をつける</button></p>`); m.appendChild(c2); drawLog($('#nl',c2), 60);
+  const has=TECHS.filter(t=>sheetCount(t.n));
+  m.appendChild(card(`<h2>✎ やってみたシート</h2>${has.length?has.map(t=>`<h3>${techLink(t.n)} <span class="small">${sheetCount(t.n)}回</span></h3>${S.sheets[t.n].slice(0,3).map(e=>entryHtml(t,e,null)).join('')}${sheetCount(t.n)>3?`<p class="small">ほか ${sheetCount(t.n)-3}件は技法のページで見られます。</p>`:''}`).join(''):'<p class="small">まだありません。技法のページの「やってみる」から書けます。</p>'}`));
+  const c3=card(`<h2>控え(バックアップ)</h2><p class="small">記録はこのスマホの中だけにあります。たまに控えを取っておくと安心です。</p>
+   <div class="row"><button class="btn sub" id="bk_out">控えをファイルに保存</button><label class="btn sub">控えから戻す<input type="file" id="bk_in" accept=".json" class="hide"></label></div>`);
+  m.appendChild(c3);
+  $('#bk_out',c3).addEventListener('click',()=>{
+    const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='独学道場_控え_'+today()+'.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  });
+  $('#bk_in',c3).addEventListener('change',e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const r=new FileReader(); r.onload=()=>{ try{ const x=JSON.parse(r.result); if(!x||typeof x!=='object'||!('sheets' in x)) throw 0; if(!confirm('今の記録を、控えの中身で置きかえます。よろしいですか?')) return; S=Object.assign({read:{},sheets:{},q:{},log:[],review:[],timelog:{}},x); fixS(); save(); route(); }catch(err){ alert('このファイルは読めませんでした。'); } };
+    r.readAsText(f);
+  });
+}
+
+// ---------- この本の考え方 ----------
+function vAbout(){
+  const m=$('#main');
+  m.appendChild(card(`<h2>この本の考え方</h2><p class="sub">序文と「本書の構成と取説」の要点を、アプリ用にまとめ直したものです。</p>
+   ${(GUIDE.intro||[]).map(s=>`<h3>${esc(s.h)}</h3>${s.p.map(p=>`<p>${esc(p)}</p>`).join('')}`).join('')}
+   <div class="row">${bookBtn(16,'序文を本で読む')}</div>`));
+  m.appendChild(card(`<h2>本の組み立て</h2>${(GUIDE.parts||[]).map(p=>`<h3>${esc(PARTS[p.part]||p.title)}</h3><p>${esc(p.d)}</p>${p.chaps?`<div class="chips">${p.chaps.map(c=>`<span class="chip" style="cursor:default">${esc(c)}</span>`).join('')}</div>`:''}`).join('')}`));
+  if(GUIDE.afterword) m.appendChild(card(`<h2>あとがきから</h2><p>${esc(GUIDE.afterword)}</p>`));
+}
+
+route();
+</script>
+</body>
+</html>

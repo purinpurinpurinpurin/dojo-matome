@@ -1,0 +1,42 @@
+// 早見表と困った時
+window.CHEAT = [
+ ['ページを取る', String.raw`r = requests.get(url, timeout=10)`],
+ ['返事の番号', String.raw`r.status_code`],
+ ['JSONを取る', String.raw`data = requests.get(url, timeout=10).json()`],
+ ['HTMLを読む', String.raw`soup = BeautifulSoup(r.text, "lxml")`],
+ ['全部さがす', String.raw`soup.select(".item .name")`],
+ ['1つさがす', String.raw`soup.select_one("h1.title")`],
+ ['中の文字', String.raw`el.get_text(strip=True)`],
+ ['属性', String.raw`el.get("href")`],
+ ['本当のアドレスに', String.raw`urljoin(page_url, el["href"])`],
+ ['休む', String.raw`time.sleep(3)`],
+ ['robots.txt', String.raw`rp = RobotFileParser(base + "/robots.txt"); rp.read(); rp.can_fetch("*", url)`],
+ ['文字化けを直す', String.raw`r.encoding = r.apparent_encoding`],
+ ['全角→半角', String.raw`unicodedata.normalize("NFKC", text)`],
+ ['数字だけ残す', String.raw`re.sub(r"[^0-9]", "", text)`],
+ ['CSVに保存', String.raw`open("a.csv", "w", encoding="utf-8-sig", newline="")`],
+ ['SQLiteに入れる', String.raw`db.execute("INSERT OR IGNORE INTO t VALUES (?,?)", (a, b)); db.commit()`],
+ ['新着かどうか', String.raw`cur.rowcount == 1`],
+ ['Discordに送る', String.raw`requests.post(WEBHOOK, json={"content": text}, timeout=10)`],
+ ['ログ', String.raw`logging.basicConfig(filename="a.log", level=logging.INFO, encoding="utf-8")`],
+ ['ブラウザを動かす', String.raw`page.goto(url); page.wait_for_selector(".x"); page.locator(".x").all_inner_texts()`],
+ ['ログインを覚える', String.raw`s = requests.Session(); s.post(login_url, data={...})`],
+ ['30分ごとに動かす', String.raw`schtasks /create /tn "名前" /tr "C:\...\run.bat" /sc minute /mo 30`],
+];
+
+// 困った時
+window.TROUBLE = [
+ ['select の結果が空っぽ [] になる', ['F12でclass名を確かめる(1文字ちがい・全角スペース)','Ctrl+Uのソースに商品が無い → JavaScriptで出している(「隠れたJSON」か「Playwright」の章)','ログイン後のページなのに、ログインしていない(「ログイン」の章)','r.status_code が 200 か確かめる(403や404のページを読んでいるかも)']],
+ ["AttributeError: 'NoneType' object has no attribute ...", ['select_one が何も見つけられなかった','セレクタを確かめる。無い時もある物は `if el:` で守る(「BeautifulSoup」の章)']],
+ ['日本語が æ—¥ や ï¿½ のように化ける', ['`r.encoding = r.apparent_encoding` を入れる(「文字化け」の章)','CSVをExcelで開くと化ける → `encoding="utf-8-sig"` で保存']],
+ ['403 が返ってくる', ['相手が断っている。**やめる**','robots.txt・規約をもう一度確かめる。名乗りを変えてすり抜けようとしない']],
+ ['429 が返ってくる', ['来すぎ。その回はやめて、間隔を長くする(Retry-After を見る)']],
+ ['いつまでも終わらない・固まる', ['`timeout=10` が付いているか','while に上限(pages < 20 など)があるか']],
+ ['ModuleNotFoundError: No module named ...', ['道具が入っていない。黒い画面で `pip install requests beautifulsoup4 lxml`(名前に合わせて)']],
+ ['昨日まで動いていたのに急に0件', ['サイトの作りが変わった。F12でセレクタを確かめ直す','ログの0件警告で気づけるようにしておく(「失敗に強くする」の章)']],
+ ['同じ新着が毎回通知される', ['覚えたIDを保存できていない(SQLiteなら commit 忘れ)','目印に毎回変わる物(日時・並び順)を使っている']],
+ ['1回目に何十件も通知が来た', ['1回目は覚えるだけにする(「差分検知」の章)']],
+ ['タスクスケジューラで動かない', ['batに `cd /d` があるか(場所が違うとファイルが見つからない)','日本語の場所なら `chcp 65001` とCRLF','PCがスリープしていないか','ログをファイルに出して、何が起きたか見る']],
+ ['Playwright で Executable doesn\'t exist と出る', ['`python -m playwright install chromium` を1回動かす']],
+ ['UnicodeEncodeError(黒い画面に出せない)', ['`set PYTHONIOENCODING=utf-8` してから動かす(動かす.bat には入っています)']],
+];

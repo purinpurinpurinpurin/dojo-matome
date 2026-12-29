@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>禁酒道場</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Yu Gothic UI","Meiryo",sans-serif;background:#eef5f1;color:#2b2b2b;font-size:17px;line-height:1.7}
+header{background:#24584a;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header h1{font-size:20px;margin:0;cursor:pointer}
+header button{background:#fff2;color:#fff;border:1px solid #fff6;border-radius:8px;padding:6px 12px;font-size:15px;cursor:pointer;font-family:inherit}
+.sp{flex:1}
+main{max-width:880px;margin:0 auto;padding:16px 16px 60px}
+.card{background:#fff;border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:0 1px 4px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.btn{display:block;width:100%;text-align:left;background:#fff;border:2px solid #cfe2d8;border-radius:12px;padding:12px 14px;font-size:17px;cursor:pointer;font-family:inherit;color:inherit}
+.btn:hover{border-color:#24584a}
+.btn b{display:block;font-size:18px}
+.btn small{color:#666}
+.btn.done{border-color:#8fc59d;background:#f3fbf5}
+.big{display:block;width:100%;background:#e8793a;color:#fff;border:none;border-radius:16px;padding:18px;font-size:22px;font-weight:bold;cursor:pointer;font-family:inherit;box-shadow:0 2px 6px #0002}
+.big small{display:block;font-size:15px;font-weight:normal}
+.sec{font-size:15px;color:#24584a;font-weight:bold;margin:22px 0 4px;border-left:5px solid #e8793a;padding-left:8px}
+.main-btn{background:#24584a;color:#fff;border:none;border-radius:10px;padding:10px 20px;font-size:17px;cursor:pointer;font-family:inherit;margin:4px 4px 4px 0}
+.sub-btn{display:inline-block;background:#fff;color:#24584a;border:2px solid #24584a;border-radius:10px;padding:8px 16px;font-size:16px;cursor:pointer;font-family:inherit;margin:4px 4px 4px 0}
+.bar{height:14px;background:#dbe9e1;border-radius:7px;overflow:hidden}
+.bar>div{height:100%;background:#e8793a}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:9px;background:#e2efe8;color:#24584a;margin-right:4px}
+h2{font-size:22px;margin:4px 0 8px}
+h3{font-size:18px;margin:18px 0 6px;color:#24584a}
+.q{font-size:19px;font-weight:bold;margin:6px 0 14px;white-space:pre-wrap}
+.choice{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;font-size:17px;border:2px solid #cfe2d8;border-radius:12px;background:#fff;cursor:pointer;font-family:inherit;color:inherit}
+.choice:hover:not(:disabled){border-color:#24584a}
+.choice.ok{background:#e3f4e6;border-color:#3c8d5a}
+.choice.ng{background:#fde8e4;border-color:#d9534f}
+.choice:disabled{cursor:default}
+.res{border-radius:12px;padding:12px 14px;margin-top:10px}
+.res.ok{background:#e3f4e6}.res.ng{background:#fff4dc}
+.tip{background:#eef5fb;border-radius:12px;padding:10px 14px;margin:10px 0}
+.tip::before{content:"💡 コツ  ";font-weight:bold;color:#2d6a9f}
+.warn{background:#fff1e6;border-radius:12px;padding:10px 14px;margin:10px 0}
+.warn::before{content:"⚠️ 大事  ";font-weight:bold;color:#b45309}
+.muted{color:#777;font-size:15px}
+.one{font-size:19px;color:#c2410c}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0}
+td,th{border-bottom:1px solid #eee;padding:6px 6px;text-align:left;vertical-align:top}
+th{background:#f1f7f3;color:#24584a}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label.chk{display:block;margin:8px 0;font-size:17px;cursor:pointer}
+label.chk input{transform:scale(1.4);margin-right:10px}
+input[type=text],input[type=number],input[type=date],textarea{width:100%;font-size:17px;font-family:inherit;padding:8px 10px;border:2px solid #cfe2d8;border-radius:10px;margin:4px 0}
+textarea{min-height:70px}
+.timer{font-size:56px;font-weight:bold;text-align:center;color:#24584a;letter-spacing:2px}
+.reason{background:#fff8ec;border-radius:12px;padding:10px 14px;margin:6px 0;font-size:18px}
+.stat{font-size:28px;font-weight:bold;color:#e8793a}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#24584a;color:#fff;padding:8px 18px;border-radius:20px;font-size:15px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.tdone{position:fixed;inset:0;z-index:30;background:rgba(36,88,74,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;cursor:pointer}
+.tdone .big1{font-size:64px;font-weight:bold;animation:tblink 1s step-end infinite}
+.tdone p{font-size:20px;margin:10px 0}
+@keyframes tblink{50%{opacity:.25}}
+.tsnd{text-align:center;color:#b45309;font-size:15px;margin:4px 0}
+</style>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>.mtm-back{display:block;padding:9px 14px;background:#26324a;color:#fff!important;text-decoration:none!important;font:600 15px/1.4 sans-serif}
+@media (max-width:600px){body{overflow-wrap:anywhere}main table{display:block;overflow-x:auto;overflow-wrap:normal}main pre{overflow-x:auto}}</style>
+</head>
+<body>
+<a class="mtm-back" href="../index.html">◀ 道場まとめ</a>
+<header>
+  <h1 onclick="go('home')">🍵 禁酒道場</h1>
+  <div class="sp"></div>
+  <button id="tbadge" style="display:none" onclick="go('urge')" title="15分タイマーの画面にもどる"></button>
+  <button onclick="go('home')">ホーム</button>
+</header>
+<main id="app"></main>
+<div id="toast" class="toast"></div>
+
+<script src="data/content.js"></script>
+<script src="data/quiz_more.js"></script>
+<script src="data/quiz_more1.js"></script>
+<script src="data/quiz_more2.js?v=1"></script>
+<script>
+const L = window.LESSONS || [], QZ = window.QUIZ || [], MENU = window.URGE_MENU || [];
+const LBY = {}; L.forEach(l => LBY[l.id] = l);
+const KEY = 'kinshu_dojo_v1';
+const OK_LINES = ['正解! よく分かってるね', 'その通り! いい感じ', '正解! しっかり身についてきたね', 'お見事!', '正解! その調子'];
+const NG_LINES = ['おしい! ここで覚えれば大丈夫', 'おしい! 次はきっと分かるよ', 'いい線いってたよ。答えはこちら', 'まちがえた所が一番のびる所だよ'];
+const SR_DAYS = [1, 3, 7, 14, 30, 60];  // 正解するたびに、次に出すまでの日数をのばす
+const SR_MAX = 20;  // 1日の復習は最大20問
+
+// ---------- 保存 ----------
+function blank() { return {read:{}, qs:{}, sr:{}, reasons:['', '', ''], triggers:'', swaps:'', phrase:'', yen:'', start:'', buy:'', slips:[], wins:[], streaks:[]}; }
+function fixS(raw) {
+  const o = Object.assign(blank(), raw), isO = x => x && typeof x === 'object' && !Array.isArray(x);
+  for (const k of ['read', 'qs', 'sr']) if (!isO(o[k])) o[k] = {};
+  // 間隔反復(忘れかけたころにもう一度出す)の記録: {段階 st, 次に出す日 due}
+  for (const k of Object.keys(o.sr)) {
+    const r = o.sr[k];
+    if (!isO(r)) { delete o.sr[k]; continue; }
+    const st = Math.floor(Number(r.st));
+    o.sr[k] = {st: st >= 0 && st <= SR_DAYS.length ? st : 0, due: /^\d{4}-\d{2}-\d{2}$/.test(r.due) ? r.due : ''};
+  }
+  if (!Array.isArray(o.reasons)) o.reasons = ['', '', ''];
+  while (o.reasons.length < 3) o.reasons.push('');
+  o.reasons = o.reasons.slice(0, 3).map(x => String(x || ''));
+  for (const k of ['triggers', 'swaps', 'phrase', 'yen', 'start', 'buy']) o[k] = String(o[k] || '');
+  for (const k of ['slips', 'wins']) if (!Array.isArray(o[k])) o[k] = [];
+  o.slips = o.slips.filter(isO).map(s => ({date: String(s.date || ''), why: String(s.why || ''), next: String(s.next || '')}));
+  o.wins = o.wins.map(String);
+  // 続いた日数の記録(「飲んでしまった」で1日目に戻した時に残す)
+  if (!Array.isArray(o.streaks)) o.streaks = [];
+  o.streaks = o.streaks.filter(isO).map(s => ({from: String(s.from || ''), to: String(s.to || ''), days: Number(s.days) || 0}));
+  return o;
+}
+let S = blank(), LOAD_NOTE = '';
+let NO_SAVE = false; // 壊れた記録を控えに残せなかった時は、その起動では保存しない(上書きで消さないため)
+try {
+  const txt = localStorage.getItem(KEY);
+  if (txt) {
+    try { const raw = JSON.parse(txt); if (raw && typeof raw === 'object') S = fixS(raw); else throw 0; }
+    catch (e) { try { const bk = KEY + '_broken'; if (localStorage.getItem(bk) == null) localStorage.setItem(bk, txt); else localStorage.setItem(bk + '_' + Date.now(), txt); } catch (e2) { NO_SAVE = true; } LOAD_NOTE = '前の記録がうまく読めなかったので、控えに残して新しく始めました。'; }
+  }
+} catch (e) { LOAD_NOTE = 'このブラウザでは記録を保存できない設定です。閉じると記録は残りません。'; }
+let SAVE_WARNED = false;
+function save() { if (NO_SAVE) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { if (!SAVE_WARNED) { SAVE_WARNED = true; alert('記録を保存できませんでした。'); } } }
+if (NO_SAVE) LOAD_NOTE = '前の記録がうまく読めず、控えにも残せませんでした。前の記録を消さないように、今回は自動保存を止めています(このまま使えますが、閉じると今回の分は残りません)。';
+if (LOAD_NOTE) setTimeout(() => alert(LOAD_NOTE), 500);
+
+// ---------- 小道具 ----------
+function h(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function yen(n) { return Math.round(n).toLocaleString('ja-JP') + '円'; }
+const app = document.getElementById('app');
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.tm); toast.tm = setTimeout(() => t.classList.remove('on'), 1600); }
+function tbl(rows) { return '<table><tr>' + rows[0].map(c => `<th>${h(c)}</th>`).join('') + '</tr>' + rows.slice(1).map(r => '<tr>' + r.map(c => `<td>${h(c)}</td>`).join('') + '</tr>').join('') + '</table>'; }
+let TIMER = null;
+// 15分タイマーは、ほかの画面に移っても止めない(終わる時刻を覚えておいて、残りを計算する)
+function go(v, a) { window.scrollTo(0, 0); (VIEWS[v] || VIEWS.home)(a); if (TIMER_END) tickTimer(); }
+
+// 何日目か(やめた日を入れていれば)
+function dayCount() {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(S.start)) return null;
+  const a = new Date(S.start + 'T00:00:00'), b = new Date(today() + 'T00:00:00');
+  const d = Math.round((b - a) / 86400000);
+  return d >= 0 ? d : null;
+}
+
+// ---------- 集計 ----------
+function qKey(q) { return q.c + '|' + q.q; }
+function qStat(q) { return S.qs[qKey(q)] || {ok:0, ng:0, last:''}; }
+function isWeak(q) { const s = qStat(q); return s.last === 'ng' || (s.ng > 0 && s.ok < 2); }
+function isLearned(q) { const s = qStat(q); return s.last === 'ok' && s.ok >= 2; }
+function chapterQs(c) { return QZ.filter(q => q.c === c); }
+// ---------- 間隔反復(忘れかけたころにもう一度出す) ----------
+// 日付の文字列(2026-12-23)に n 日足す
+function addDays(ds, n) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ds || '');
+  const d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date();
+  d.setDate(d.getDate() + n);
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+// 答えた結果から、次の段階と次に出す日を決める(正解: 1→3→7→14→30→60日、まちがい: 最初に戻して翌日)
+function srNext(rec, right, ds) {
+  const st0 = rec && Number(rec.st) > 0 ? Math.min(Number(rec.st), SR_DAYS.length) : 0;
+  if (!right) return {st: 0, due: addDays(ds, 1)};
+  // 期限より前の正解では段階を進めず据え置く(同じ日に何度も正解して一気にのびるのを防ぐ)
+  if (rec && typeof rec.due === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rec.due) && rec.due > ds) return {st: st0, due: rec.due};
+  const st = Math.min(st0 + 1, SR_DAYS.length);
+  return {st, due: addDays(ds, SR_DAYS[st - 1])};
+}
+function srRecord(q, right) { const k = qKey(q); S.sr[k] = srNext(S.sr[k], right, today()); }
+// 今日が期限の問題(期限が古い順、同じ日ならまちがえた物を先に)
+function srDue(ds) {
+  ds = ds || today();
+  return QZ.filter(q => { const r = S.sr[qKey(q)]; return r && r.due && r.due <= ds; })
+    .sort((a, b) => { const ra = S.sr[qKey(a)], rb = S.sr[qKey(b)]; return ra.due < rb.due ? -1 : ra.due > rb.due ? 1 : ra.st - rb.st; });
+}
+// 前からある「答えた記録」を、間隔反復の記録に引きつぐ(記録を消さずに、足りない分だけ足す)
+function srMigrate() {
+  let n = 0;
+  QZ.forEach(q => {
+    const k = qKey(q), s = S.qs[k];
+    if (S.sr[k] && S.sr[k].due) return;
+    if (s && (s.ok > 0 || s.ng > 0)) {
+      // まちがえたままの問題は今日、正解していた問題は1〜3日後に出す(一度にたくさん出さないため)
+      const st = s.last === 'ok' ? Math.min(Math.max(Number(s.ok) || 1, 1), 2) : 0;
+      S.sr[k] = {st, due: st ? addDays(today(), SR_DAYS[st - 1]) : today()}; n++;
+    }
+    else if (S.sr[k]) { delete S.sr[k]; n++; }
+  });
+  if (n) save();
+}
+srMigrate();
+function worksDone() {
+  return [S.reasons.some(x => x.trim()), !!S.triggers.trim(), !!S.swaps.trim(), !!S.phrase.trim(), !!(S.yen && S.start)].filter(Boolean).length;
+}
+
+// ---------- 画面 ----------
+const VIEWS = {};
+VIEWS.home = () => {
+  const d = dayCount(), weak = QZ.filter(isWeak).length;
+  const r = Object.keys(S.read).length, lq = QZ.filter(isLearned).length, wd = worksDone();
+  const pct = Math.round((r / L.length + lq / QZ.length + wd / 5) / 3 * 100);
+  let html = `<button class="big" onclick="go('urge')">🌊 飲みたくなった!<small>15分だけ一緒にやり過ごそう</small></button>`;
+  // 今日の復習(緊急ボタンの下に置く)
+  const due = srDue().length, dueN = Math.min(due, SR_MAX);
+  const srAll = QZ.filter(q => S.sr[qKey(q)]), srFirm = srAll.filter(q => S.sr[qKey(q)].st >= 5).length;
+  html += `<button class="big" style="background:#24584a;margin-top:12px" onclick="startQuiz('review')">🔁 今日の復習 ${dueN}問<small>${due ? (due > SR_MAX ? `期限がきた問題が${due}問あるので、今日は${SR_MAX}問だけ。少しずつで大丈夫` : '忘れかけたころにもう一度。これで記憶に残るよ') : '今日の復習はありません。新しい問題に進もう'}</small></button>`;
+  html += `<p class="muted" style="margin:6px 4px 0">📅 復習の進み:今日 ${due}問・練習中 ${srAll.length - srFirm}問・しっかり定着(次は1か月以上あと) ${srFirm}問・まだ出ていない ${QZ.length - srAll.length}問</p>`;
+  html += `<div class="card">`;
+  if (d !== null) {
+    const saved = (Number(S.yen) || 0) * d;
+    html += `<div class="row" style="gap:28px"><div><div class="muted">やめてから</div><div class="stat">${d}日</div></div><div><div class="muted">浮いたお金</div><div class="stat">${yen(saved)}</div></div><div><div class="muted">波を乗り切った回数</div><div class="stat">${S.wins.length}回</div></div></div>`;
+  } else {
+    html += `<p>「ワーク」の<b>お金の計算</b>に、やめた日と1日のお酒代を入れると、ここに日数と浮いたお金が出ます。</p>`;
+  }
+  if (S.streaks.length) {
+    const best = Math.max(d || 0, ...S.streaks.map(s => s.days));
+    html += `<p class="muted" style="margin-top:8px">🏅 これまでの最長記録:<b>${best}日</b>(続いた記録 ${S.streaks.length}回分は「飲んでしまった時」の画面で見られます)</p>`;
+  }
+  html += `<p class="muted" style="margin-top:10px">学び:${pct}%(講座 ${r}/${L.length}・問題 ${lq}/${QZ.length} 覚えた・ワーク ${wd}/5)</p><div class="bar"><div style="width:${pct}%"></div></div></div>`;
+  const firstReason = S.reasons.find(x => x.trim());
+  if (firstReason) html += `<div class="reason">🎯 ${h(firstReason)}</div>`;
+  html += `<div class="sec">学ぶ</div><div class="grid">
+   <button class="btn" onclick="go('chapters','read')"><b>📖 読む講座</b><small>全${L.length}章。体のこと・乗り切り方・断り方など</small></button>
+   <button class="btn" onclick="go('works')"><b>✍️ ワーク</b><small>理由・きっかけ・断り文句・お金の計算(${wd}/5)</small></button>
+  </div>`;
+  html += `<div class="sec">クイズ</div><div class="grid">
+   <button class="btn" onclick="startQuiz('mix')"><b>🎲 ごちゃまぜ10問</b><small>全部の章からランダム</small></button>
+   <button class="btn" onclick="startQuiz('weak')"><b>🔁 苦手を練習</b><small>まちがえた問題 ${weak}問</small></button>
+   <button class="btn" onclick="go('chapters','quiz')"><b>📚 章をえらんで解く</b><small>講座を読んだあとに</small></button>
+  </div>`;
+  html += `<div class="sec">記録</div><div class="grid">
+   <button class="btn" onclick="go('slip')"><b>🌱 飲んでしまった時</b><small>責めずに、次の一手を1つ決める(${S.slips.length}件)</small></button>
+  </div>
+  <div class="card"><p class="muted">記録はこのスマホの中だけに保存されます。スマホの禁酒アプリとは別です。たまに控えを取っておくと安心です。</p>
+   <button class="sub-btn" onclick="backupOut()">控えをファイルに保存</button><label class="sub-btn">控えから戻す<input type="file" accept=".json" style="display:none" onchange="backupIn(this)"></label>
+   <button class="sub-btn" onclick="resetAll()">記録を全部消す</button></div>`;
+  app.innerHTML = html;
+};
+// ---------- 控え(バックアップ) ----------
+function backupOut() {
+  const b = new Blob([JSON.stringify(S, null, 1)], {type: 'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = '禁酒道場_控え_' + today() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function backupIn(inp) {
+  const f = inp.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const x = JSON.parse(r.result);
+      if (!x || typeof x !== 'object' || Array.isArray(x) || !('qs' in x) || !('reasons' in x)) throw 0;
+      if (!confirm('今の記録を、控えの中身で置きかえます。よろしいですか？')) return;
+      S = fixS(x); save(); go('home'); toast('控えから戻しました');
+    } catch (err) { alert('このファイルは読めませんでした。'); }
+    finally { inp.value = ''; }
+  };
+  r.readAsText(f);
+}
+function resetAll() { if (confirm('講座・問題・ワークの記録を全部消します。いいですか？')) { S = blank(); save(); go('home'); } }
+
+// ---------- 飲みたくなった ----------
+VIEWS.urge = () => {
+  const reasons = S.reasons.filter(x => x.trim());
+  let html = `<div class="card"><h2>🌊 波は必ず引く</h2><p>飲むかどうかは、<b>15分後</b>に決めよう。今は決めなくていいよ。</p>
+   <div class="timer" id="tm">15:00</div>
+   <div class="tsnd" id="tsnd" style="display:none">🔈 音を鳴らすには一度画面を押してね(押さなくても、終わったら画面とタブの文字で知らせます)</div>
+   <div class="row" style="justify-content:center"><button class="main-btn" id="tbtn" onclick="startTimer()">15分スタート</button></div></div>`;
+  if (reasons.length) html += `<div class="card"><h3>あなたがやめる理由</h3>${reasons.map(x => `<div class="reason">🎯 ${h(x)}</div>`).join('')}</div>`;
+  else html += `<div class="card"><p class="muted">「ワーク」にやめる理由を書いておくと、ここに出ます。</p></div>`;
+  html += `<div class="card"><h3>この15分にやること(1つでOK)</h3>${MENU.map(m => `<label class="chk"><input type="checkbox">${h(m)}</label>`).join('')}`;
+  if (S.swaps.trim()) html += `<h3>自分で決めた代わりの行動</h3><p style="white-space:pre-wrap">${h(S.swaps)}</p>`;
+  html += `</div><div class="card"><button class="main-btn" onclick="win()">乗り切れた!</button><button class="sub-btn" onclick="go('slip')">飲んでしまった</button></div>`;
+  app.innerHTML = html;
+};
+// 音(ファイルを使わず、ブラウザの中で短いチャイムを作る)
+let ACTX = null;
+function unlockAudio() { try { ACTX = ACTX || new (window.AudioContext || window.webkitAudioContext)(); if (ACTX.state === 'suspended') ACTX.resume(); } catch (e) {} }
+function beep() {
+  try {
+    unlockAudio(); if (!ACTX) return;
+    [0, 0.35, 0.7].forEach((d, i) => {
+      const o = ACTX.createOscillator(), g = ACTX.createGain(), t = ACTX.currentTime + d;
+      o.frequency.value = [660, 784, 988][i]; o.type = 'sine';
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+      o.connect(g); g.connect(ACTX.destination); o.start(t); o.stop(t + 1);
+    });
+  } catch (e) {}
+}
+const TKEY = KEY + '_timer';  // 終わる時刻だけを別の場所に覚えておく(記録の形は変えない)
+let TIMER_END = 0;
+function startTimer() {
+  if (TIMER_END > Date.now()) return;
+  unlockAudio();  // ボタンを押した時に音の準備をしておく
+  TIMER_END = Date.now() + 15 * 60 * 1000;
+  try { localStorage.setItem(TKEY, String(TIMER_END)); } catch (e) {}
+  runTimer();
+}
+function runTimer() { if (TIMER) clearInterval(TIMER); tickTimer(); TIMER = setInterval(tickTimer, 1000); }
+function tickTimer() {
+  if (!TIMER_END) return;
+  const left = Math.max(0, TIMER_END - Date.now()), m = Math.floor(left / 60000), s = Math.floor(left % 60000 / 1000);
+  const txt = m + ':' + String(s).padStart(2, '0');
+  const el = document.getElementById('tm'), btn = document.getElementById('tbtn'), badge = document.getElementById('tbadge');
+  if (el) el.textContent = txt;
+  if (btn) btn.textContent = 'カウント中…';
+  if (badge) { badge.style.display = ''; badge.textContent = '🌊 あと ' + txt; }
+  const snd = document.getElementById('tsnd');
+  if (snd) snd.style.display = (left > 0 && !audioReady()) ? '' : 'none';
+  if (left > 0) document.title = '🌊 あと ' + txt + ' - 禁酒道場';
+  if (left <= 0) {
+    clearInterval(TIMER); TIMER = null; TIMER_END = 0;
+    try { localStorage.removeItem(TKEY); } catch (e) {}
+    if (el) el.textContent = '15分たったよ';
+    if (btn) btn.textContent = 'よくがんばった!';
+    if (badge) badge.style.display = 'none';
+    showTimerDone();
+  }
+}
+// 音を鳴らせる状態か(開き直した後は、画面を一度押すまで鳴らせない)
+function audioReady() { return !!(ACTX && ACTX.state === 'running'); }
+// 画面のどこかを一度押したら音の準備をする
+document.addEventListener('pointerdown', () => { if (!audioReady()) unlockAudio(); }, true);
+// 終わりの知らせ: 音が鳴らなくても分かるように、大きな表示+タブの文字の点滅
+let TITLE_BLINK = null;
+function showTimerDone() {
+  const could = audioReady();
+  beep();
+  document.querySelectorAll('.tdone').forEach(x => x.remove());
+  const d = document.createElement('div');
+  d.className = 'tdone';
+  d.innerHTML = `<div class="big1">⏰ 15分たったよ</div>
+    <p>今の気持ちはどうですか？<br>波が小さくなっていたら「乗り切れた!」を押してね</p>
+    ${could ? '' : '<p style="font-size:16px;opacity:.85">(音はブラウザの決まりで鳴らせませんでした。次は始める前に一度画面を押してね)</p>'}
+    <p style="font-size:16px;opacity:.85">ここを押すと閉じます</p>`;
+  d.onclick = () => { d.remove(); stopTitleBlink(); };
+  document.body.appendChild(d);
+  let on = true;
+  if (TITLE_BLINK) clearInterval(TITLE_BLINK);
+  document.title = '⏰ 15分たちました';
+  TITLE_BLINK = setInterval(() => { on = !on; document.title = on ? '⏰ 15分たちました' : '【 終わり 】禁酒道場'; }, 1000);
+}
+function stopTitleBlink() { if (TITLE_BLINK) clearInterval(TITLE_BLINK); TITLE_BLINK = null; document.title = '禁酒道場'; }
+// 開き直した時、まだ15分の途中ならそのまま続ける
+try { const v = Number(localStorage.getItem(TKEY)) || 0; if (v > Date.now()) TIMER_END = v; else if (v) localStorage.removeItem(TKEY); } catch (e) {}
+function win() { S.wins.push(today()); save(); toast('すごい! 波を乗り切ったね'); go('home'); }
+
+// ---------- ワーク ----------
+VIEWS.works = () => {
+  let html = `<h2>✍️ ワーク</h2><p class="muted">書いたものは自動で保存されます。何度書き直してもOK。</p>
+  <div class="card"><h3>① やめる理由を3つ</h3><p class="muted">具体的に。「朝スッキリ起きて作業したい」「月1万円を〇〇に回したい」など</p>
+   ${S.reasons.map((r, i) => `<input type="text" value="${h(r)}" placeholder="理由${i + 1}" oninput="S.reasons[${i}]=this.value;save()">`).join('')}</div>
+  <div class="card"><h3>② 飲みたくなる場面</h3><p class="muted">時間・場所・人・気分。例:「仕事が終わった夕方」「風呂上がり」「イライラした時」</p>
+   <textarea oninput="S.triggers=this.value;save()">${h(S.triggers)}</textarea></div>
+  <div class="card"><h3>③ その場面の代わりの行動</h3><p class="muted">例:「風呂上がり → 強炭酸水」「夕方 → おにぎりを食べて散歩」。「飲みたくなった!」の画面にも出ます</p>
+   <textarea oninput="S.swaps=this.value;save()">${h(S.swaps)}</textarea></div>
+  <div class="card"><h3>④ 自分の断り文句</h3><p class="muted">短く明るく。声に出して1回言ってみよう</p>
+   <input type="text" value="${h(S.phrase)}" placeholder="例:今日はやめとく、ウーロン茶で!" oninput="S.phrase=this.value;save()"></div>
+  <div class="card"><h3>⑤ お金の計算</h3>
+   <p class="muted">1日のお酒代(だいたいでOK)</p><input type="number" min="0" value="${h(S.yen)}" placeholder="例:280" oninput="S.yen=this.value;save();calc()">
+   <p class="muted">やめた日(これから始めるなら今日)</p><input type="date" value="${h(S.start)}" onchange="S.start=this.value;save();calc()">
+   <div id="calc"></div>
+   <p class="muted">浮いたお金で買いたいもの</p><input type="text" value="${h(S.buy)}" placeholder="例:新しいマイク" oninput="S.buy=this.value;save()"></div>`;
+  app.innerHTML = html;
+  calc();
+};
+function calc() {
+  const y = Number(S.yen) || 0, d = dayCount(), el = document.getElementById('calc');
+  if (!el) return;
+  if (!y) { el.innerHTML = ''; return; }
+  el.innerHTML = tbl([['期間', '浮くお金'], ['1か月', yen(y * 30)], ['1年', yen(y * 365)]].concat(d !== null ? [['やめてから今日まで(' + d + '日)', yen(y * d)]] : []));
+}
+function setStartToday() { S.start = today(); save(); }
+
+// ---------- 飲んでしまった ----------
+VIEWS.slip = () => {
+  let html = `<div class="card"><h2>🌱 飲んでしまった時</h2>
+   <p>よくあることだよ。大事なのは「どうせなら」と続けないこと。それまでに続いた日数と、がんばった体はちゃんと残っているよ。</p>
+   <h3>きっかけは何だった？(1行でOK)</h3><input type="text" id="sw" placeholder="例:金曜の夜、ひとりで暇だった">
+   <h3>次に同じ場面が来たら、どうする？(1つだけ)</h3><input type="text" id="sn" placeholder="例:金曜は夜に動画の作業を入れておく">
+   <label class="chk"><input type="checkbox" id="sr" checked>今日から1日目にする(やめた日を今日にする)</label>
+   <button class="main-btn" onclick="saveSlip()">書いて、また始める</button></div>`;
+  if (S.streaks.length) html += `<div class="card"><h3>🏅 これまで続いた日数</h3><p class="muted">1日目に戻しても、続けた日数はちゃんと残っているよ。</p>${tbl([['始めた日', '1日目に戻した日', '続いた日数']].concat(S.streaks.slice().reverse().map(s => [s.from, s.to, s.days + '日'])))}</div>`;
+  if (S.slips.length) html += `<div class="card"><h3>これまでのふり返り</h3>${tbl([['日付', 'きっかけ', '次はこうする']].concat(S.slips.slice().reverse().map(s => [s.date, s.why, s.next])))}</div>`;
+  html += `<div class="card"><button class="sub-btn" onclick="go('lesson','slip')">講座「飲んでしまった時」を読む</button></div>`;
+  app.innerHTML = html;
+};
+function saveSlip() {
+  const why = document.getElementById('sw').value.trim(), next = document.getElementById('sn').value.trim();
+  S.slips.push({date: today(), why, next});
+  if (document.getElementById('sr').checked) {
+    // 1日目に戻す前に、それまで続いた日数を記録に残す
+    const d = dayCount();
+    if (d !== null && d > 0) S.streaks.push({from: S.start, to: today(), days: d});
+    S.start = today();
+  }
+  save(); toast('書けたね。ここからまた1日目!'); go('home');
+}
+
+// ---------- 講座 ----------
+VIEWS.chapters = (mode) => {
+  let html = `<h2>${mode === 'quiz' ? '📚 章をえらんで解く' : '📖 読む講座'}</h2><div class="grid">`;
+  L.forEach((l, i) => {
+    const qs = chapterQs(l.id), lq = qs.filter(isLearned).length;
+    const sub = mode === 'quiz' ? `${qs.length}問中 ${lq}問 覚えた` : (S.read[l.id] ? '✅ 読んだ' : l.s);
+    const done = mode === 'quiz' ? (qs.length && lq === qs.length) : S.read[l.id];
+    html += `<button class="btn ${done ? 'done' : ''}" onclick="${mode === 'quiz' ? `startQuiz('ch','${l.id}')` : `go('lesson','${l.id}')`}"><b>${l.icon} ${i + 1}. ${h(l.t)}</b><small>${h(sub)}</small></button>`;
+  });
+  app.innerHTML = html + '</div>';
+};
+VIEWS.lesson = (id) => {
+  const l = LBY[id]; if (!l) return go('home');
+  const idx = L.indexOf(l);
+  let html = `<div class="card"><span class="tag">第${idx + 1}章</span><h2>${l.icon} ${h(l.t)}</h2><p class="muted">${h(l.s)}</p>`;
+  l.b.forEach(([k, v]) => {
+    if (k === 'h') html += `<h3>${h(v)}</h3>`;
+    else if (k === 'p') html += `<p>${h(v)}</p>`;
+    else if (k === 'ul') html += '<ul>' + v.map(x => `<li>${h(x)}</li>`).join('') + '</ul>';
+    else if (k === 'tip') html += `<div class="tip">${h(v)}</div>`;
+    else if (k === 'warn') html += `<div class="warn">${h(v)}</div>`;
+    else if (k === 'tbl') html += tbl(v);
+  });
+  html += `</div><div class="card">`;
+  html += S.read[id] ? `<p>✅ 読みました(${h(S.read[id])})</p>` : `<button class="main-btn" onclick="markRead('${id}')">読んだ!</button>`;
+  if (chapterQs(id).length) html += `<button class="sub-btn" onclick="startQuiz('ch','${id}')">この章の問題を解く(${chapterQs(id).length}問)</button>`;
+  html += `<div class="row" style="margin-top:10px">${idx > 0 ? `<button class="sub-btn" onclick="go('lesson','${L[idx - 1].id}')">← 前の章</button>` : ''}${idx < L.length - 1 ? `<button class="sub-btn" onclick="go('lesson','${L[idx + 1].id}')">次の章 →</button>` : ''}</div></div>`;
+  app.innerHTML = html;
+};
+function markRead(id) { S.read[id] = today(); save(); toast('えらい! 1章読み終わったね'); go('lesson', id); }
+
+// ---------- クイズ ----------
+// 今日の復習が0問の時の画面
+VIEWS.noreview = () => {
+  const fresh = QZ.filter(q => !S.sr[qKey(q)]).length;
+  app.innerHTML = `<div class="card"><h2>🔁 今日の復習はありません</h2>
+   <p>今日やる分はおしまい。よくがんばっているね!</p>
+   <p class="muted">答えた問題は、忘れかけたころ(1日・3日・7日・14日・30日・60日あと)にまた出てきます。</p>
+   ${fresh ? `<button class="main-btn" onclick="startQuiz('new')">新しい問題を10問やる</button><span class="muted">(まだ出ていない問題 ${fresh}問)</span>` : `<button class="main-btn" onclick="startQuiz('mix')">ごちゃまぜ10問をやる</button>`}
+   <div style="margin-top:8px"><button class="sub-btn" onclick="go('home')">ホームへ</button></div></div>`;
+};
+let QS = null;
+function startQuiz(mode, c) {
+  let pool;
+  if (mode === 'ch') pool = shuffle(chapterQs(c));
+  else if (mode === 'weak') { pool = shuffle(QZ.filter(isWeak)).slice(0, 10); if (!pool.length) { alert('苦手な問題はありません。すごい!'); return; } }
+  else if (mode === 'review') {
+    pool = srDue().slice(0, SR_MAX);
+    if (!pool.length) { return go('noreview'); }
+    pool = shuffle(pool);
+  }
+  else if (mode === 'new') {
+    pool = shuffle(QZ.filter(q => !S.sr[qKey(q)])).slice(0, 10);
+    if (!pool.length) { toast('まだ出ていない問題はもうありません。ごちゃまぜで練習しよう'); return startQuiz('mix'); }
+  }
+  else {
+    const notYet = shuffle(QZ.filter(q => !isLearned(q))), learned = shuffle(QZ.filter(isLearned));
+    pool = shuffle(notYet.slice(0, 8).concat(learned).slice(0, 10).concat(notYet.slice(8)).slice(0, 10));
+  }
+  QS = {list: pool, i: 0, ok: 0, mode, c, ng: []};
+  showQ();
+}
+function showQ() {
+  const q = QS.list[QS.i];
+  if (!q) return endQuiz();
+  QS.order = shuffle(q.a.map((t, i) => ({t, i})));
+  const l = LBY[q.c];
+  app.innerHTML = `<div class="card"><div class="row"><span class="tag">${QS.i + 1} / ${QS.list.length}</span><span class="tag">${l ? l.icon + ' ' + h(l.t) : ''}</span></div>
+   <div class="q">${h(q.q)}</div>
+   ${QS.order.map((o, k) => `<button class="choice" id="ch${k}" onclick="answer(${k})">${h(o.t)}</button>`).join('')}
+   <div id="res"></div></div>`;
+}
+function answer(k) {
+  const q = QS.list[QS.i], right = QS.order[k].i === 0;
+  QS.order.forEach((o, j) => { const b = document.getElementById('ch' + j); b.disabled = true; if (o.i === 0) b.classList.add('ok'); else if (j === k) b.classList.add('ng'); });
+  const st = qStat(q); st.last = right ? 'ok' : 'ng'; if (right) { st.ok++; QS.ok++; } else { st.ng++; QS.ng.push(q); }
+  const prevSr = S.sr[qKey(q)], early = right && prevSr && typeof prevSr.due === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(prevSr.due) && prevSr.due > today();
+  S.qs[qKey(q)] = st; srRecord(q, right); save();
+  const srMsg = early ? `次の復習の日(${prevSr.due.slice(5).replace('-', '/')})はそのままです` : `この問題は${right ? SR_DAYS[(S.sr[qKey(q)].st || 1) - 1] + '日後' : 'あした'}にまた出ます`;
+  document.getElementById('res').innerHTML = `<div class="res ${right ? 'ok' : 'ng'}"><b>${right ? pick(OK_LINES) : pick(NG_LINES)}</b><br>${h(q.w)}<br><span class="muted">📅 ${h(srMsg)}</span></div>
+   <button class="main-btn" style="margin-top:10px" onclick="QS.i++;showQ()">${QS.i + 1 < QS.list.length ? '次の問題 →' : '結果を見る'}</button>
+   ${!right ? `<button class="sub-btn" onclick="go('lesson','${q.c}')">講座を読み直す</button>` : ''}`;
+}
+function endQuiz() {
+  const n = QS.list.length, p = Math.round(QS.ok / n * 100);
+  const msg = p === 100 ? '全問正解! すばらしい!' : p >= 80 ? 'よくできました! あと少しで完ぺき' : p >= 50 ? 'いい感じ。まちがえた所をもう一度見ておこう' : 'ここからが伸びる所。講座を読み直してからもう一度やってみよう';
+  let html = `<div class="card"><h2>結果:${n}問中 ${QS.ok}問 正解</h2><p class="one"><b>${msg}</b></p>`;
+  if (QS.ng.length) html += '<h3>まちがえた問題</h3>' + QS.ng.map(q => `<p><b>${h(q.q)}</b><br>答え:${h(q.a[0])}<br><span class="muted">${h(q.w)}</span></p>`).join('');
+  html += `<button class="main-btn" onclick="startQuiz('${QS.mode}','${QS.c || ''}')">もう一度</button><button class="sub-btn" onclick="go('home')">ホームへ</button></div>`;
+  app.innerHTML = html;
+}
+
+const START = location.hash.match(/^#(\w+)(?:=(\w+))?/);
+go(START ? START[1] : 'home', START && START[2]);
+if (TIMER_END) runTimer();
+</script>
+</body>
+</html>

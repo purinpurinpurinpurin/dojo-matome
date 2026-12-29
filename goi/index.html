@@ -1,0 +1,2815 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c0392b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="言い換え道場">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="icons/icon-192.png">
+<title>言い換え道場</title>
+<style>
+  :root {
+    --bg: #fbf7f0; --card: #ffffff; --ink: #2b2b2b; --sub: #6b6b6b;
+    --main: #c0392b; --main-soft: #fbe9e7; --ok: #2e7d32; --ok-soft: #e8f5e9;
+    --ng: #b71c1c; --ng-soft: #ffebee; --line: #e6dfd3; --purple: #5e35b1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+    font-size: 18px; line-height: 1.7;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 16px calc(80px + env(safe-area-inset-bottom)); }
+  button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .offline-note { text-align: center; font-size: 13px; color: var(--sub); margin-top: 24px; }
+  h1 { font-size: 30px; margin: 10px 0 4px; letter-spacing: .05em; }
+  h1 span { color: var(--main); }
+  h2 { font-size: 22px; margin: 6px 0; }
+  .tag { color: var(--sub); font-size: 15px; margin-bottom: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin: 14px 0; box-shadow: 0 2px 6px rgba(0,0,0,.04); }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+  .stat { flex: 1 1 110px; background: var(--main-soft); border-radius: 10px; padding: 8px 12px; }
+  .stat b { display: block; font-size: 22px; }
+  .stat small { color: var(--sub); font-size: 13px; }
+  .title-badge { font-size: 20px; font-weight: bold; color: var(--main); }
+  button { font: inherit; cursor: pointer; border-radius: 12px; border: 2px solid transparent; }
+  button:disabled { cursor: default; }
+  .big { display: block; width: 100%; padding: 16px; font-size: 20px; font-weight: bold; background: var(--main); color: #fff; margin: 10px 0; }
+  .big:hover { filter: brightness(1.08); }
+  .ghost { display: block; width: 100%; padding: 12px; background: #fff; border-color: var(--line); color: var(--ink); margin: 8px 0; }
+  .ghost:hover { border-color: var(--main); }
+  .section-label { font-size: 15px; color: var(--sub); margin: 20px 0 6px; font-weight: bold; }
+  .modes { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+  @media (max-width: 480px) { .mode { padding: 10px; } .mode b { font-size: 16px; } .mode small { font-size: 12px; } }
+  .mode { text-align: left; background: #fff; border-color: var(--line); padding: 12px 14px; }
+  .mode:hover:not(:disabled) { border-color: var(--main); background: #fffaf8; }
+  .mode b { display: block; font-size: 18px; }
+  .mode small { display: block; color: var(--sub); font-size: 13px; line-height: 1.5; }
+  .mode .cnt { color: var(--main); font-size: 12px; }
+  .mode:disabled { opacity: .45; }
+  .today { background: linear-gradient(135deg, #fff8e1, #fff); border-color: #f0d98c; }
+  .today .word { font-size: 26px; font-weight: bold; color: var(--main); }
+  .progress { color: var(--sub); font-size: 14px; display: flex; justify-content: space-between; }
+  .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin: 6px 0 12px; }
+  .bar i { display: block; height: 100%; background: var(--main); transition: width .3s; }
+  .cat { display: inline-block; font-size: 13px; background: var(--main-soft); color: var(--main); padding: 2px 10px; border-radius: 20px; }
+  .scene { color: var(--sub); margin: 8px 0; }
+  .adv-bar { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; margin: 8px 0 4px; }
+  .adv-bar i { display: block; height: 100%; background: var(--main); border-radius: 5px; }
+  .adv-area { border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px; margin: 10px 0; background: var(--card); }
+  .adv-area.locked { opacity: .45; }
+  .adv-area h3 { margin: 0 0 6px; font-size: 17px; }
+  .adv-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .adv-sq { aspect-ratio: 1; border-radius: 10px; background: #f1ece3; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .adv-sq.done { background: var(--ok-soft); }
+  .adv-sq.now { background: var(--main-soft); outline: 3px solid var(--main); }
+  .growth-cap { min-height: 1.4em; font-size: 14px; color: var(--sub); margin-top: 2px; }
+  .growth svg { width: 100%; height: auto; display: block; }
+  .passage { white-space: pre-wrap; text-align: left; background: #fffdf7; border: 2px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; margin: 8px 0 12px; font-size: 17px; line-height: 1.85; font-weight: normal; }
+  .passage .pt { display: block; font-weight: bold; color: var(--sub); font-size: 14px; margin-bottom: 4px; }
+  .dk-q { font-size: 19px; font-weight: bold; text-align: left; }
+  .prompt { font-size: 22px; font-weight: bold; margin: 6px 0 4px; }
+  .prompt mark { background: #ffe082; padding: 0 3px; border-radius: 4px; }
+  .prompt .blank { color: var(--main); border-bottom: 3px solid var(--main); padding: 0 6px; }
+  .prompt .bigword { font-size: 34px; }
+  .prompt .yomi { font-size: 16px; color: var(--sub); font-weight: normal; }
+  .ask { font-size: 15px; color: var(--sub); }
+  .choice { display: block; width: 100%; text-align: left; padding: 14px 16px; margin: 10px 0; background: #fff; border-color: var(--line); font-size: 19px; color: var(--ink); }
+  .choice:hover:not(:disabled) { border-color: var(--main); background: #fffaf8; }
+  .choice.right { border-color: var(--ok); background: var(--ok-soft); }
+  .choice.wrong { border-color: var(--ng); background: var(--ng-soft); }
+  .tsukkomi { border-radius: 12px; padding: 14px 16px; margin: 12px 0; font-size: 18px; }
+  .tsukkomi.ok { background: var(--ok-soft); border-left: 6px solid var(--ok); }
+  .tsukkomi.ng { background: var(--ng-soft); border-left: 6px solid var(--ng); }
+  .tsukkomi .who { font-weight: bold; font-size: 14px; color: var(--sub); }
+  .words { background: #fffdf5; border: 1px dashed #d8c99a; border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+  .words div { margin: 4px 0; }
+  .words b { color: var(--main); }
+  .speak { background: #f3f0ff; border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
+  .speak .line { font-size: 21px; font-weight: bold; margin: 6px 0 10px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row button { flex: 1 1 140px; padding: 12px; font-weight: bold; }
+  .mic { background: var(--purple); color: #fff; }
+  .said { background: #fff; color: var(--purple); border-color: var(--purple); }
+  .heard { font-size: 15px; color: var(--sub); margin-top: 8px; min-height: 1em; }
+  .next { background: var(--ink); color: #fff; width: 100%; padding: 14px; font-size: 19px; font-weight: bold; margin-top: 8px; }
+  .hidden { display: none !important; }
+  .book-item { border-bottom: 1px solid var(--line); padding: 10px 0; }
+  .book-item:last-child { border-bottom: none; }
+  .book-item b { font-size: 19px; }
+  .book-item .m { color: var(--sub); font-size: 15px; }
+  .pill { font-size: 12px; padding: 1px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; }
+  .pill.weak { background: var(--ng-soft); color: var(--ng); }
+  .pill.good { background: var(--ok-soft); color: var(--ok); }
+  .center { text-align: center; }
+  .score { font-size: 44px; font-weight: bold; color: var(--main); }
+  .small { font-size: 14px; color: var(--sub); }
+  .examples { margin-top: 10px; padding-left: 1.3em; }
+  .examples li { margin: 4px 0; }
+  .timer { font-size: 28px; font-weight: bold; color: var(--main); }
+  .nb { position: relative; }
+  .nb .num { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: var(--main); color: #fff; border-radius: 50%; width: 28px; height: 28px; text-align: center; line-height: 28px; font-size: 15px; font-weight: bold; }
+  .order-list { margin: 8px 0; padding-left: 0; list-style: none; }
+  .order-list li { padding: 6px 10px; margin: 4px 0; border-radius: 8px; background: #fafafa; }
+  .order-list li.okline { background: var(--ok-soft); }
+  .order-list li.ngline { background: var(--ng-soft); }
+  input.search { width: 100%; font: inherit; padding: 10px 12px; border: 2px solid var(--line); border-radius: 10px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .rg-got { display: inline-block; background: var(--ok-soft); border: 2px solid var(--ok); border-radius: 16px; padding: 2px 10px; margin: 3px; font-weight: bold; }
+  .rg-miss { display: inline-block; background: #f3f3f3; border: 2px dashed #bbb; border-radius: 16px; padding: 2px 10px; margin: 3px; color: var(--sub); }
+  .rg-all span { display: inline-block; padding: 2px 8px; margin: 2px; border-radius: 12px; background: #fff3e0; }
+  .rg-all span.got { background: var(--ok-soft); color: var(--ok); font-weight: bold; }
+  .rg-big { font-size: 48px; font-weight: bold; color: var(--main); text-align: center; }
+  .qchip { background: #fff3e0; border: 2px solid #ffcc80; border-radius: 20px; padding: 4px 12px; font-size: 15px; font-weight: bold; cursor: pointer; }
+  .jt-to { font-size: 19px; font-weight: bold; color: var(--ok); }
+  .sd-bar { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 14px; }
+  .sd-bar i { display: block; height: 14px; background: var(--ok); border-radius: 7px; }
+  .chip { background: #fff3e0; border: 2px solid #ffcc80; border-radius: 20px; padding: 4px 14px; font-size: 20px; font-weight: bold; }
+  .chip.used { background: var(--ok-soft); border-color: var(--ok); }
+  .toast-box { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 99; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+  .toast { width: max-content; max-width: 90vw; background: #333; color: #fff; padding: 12px 20px; border-radius: 30px; font-size: 17px; box-shadow: 0 4px 14px rgba(0,0,0,.25); animation: tin .3s; }
+  @keyframes tin { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .topbar { display: flex; justify-content: flex-end; gap: 8px; }
+  .icon-btn { background: #fff; border-color: var(--line); padding: 6px 12px; font-size: 15px; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0; }
+  .cal div { aspect-ratio: 1; border-radius: 6px; background: #eee; font-size: 11px; color: #888; display: flex; align-items: center; justify-content: center; }
+  .cal .l1 { background: #ffccbc; color: #333; } .cal .l2 { background: #ff8a65; color: #fff; } .cal .l3 { background: #e64a19; color: #fff; }
+  .cal .today-cell { outline: 2px solid var(--ink); }
+  .cal .head { background: none; font-weight: bold; aspect-ratio: auto; }
+  .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .badge { border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; background: #fff; }
+  .badge .ic { font-size: 30px; }
+  .badge b { display: block; font-size: 15px; }
+  .badge small { color: var(--sub); font-size: 12px; line-height: 1.4; display: block; }
+  .badge.locked { opacity: .35; filter: grayscale(1); }
+  .acc-row { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 6px 0; font-size: 16px; }
+  .acc-row:last-child { border-bottom: none; }
+  .seg { display: flex; gap: 8px; margin: 6px 0 14px; }
+  .seg button { flex: 1; padding: 10px; background: #fff; border-color: var(--line); }
+  .chat { margin: 12px 0; }
+  .bub { max-width: 88%; padding: 10px 14px; border-radius: 16px; margin: 8px 0; font-size: 18px; }
+  .bub .nm { display: block; font-size: 12px; color: var(--sub); }
+  .bub.them { background: #f1efe9; border-top-left-radius: 4px; }
+  .bub.me { background: #e3f2fd; margin-left: auto; border-top-right-radius: 4px; }
+  .bub.me.ngb { background: var(--ng-soft); }
+  .bub.me.okb { background: var(--ok-soft); }
+  .mission { margin: 8px 0; }
+  .mission .mt { display: flex; justify-content: space-between; font-size: 16px; }
+  .mission .mt span:last-child { color: var(--sub); font-size: 14px; }
+  .mission.done .mt span:first-child { color: var(--ok); font-weight: bold; }
+  .mbar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .mbar i { display: block; height: 100%; background: var(--ok); }
+  .rank-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .rank-big { font-size: 26px; font-weight: bold; color: var(--ink); }
+  .course.locked, .boss-card.locked { opacity: .5; }
+  .boss-top { display: flex; gap: 14px; align-items: center; }
+  .boss-icon { font-size: 64px; line-height: 1; }
+  .boss-icon-s { font-size: 40px; line-height: 1; }
+  .hp { height: 14px; background: #eee; border-radius: 7px; overflow: hidden; margin: 4px 0 2px; }
+  .hp i { display: block; height: 100%; transition: width .4s; }
+  .hp.boss i { background: linear-gradient(90deg, #e53935, #ff7043); }
+  .hp.me i { background: linear-gradient(90deg, #43a047, #9ccc65); }
+  .say { background: #2b2b2b; color: #fff; border-radius: 14px; padding: 10px 14px; margin: 10px 0; font-size: 16px; position: relative; }
+  .combo { color: var(--main); font-weight: bold; min-height: 1.2em; }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 0%,100% { transform: none; } 25% { transform: translateX(-8px) rotate(-6deg); } 75% { transform: translateX(8px) rotate(6deg); } }
+  .hurt { animation: hurt .4s; }
+  @keyframes hurt { 0% { background: var(--ng-soft); } 100% { background: #fff; } }
+  textarea.rb { width: 100%; font: inherit; padding: 10px 12px; border: 2px solid var(--line); border-radius: 10px; margin: 10px 0 4px; resize: vertical; }
+  .mine { background: #f3f0ff; border-radius: 8px; padding: 4px 10px; margin: 4px 0; font-size: 15px; }
+  .usebtn { font-size: 13px; padding: 3px 10px; background: #fff; border: 1px solid var(--line); border-radius: 14px; margin-top: 4px; }
+  .seg button.on { border-color: var(--main); background: var(--main-soft); font-weight: bold; }
+</style>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>.mtm-back{display:block;padding:9px 14px;background:#26324a;color:#fff!important;text-decoration:none!important;font:600 15px/1.4 sans-serif}
+@media (max-width:600px){body{overflow-wrap:anywhere}main table{display:block;overflow-x:auto;overflow-wrap:normal}main pre{overflow-x:auto}}</style>
+</head>
+<body>
+<a class="mtm-back" href="../index.html">◀ 道場まとめ</a>
+<div class="wrap">
+
+  <!-- ===== ホーム ===== -->
+  <section id="home">
+    <div class="topbar">
+      <a class="icon-btn" href="guide.html" style="text-decoration:none;color:inherit;border:2px solid var(--line);border-radius:12px">❓ 使い方</a>
+      <button class="icon-btn" onclick="showRecord()">📅 記録とバッジ</button>
+      <button class="icon-btn" onclick="showSettings()">⚙ 設定</button>
+    </div>
+    <h1><span>言い換え</span>道場</h1>
+    <div class="tag">「やばい」「すごい」で済ませがちな言葉を、ちゃんとした言葉に。1回5問、約3分。</div>
+
+    <div class="card">
+      <div class="small">いまの称号</div>
+      <div class="title-badge" id="titleNow"></div>
+      <div class="small" id="titleNext"></div>
+      <div class="stats" style="margin-top:10px">
+        <div class="stat"><b id="stPoint">0</b><small>ポイント</small></div>
+        <div class="stat"><b id="stStreak">0日</b><small>連続で練習</small></div>
+        <div class="stat"><b id="stWords">0</b><small>覚えた言葉</small></div>
+        <div class="stat"><b id="stBadge">0</b><small>バッジ</small></div>
+      </div>
+    </div>
+
+    <div class="card" id="missionCard">
+      <div class="small">🎯 今日のミッション(1つ達成で+20、全部達成でさらに+30)</div>
+      <div id="missionList"></div>
+    </div>
+
+    <div class="card" id="rankCard">
+      <div class="rank-row">
+        <div><div class="small">🥋 段位(10級からスタート、十段がゴール)</div><div class="rank-big" id="rankNow"></div></div>
+        <button class="icon-btn" id="examBtn" onclick="startExam()">昇段試験を受ける</button>
+      </div>
+      <div class="small" id="rankInfo"></div>
+    </div>
+
+    <div class="card today" id="todayCard">
+      <div class="small">☀ 今日の言葉 ― 今日どこかで1回、実際に口に出して使ってみよう</div>
+      <div class="word" id="todayWord"></div>
+      <div id="todayMean"></div>
+      <div class="small" id="todayEx"></div>
+      <button class="ghost" id="todayBtn" onclick="usedToday()" style="margin-top:10px">今日、会話で使えた！(+10)</button>
+    </div>
+
+    <div class="card" id="srsCard">
+      <div class="rank-row">
+        <div><div class="small">📅 今日の復習(忘れかけた頃にもう一度出すと、記憶に残りやすい)</div><div class="rank-big" id="srsCount"></div></div>
+        <button class="icon-btn" id="srsBtn" onclick="startSrs()">復習する</button>
+      </div>
+      <div class="small" id="srsInfo"></div>
+    </div>
+
+    <div class="card" id="advCard">
+      <div class="rank-row">
+        <div><div class="small">🗺 冒険マップ(1日5問で1マス進む)</div><div class="rank-big" id="advNow"></div></div>
+        <button class="icon-btn" onclick="showAdv()">地図を見る</button>
+      </div>
+      <div class="adv-bar"><i id="advBar"></i></div>
+      <div class="small" id="advInfo"></div>
+    </div>
+
+    <button class="big" onclick="startMix()">🎲 ごちゃまぜ(迷ったらこれ)</button>
+    <div id="modeGroups"></div>
+
+    <div class="section-label">その他</div>
+    <button class="ghost" onclick="startReview()">🔁 苦手な問題だけ復習</button>
+    <button class="ghost" onclick="showBook()">📖 言葉帳を見る</button>
+    <button class="ghost" onclick="showJiten()">📚 言い換え辞典(「やばい」の代わりをさがす)</button>
+    <button class="ghost" onclick="startShindan()">🩺 語彙力診断(月に1回がおすすめ)<span class="small" id="sdLast"></span></button>
+    <div class="offline-note" id="offlineNote"></div>
+  </section>
+
+  <!-- ===== 4択・2択クイズ ===== -->
+  <section id="quiz" class="hidden">
+    <div class="progress"><span id="qNum"></span><span id="qPoint"></span></div>
+    <div class="bar"><i id="qBar"></i></div>
+    <div class="center timer hidden" id="qTimer"></div>
+    <div class="card">
+      <span class="cat" id="qCat"></span>
+      <div class="scene" id="qScene"></div>
+      <div class="prompt" id="qPrompt"></div>
+      <div class="ask" id="qAsk"></div>
+      <div id="qChoices"></div>
+
+      <div id="qResult" class="hidden">
+        <div class="tsukkomi" id="qTsukkomi"></div>
+        <div class="words" id="qWords"></div>
+        <div class="speak" id="qSpeak">
+          <div class="small">🗣 声に出して言ってみよう(話す時に使えるようにするのが目的です)</div>
+          <div class="line" id="qBetter"></div>
+          <div class="row">
+            <button class="said tts" onclick="speakText(current.speak)">🔊 聞く</button>
+            <button class="mic" id="micBtn" onclick="listen()">🎤 マイクで言う</button>
+            <button class="said" id="saidBtn" onclick="saidIt()">言えた！(+5)</button>
+          </div>
+          <div class="heard" id="heard"></div>
+        </div>
+        <button class="next" id="qNext" onclick="nextQ()">次へ ▶</button>
+      </div>
+    </div>
+    <button class="ghost" onclick="goHome()">やめてホームに戻る</button>
+  </section>
+
+  <!-- ===== 強さ並べ替え ===== -->
+  <section id="narabe" class="hidden">
+    <div class="progress"><span id="nNum"></span><span id="nPoint"></span></div>
+    <div class="bar"><i id="nBar"></i></div>
+    <div class="card">
+      <span class="cat">言葉の強さ並べ替え</span>
+      <div class="prompt" id="nTitle" style="margin-top:8px"></div>
+      <div class="ask">弱い → 強い の順にタップしてね。押し間違えたら「やり直し」。</div>
+      <div id="nChoices"></div>
+      <button class="ghost" id="nReset" onclick="narabeReset()">やり直し</button>
+      <div id="nResult" class="hidden">
+        <div class="tsukkomi" id="nTsukkomi"></div>
+        <div class="small">正しい順番(弱い → 強い)</div>
+        <ol class="order-list" id="nOrder"></ol>
+        <div class="words" id="nWords"></div>
+        <button class="next" onclick="nextNarabe()">次へ ▶</button>
+      </div>
+    </div>
+    <button class="ghost" onclick="goHome()">やめてホームに戻る</button>
+  </section>
+
+  <!-- ===== 60秒タイムアタック ===== -->
+  <section id="time" class="hidden">
+    <div class="card">
+      <div class="progress"><span>⏱ 60秒タイムアタック</span><span id="tScore">0問正解</span></div>
+      <div class="center timer" id="tTimer">60</div>
+      <span class="cat" id="tCat"></span>
+      <div class="scene" id="tScene"></div>
+      <div class="prompt" id="tPrompt"></div>
+      <div class="ask" id="tAsk"></div>
+      <div id="tChoices"></div>
+    </div>
+    <button class="ghost" onclick="endTime(true)">やめる</button>
+  </section>
+
+  <!-- ===== 結果 ===== -->
+  <section id="result" class="hidden">
+    <div class="card center">
+      <div class="small" id="rLabel">今回の結果</div>
+      <div class="score" id="rScore"></div>
+      <div id="rComment" style="margin:8px 0 4px"></div>
+      <div class="small" id="rPoint"></div>
+    </div>
+    <div class="card">
+      <div class="small" id="rWordsLabel">今回出てきた言葉</div>
+      <div id="rWords"></div>
+    </div>
+    <button class="big" id="rAgain">もう1回</button>
+    <button class="ghost" onclick="goHome()">ホームに戻る</button>
+  </section>
+
+  <!-- ===== 声出し(自由に言い換え・ツッコミ・3語スピーチ) ===== -->
+  <section id="free" class="hidden">
+    <div class="card">
+      <span class="cat" id="fCat"></span>
+      <div class="scene" id="fScene"></div>
+      <div class="prompt" id="fPrompt"></div>
+      <div class="chips hidden" id="fChips"></div>
+      <div class="small" id="fAsk"></div>
+      <div class="center timer hidden" id="fTimer"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="ghost hidden" id="fTimerBtn" onclick="freeTimer()" style="margin:0">⏱ 30秒タイマー</button>
+        <button class="mic" id="fMic" onclick="listenFree()">🎤 マイクで言う</button>
+        <button class="said" onclick="saidFree()">言った！お手本を見る</button>
+      </div>
+      <div class="heard" id="fHeard"></div>
+      <div id="fAnswer" class="hidden">
+        <div class="tsukkomi ok"><div class="who">師範</div><span id="fTsukkomi"></span></div>
+        <div class="small" id="fExLabel">お手本:</div>
+        <ul class="examples" id="fExamples"></ul>
+        <button class="ghost tts" onclick="speakFree()">🔊 お手本を聞く</button>
+        <div class="words hidden" id="fWords"></div>
+        <div class="small" id="fPoint"></div>
+      </div>
+      <button class="next" onclick="nextFree()">次のお題 ▶</button>
+    </div>
+    <button class="ghost" onclick="goHome()">ホームに戻る</button>
+  </section>
+
+  <!-- ===== 会話シミュレーション ===== -->
+  <section id="kaiwa" class="hidden">
+    <div class="progress"><span id="kNum"></span><span id="kPoint"></span></div>
+    <div class="card">
+      <span class="cat">🗨 会話シミュレーション</span>
+      <h2 id="kTitle" style="margin-top:6px"></h2>
+      <div class="scene" id="kScene"></div>
+      <div class="chat" id="kChat"></div>
+      <div id="kPlay">
+        <div class="ask">↓ あなたの返しは？いちばん良いものを選んで。</div>
+        <div id="kChoices"></div>
+      </div>
+      <div id="kFeedback" class="hidden">
+        <div class="tsukkomi" id="kTsukkomi"></div>
+        <div class="row">
+          <button class="said tts" onclick="speakText(kCurA)">🔊 良い返しを聞く</button>
+          <button class="said" id="kSaidBtn" onclick="kaiwaSaid()">声に出して言えた！(+3)</button>
+        </div>
+        <button class="next" id="kNext" onclick="kaiwaNext()">次へ ▶</button>
+      </div>
+      <div id="kEnd" class="hidden">
+        <div class="center small">この会話の結果</div>
+        <div class="score center" id="kScore"></div>
+        <div class="center" id="kComment"></div>
+        <div class="words" id="kWords"></div>
+        <button class="big" onclick="startKaiwa()">別の会話をやる</button>
+      </div>
+    </div>
+    <button class="ghost" onclick="goHome()">ホームに戻る</button>
+  </section>
+
+  <!-- ===== 難関コース ===== -->
+  <section id="course" class="hidden">
+    <h2>🔥 難関コース</h2>
+    <div class="small">上級をクリアすると超上級、超上級をクリアすると地獄が開きます。</div>
+    <div id="courseList"></div>
+    <button class="ghost" onclick="goHome()">ホームに戻る</button>
+  </section>
+
+  <!-- ===== ボス戦 ===== -->
+  <section id="bossmap" class="hidden">
+    <h2>⚔ ボス戦</h2>
+    <div class="small">正解すると攻撃、間違えると反撃をくらう。連続正解でダメージが増える。体力が0になる前に倒せ。</div>
+    <div id="bossList"></div>
+    <button class="ghost" onclick="goHome()">ホームに戻る</button>
+  </section>
+  <section id="boss" class="hidden">
+    <div class="card" id="bArena">
+      <div class="boss-top">
+        <div class="boss-icon" id="bIcon"></div>
+        <div style="flex:1">
+          <div class="rank-big" style="font-size:20px" id="bName"></div>
+          <div class="hp boss"><i id="bHpBar"></i></div><div class="small" id="bHpText"></div>
+        </div>
+      </div>
+      <div class="say" id="bSay"></div>
+      <div class="small">あなたの体力</div>
+      <div class="hp me"><i id="meHpBar"></i></div><div class="small" id="meHpText"></div>
+      <div class="combo" id="bCombo"></div>
+      <div class="center timer hidden" id="bTimer"></div>
+      <span class="cat" id="bCat"></span>
+      <div class="scene" id="bScene"></div>
+      <div class="prompt" id="bPrompt"></div>
+      <div class="ask" id="bAsk"></div>
+      <div id="bChoices"></div>
+      <div id="bFeedback" class="hidden">
+        <div class="tsukkomi" id="bMsg"></div>
+        <div class="words" id="bWords"></div>
+        <button class="next" id="bNext" onclick="bossNext()">次の攻撃 ▶</button>
+      </div>
+    </div>
+    <div class="card center hidden" id="bEnd">
+      <div class="score" id="bEndTitle"></div>
+      <div id="bEndText" style="margin:8px 0"></div>
+      <button class="big" onclick="showBossMap()">ボス一覧に戻る</button>
+    </div>
+    <button class="ghost" onclick="goHome()">逃げる(ホームに戻る)</button>
+  </section>
+
+  <!-- ===== 例文づくり ===== -->
+  <section id="reibun" class="hidden">
+    <div class="card">
+      <span class="cat">✍ 例文づくり</span>
+      <div class="small" style="margin-top:6px">覚えた言葉を使って、自分の生活に合った例文を作ろう。意味を眺めるより、自分で文を作ったほうが記憶に残りやすい。</div>
+      <div class="prompt" id="rbWord" style="margin-top:10px"></div>
+      <div id="rbMean"></div>
+      <div class="small" id="rbEx"></div>
+      <textarea class="rb" id="rbInput" rows="3" placeholder="ここに自分の例文を書く(例:きのうの会議で〜)"></textarea>
+      <div class="row">
+        <button class="said" onclick="reibunSave()">書いて保存(+5)</button>
+        <button class="said" onclick="reibunSaid()">声に出して言った(+3)</button>
+      </div>
+      <div class="heard" id="rbMsg"></div>
+      <div id="rbMine"></div>
+      <button class="next" onclick="nextReibun()">次の言葉 ▶</button>
+    </div>
+    <button class="ghost" onclick="goHome()">ホームに戻る</button>
+  </section>
+
+  <!-- ===== 言葉帳 ===== -->
+  <section id="book" class="hidden">
+    <h2>📖 言葉帳</h2>
+    <div class="small">遊んだ問題に出てきた言葉がたまっていきます。<span class="pill weak">苦手</span>は復習で優先して出ます。</div>
+    <input class="search" id="bookSearch" placeholder="🔍 言葉をさがす" oninput="renderBook()" style="margin-top:10px">
+    <div class="card" id="bookList"></div>
+    <button class="ghost" onclick="goHome()">ホームに戻る</button>
+  </section>
+
+  <!-- ===== 冒険マップ ===== -->
+  <section id="adv" class="hidden">
+    <h2>🗺 冒険マップ</h2>
+    <div class="small">練習した日に1マス進みます(その日に5問答えるか、5回声に出したら1マス)。10マスごとに新しい土地へ。</div>
+    <div class="card"><div id="advSummary"></div></div>
+    <div id="advMap"></div>
+    <button class="ghost" onclick="goHome()">ホームに戻る</button>
+  </section>
+
+  <!-- ===== 類語マラソン ===== -->
+  <section id="ruigo" class="hidden">
+    <div class="card">
+      <span class="cat">🏃 類語マラソン</span>
+      <div class="small" style="margin-top:6px">お題の言葉を、60秒でできるだけたくさん言い換えよう。打つか、マイクで言う。</div>
+      <div class="prompt" id="rgTopic" style="margin-top:10px"></div>
+      <div class="small" id="rgDesc"></div>
+      <div class="small" id="rgBest"></div>
+      <div id="rgReady">
+        <button class="big" onclick="rgStart()" style="margin-top:12px">▶ スタート(60秒)</button>
+      </div>
+      <div id="rgPlay" class="hidden">
+        <div class="rg-big" id="rgTime">60</div>
+        <div class="row">
+          <input class="search" id="rgInput" placeholder="言い換えを打って Enter(いくつでも)" enterkeyhint="send" autocomplete="off">
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="said" onclick="rgSubmit()" style="margin:0">追加</button>
+          <button class="mic" id="rgMic" onclick="rgListen()" style="margin:0">🎤 マイクで言う</button>
+        </div>
+        <div class="heard" id="rgHeard"></div>
+        <div class="small">見つけた言い換え:<b id="rgCount">0</b>個</div>
+        <div id="rgGot"></div>
+        <div id="rgMissBox" class="hidden"><div class="small" style="margin-top:6px">一覧にない言葉(合っていると思ったら押すと数に入る)</div><div id="rgMiss"></div></div>
+      </div>
+      <div id="rgEnd" class="hidden">
+        <div class="tsukkomi ok"><div class="who">師範</div><span id="rgComment"></span></div>
+        <div class="small" style="margin-top:8px">ほかにも、こんな言い方がある(<b>緑</b>は言えたもの):</div>
+        <div class="rg-all" id="rgAll"></div>
+        <div class="words" id="rgWords"></div>
+        <div class="small" id="rgPoint"></div>
+        <button class="next" onclick="nextRuigo()">次のお題 ▶</button>
+      </div>
+    </div>
+    <button class="ghost" onclick="goHome()">ホームに戻る</button>
+  </section>
+
+  <!-- ===== 言い換え辞典 ===== -->
+  <section id="jiten" class="hidden">
+    <h2>📚 言い換え辞典</h2>
+    <div class="small">つい使ってしまう言葉を入れると、場面ごとの言い換えが出ます。話す前やLINEを書く前にどうぞ。</div>
+    <input class="search" id="jtSearch" placeholder="🔍 例:やばい、すごい、疲れた" oninput="renderJiten()" style="margin-top:10px">
+    <div class="chips" id="jtChips"></div>
+    <div class="small" id="jtCount"></div>
+    <div class="card" id="jtList"></div>
+    <button class="ghost" onclick="goHome()">ホームに戻る</button>
+  </section>
+
+  <!-- ===== 記録とバッジ ===== -->
+  <section id="record" class="hidden">
+    <h2>📅 記録とバッジ</h2>
+    <div class="card">
+      <div class="small">練習した日(最近5週間。色が濃いほどたくさん練習)</div>
+      <div class="cal" id="calendar"></div>
+      <div class="small" id="recSummary"></div>
+    </div>
+    <div class="card growth">
+      <div class="small">📈 成長グラフ(棒を押すと数字が出ます)</div>
+      <div id="growthCharts"></div>
+    </div>
+    <div class="card">
+      <div class="small">🩺 語彙力診断の記録(100点満点)</div>
+      <div id="sdHist"></div>
+    </div>
+    <div class="card">
+      <div class="small">遊び方ごとの正解率</div>
+      <div id="accList"></div>
+    </div>
+    <div class="card">
+      <div class="small" id="badgeCount"></div>
+      <div class="badges" id="badgeList"></div>
+    </div>
+    <button class="ghost" onclick="goHome()">ホームに戻る</button>
+  </section>
+
+  <!-- ===== 設定 ===== -->
+  <section id="settings" class="hidden">
+    <h2>⚙ 設定</h2>
+    <div class="card">
+      <div class="small">1回に出す問題の数</div>
+      <div class="seg" id="segN">
+        <button onclick="setN(5)">5問(約3分)</button>
+        <button onclick="setN(10)">10問(約6分)</button>
+        <button onclick="setN(20)">20問(じっくり)</button>
+      </div>
+      <div class="small">効果音</div>
+      <div class="seg" id="segSound">
+        <button onclick="setSound(true)">🔔 鳴らす</button>
+        <button onclick="setSound(false)">🔕 鳴らさない</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="small">記録の控え(パソコンの掃除などで記録が消えた時のため)</div>
+      <button class="ghost" onclick="exportData()">💾 記録をファイルに保存する</button>
+      <button class="ghost" onclick="$('importFile').click()">📂 保存したファイルから記録を戻す</button>
+      <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(this)">
+    </div>
+    <button class="ghost" onclick="goHome()">ホームに戻る</button>
+  </section>
+
+</div>
+<div class="toast-box" id="toastBox"></div>
+
+<!-- 問題データ(まだ無いファイルは読み飛ばされます) -->
+<script src="data/base.js"></script>
+<script src="data/iikae_more.js"></script>
+<script src="data/iikae_more2.js"></script>
+<script src="data/keigo.js"></script>
+<script src="data/imi.js"></script>
+<script src="data/imi_more.js"></script>
+<script src="data/yomi.js"></script>
+<script src="data/katakana.js"></script>
+<script src="data/taigi.js"></script>
+<script src="data/anaume.js"></script>
+<script src="data/goyou.js"></script>
+<script src="data/tatoe.js"></script>
+<script src="data/narabe.js"></script>
+<script src="data/free_more.js"></script>
+<script src="data/tsukkomi.js"></script>
+<script src="data/sango.js"></script>
+<script src="data/goyou_more.js"></script>
+<script src="data/narabe_more.js"></script>
+<script src="data/keigo_more.js"></script>
+<script src="data/anaume_more.js"></script>
+<script src="data/tatoe_more.js"></script>
+<script src="data/tsukkomi_more.js"></script>
+<script src="data/sango_more.js"></script>
+<script src="data/free_more2.js"></script>
+<script src="data/kaiwa1.js"></script>
+<script src="data/kaiwa2.js"></script>
+<script src="data/kaiwa3.js"></script>
+<script src="data/hard_imi.js"></script>
+<script src="data/hard_yomi.js"></script>
+<script src="data/hard_koji.js"></script>
+<script src="data/hard_iikae.js"></script>
+<script src="data/yomi_more.js"></script>
+<script src="data/katakana_more.js"></script>
+<script src="data/taigi_more.js"></script>
+<script src="data/imi_more2.js"></script>
+<script src="data/kaiwa4.js"></script>
+<script src="data/kaiwa5.js"></script>
+<script src="data/iikae_more3.js"></script>
+<script src="data/keigo_more2.js"></script>
+<script src="data/anaume_more2.js"></script>
+<script src="data/goyou_more2.js"></script>
+<script src="data/tatoe_more2.js"></script>
+<script src="data/hard_imi2.js"></script>
+<script src="data/hard_yomi2.js"></script>
+<script src="data/hard_koji2.js"></script>
+<script src="data/hard_iikae2.js"></script>
+<script src="data/narabe_more2.js"></script>
+<script src="data/free_more3.js"></script>
+<script src="data/tsukkomi_more2.js"></script>
+<script src="data/sango_more2.js"></script>
+<script src="data/kaiwa6.js"></script>
+<script src="data/ruigo.js"></script>
+<script src="data/dokkai.js"></script>
+<script src="data/dokkai2.js"></script>
+<script src="data/dokkai3.js"></script>
+<script src="data/imi_more3.js"></script>
+<script src="data/yomi_more2.js"></script>
+<script src="data/ruigo_more.js"></script>
+<script src="data/kaiwa7.js"></script>
+<script src="data/kaiwa8.js"></script>
+<script src="data/iikae_more4.js"></script>
+<script src="data/imi_more4.js"></script>
+<script src="data/katakana_more2.js"></script>
+<script src="data/yomi_more3.js"></script>
+<script src="data/taigi_more2.js"></script>
+<script src="data/anaume_more3.js"></script>
+<script src="data/goyou_more3.js"></script>
+<script src="data/keigo_more3.js"></script>
+<script src="data/tatoe_more3.js"></script>
+<script src="data/kaiwa9.js"></script>
+<script src="data/kaiwa10.js"></script>
+<script src="data/narabe_more3.js"></script>
+<script src="data/hard_imi3.js"></script>
+<script src="data/hard_yomi3.js"></script>
+<script src="data/hard_koji3.js"></script>
+<script src="data/hard_iikae3.js"></script>
+<script src="data/dokkai4.js"></script>
+<script src="data/free_more4.js"></script>
+<script src="data/tsukkomi_more3.js"></script>
+<script src="data/sango_more3.js"></script>
+<script src="data/ruigo_more2.js"></script>
+
+<script>
+// ===== データをまとめる =====
+const D = {
+  iikae:    [].concat(window.QUESTIONS || [], window.IIKAE_MORE || [], window.IIKAE_MORE2 || [], window.IIKAE_MORE3 || [], window.IIKAE_MORE4 || []),
+  keigo:    [].concat(window.KEIGO || [], window.KEIGO_MORE || [], window.KEIGO_MORE2 || [], window.KEIGO_MORE3 || []),
+  imi:      [].concat(window.IMI || [], window.IMI_MORE || [], window.IMI_MORE2 || [], window.IMI_MORE3 || [], window.IMI_MORE4 || []),
+  yomi:     [].concat(window.YOMI || [], window.YOMI_MORE || [], window.YOMI_MORE2 || [], window.YOMI_MORE3 || []),
+  katakana: [].concat(window.KATAKANA || [], window.KATAKANA_MORE || [], window.KATAKANA_MORE2 || []),
+  taigi:    [].concat(window.TAIGI || [], window.TAIGI_MORE || [], window.TAIGI_MORE2 || []),
+  anaume:   [].concat(window.ANAUME || [], window.ANAUME_MORE || [], window.ANAUME_MORE2 || [], window.ANAUME_MORE3 || []),
+  goyou:    [].concat(window.GOYOU || [], window.GOYOU_MORE || [], window.GOYOU_MORE2 || [], window.GOYOU_MORE3 || []),
+  tatoe:    [].concat(window.TATOE || [], window.TATOE_MORE || [], window.TATOE_MORE2 || [], window.TATOE_MORE3 || []),
+  narabe:   [].concat(window.NARABE || [], window.NARABE_MORE || [], window.NARABE_MORE2 || [], window.NARABE_MORE3 || []),
+  free:     [].concat(window.FREE || [], window.FREE_MORE || [], window.FREE_MORE2 || [], window.FREE_MORE3 || [], window.FREE_MORE4 || []),
+  tsukkomi: [].concat(window.TSUKKOMI || [], window.TSUKKOMI_MORE || [], window.TSUKKOMI_MORE2 || [], window.TSUKKOMI_MORE3 || []),
+  sango:    [].concat(window.SANGO || [], window.SANGO_MORE || [], window.SANGO_MORE2 || [], window.SANGO_MORE3 || []),
+  kaiwa:    [].concat(window.KAIWA1 || [], window.KAIWA2 || [], window.KAIWA3 || [], window.KAIWA4 || [], window.KAIWA5 || [], window.KAIWA6 || [], window.KAIWA7 || [], window.KAIWA8 || [], window.KAIWA9 || [], window.KAIWA10 || []),
+  dk_kiji:     [].concat(window.DOKKAI_KIJI || [], window.DOKKAI_KIJI2 || [], window.DOKKAI_KIJI3 || [], window.DOKKAI_KIJI4 || []),
+  dk_oshirase: [].concat(window.DOKKAI_OSHIRASE || [], window.DOKKAI_OSHIRASE2 || [], window.DOKKAI_OSHIRASE3 || [], window.DOKKAI_OSHIRASE4 || []),
+  dk_honne:    [].concat(window.DOKKAI_HONNE || [], window.DOKKAI_HONNE2 || [], window.DOKKAI_HONNE3 || [], window.DOKKAI_HONNE4 || []),
+  dk_tsunagi:  [].concat(window.DOKKAI_TSUNAGI || [], window.DOKKAI_TSUNAGI2 || [], window.DOKKAI_TSUNAGI3 || [], window.DOKKAI_TSUNAGI4 || []),
+  ruigo:    [].concat(window.RUIGO || [], window.RUIGO_MORE || [], window.RUIGO_MORE2 || []),
+  h_imi:    [].concat(window.HARD_IMI || [], window.HARD_IMI2 || [], window.HARD_IMI3 || []),
+  h_yomi:   [].concat(window.HARD_YOMI || [], window.HARD_YOMI2 || [], window.HARD_YOMI3 || []),
+  h_koji:   [].concat(window.HARD_KOJI || [], window.HARD_KOJI2 || [], window.HARD_KOJI3 || []),
+  h_iikae:  [].concat(window.HARD_IIKAE || [], window.HARD_IIKAE2 || [], window.HARD_IIKAE3 || []),
+};
+const HARD_MODES = ['h_imi', 'h_yomi', 'h_koji', 'h_iikae'];
+const DOKKAI_MODES = ['dk_kiji', 'dk_oshirase', 'dk_honne', 'dk_tsunagi'];
+const DK_CAT = { dk_kiji:'📰 記事の要点', dk_oshirase:'📋 お知らせ・書類', dk_honne:'💬 本当の意味', dk_tsunagi:'🔗 つなぎ言葉' };
+const CHOICE_MODES = ['iikae', 'imi', 'yomi', 'katakana', 'taigi', 'anaume', 'goyou', 'keigo', 'tatoe'];
+
+// 問題ごとの見分け用の名前(問題を足したり消したりしても成績がずれないように、中身から作る)
+function keyOf(mode, q) {
+  switch (mode) {
+    case 'iikae': case 'keigo': case 'tatoe': case 'h_iikae': return mode + ':' + q.l + '|' + q.a;
+    case 'imi': case 'yomi': case 'katakana': case 'h_imi': case 'h_yomi': case 'h_koji': return mode + ':' + q.w;
+    case 'taigi': case 'goyou': return mode + ':' + q.q;
+    case 'anaume': return mode + ':' + q.s;
+    case 'narabe': return mode + ':' + q.t;
+    case 'dk_kiji': case 'dk_oshirase': case 'dk_honne': case 'dk_tsunagi': return mode + ':' + q.t + '|' + q.q + '|' + String(q.text || '').slice(0, 30);
+  }
+  return mode + ':?';
+}
+const IDS = {};
+Object.keys(D).forEach(m => IDS[m] = D[m].map(q => keyOf(m, q)));
+
+const MODES = [
+  { id:'iikae',    g:0, icon:'💬', name:'言い換え4択',   desc:'「やばい」「すごい」をちゃんとした言葉に', start:() => startChoice('iikae') },
+  { id:'imi',      g:0, icon:'🔍', name:'意味当て',       desc:'この言葉、どういう意味？', start:() => startChoice('imi') },
+  { id:'yomi',     g:0, icon:'🈁', name:'読み方',         desc:'大人が読み間違えやすい言葉', start:() => startChoice('yomi') },
+  { id:'katakana', g:0, icon:'🔤', name:'カタカナ語',     desc:'エビデンス、リスケ…日本語で言うと？', start:() => startChoice('katakana') },
+  { id:'taigi',    g:0, icon:'↔', name:'反対語',         desc:'反対の意味の言葉はどれ？', start:() => startChoice('taigi') },
+  { id:'anaume',   g:1, icon:'🧩', name:'穴埋め',         desc:'慣用句・ことわざ・四字熟語・オノマトペ', start:() => startChoice('anaume') },
+  { id:'goyou',    g:1, icon:'⚖', name:'どっちが正しい？', desc:'よくある言い間違い・読み間違いの2択', start:() => startChoice('goyou') },
+  { id:'keigo',    g:1, icon:'👔', name:'大人の言い方',   desc:'職場・お店・電話・断り方・謝り方', start:() => startChoice('keigo') },
+  { id:'tatoe',    g:1, icon:'🎨', name:'たとえ上手',     desc:'ぴったりの「〜みたい」を選ぶ', start:() => startChoice('tatoe') },
+  { id:'narabe',   g:1, icon:'📶', name:'強さ並べ替え',   desc:'似た言葉を弱い順に並べる', start:() => startNarabe() },
+  { id:'free',     g:2, icon:'🎤', name:'自由に言い換え', desc:'自分の言葉で言い換えて声に出す', start:() => startFree('free') },
+  { id:'tsukkomi', g:2, icon:'🤚', name:'ツッコミ道場',   desc:'ボケに声でツッコむ。語彙でキレを出そう', start:() => startFree('tsukkomi') },
+  { id:'kaiwa',    g:2, icon:'🗨', name:'会話シミュレーション', desc:'相手のセリフに、いちばん良い返しを選んで4往復', start:() => startKaiwa() },
+  { id:'ruigo',    g:2, icon:'🏃', name:'類語マラソン', desc:'60秒で言い換えを何個言えるか勝負', start:() => startRuigo() },
+  { id:'reibun',   g:2, icon:'✍', name:'例文づくり', desc:'覚えた言葉で自分の例文を作る', start:() => startReibun() },
+  { id:'sango',    g:2, icon:'🎙', name:'3語スピーチ',    desc:'指定の3語を使って30秒しゃべる', start:() => startFree('sango') },
+  { id:'dk_kiji',     g:4, icon:'📰', name:'記事の要点',     desc:'短い記事を読んで、言いたいことをつかむ', start:() => startChoice('dk_kiji') },
+  { id:'dk_oshirase', g:4, icon:'📋', name:'お知らせ・書類', desc:'締め切り・持ち物・条件を読み落とさない', start:() => startChoice('dk_oshirase') },
+  { id:'dk_honne',    g:4, icon:'💬', name:'本当の意味',     desc:'LINEや会話の遠回しな言い方を読み解く', start:() => startChoice('dk_honne') },
+  { id:'dk_tsunagi',  g:4, icon:'🔗', name:'つなぎ言葉',     desc:'「しかし」「つまり」で文の流れを追う', start:() => startChoice('dk_tsunagi') },
+  { id:'course',   g:3, icon:'🔥', name:'難関コース',     desc:'上級・超上級・地獄の3段階', start:() => showCourse() },
+  { id:'boss',     g:3, icon:'⚔', name:'ボス戦',         desc:'6体のボスを言葉で倒せ', start:() => showBossMap() },
+  { id:'endless',  g:3, icon:'♾', name:'連続正解チャレンジ', desc:'間違えるまで続ける', start:() => startEndless() },
+  { id:'time',     g:3, icon:'⏱', name:'60秒タイムアタック', desc:'説明なしで何問とけるか勝負', start:() => startTime() },
+];
+const GROUPS = ['📘 言葉を増やす', '🛠 使いこなす', '🗣 話す練習', '🏆 腕だめし・挑戦', '📖 読解'];
+const MODE_NAME = {}; MODES.forEach(m => MODE_NAME[m.id] = m.icon + ' ' + m.name);
+Object.assign(MODE_NAME, { h_imi:'🔥 難関・意味', h_yomi:'🔥 難関・読み', h_koji:'🔥 難関・故事成語', h_iikae:'🔥 難関・言い換え' });
+function modeCount(id) {
+  if (id === 'time' || id === 'endless') return CHOICE_MODES.reduce((s, m) => s + D[m].length, 0);
+  if (id === 'course') return HARD_MODES.reduce((s, m) => s + D[m].length, 0);
+  if (id === 'boss') return BOSSES.length;
+  if (id === 'reibun') return Object.keys(S.words).length;
+  return D[id].length;
+}
+
+const OK_LINES = [
+  'お見事！言葉にちゃんと気持ちが乗ってるね。',
+  '正解！その言い方、すごく伝わるよ。',
+  'いいね！今の言い方なら、聞いた人に景色が浮かぶよ。',
+  '正解！言葉の引き出し、確実に増えてるよ。',
+  'そう、それ！ぐっと大人の会話っぽくなったね。',
+  '正解！この調子で、口ぐせを1個ずつ入れ替えていこう。',
+  '正解！今のは会話で使ったら一目置かれる言葉だよ。',
+  'すごい！知ってるだけじゃなく、口に出せたらもう完璧。',
+  '正解！その言葉、今週どこかで使ってみるともっと身につくよ。',
+  'さすが！だんだん言葉選びが上手になってきたね。',
+];
+const DK_OK_LINES = [
+  '正解！ちゃんと文章の手がかりを拾えてるね。',
+  'お見事！読み落としなし。',
+  '正解！書いてあることと、書いていないことを見分けられてるよ。',
+  'すごい！大事なところをしっかりつかめてるね。',
+  '正解！その読み方なら、お知らせもニュースも怖くないよ。',
+  'さすが！言葉の裏までちゃんと読めてるね。',
+];
+const FREE_TSUKKOMI = [
+  '言えただけで上出来！「やばい」1個で済ませるより、ずっと伝わるよ。',
+  '正解はひとつじゃないよ。口に出せたこと自体がすばらしい！',
+  '少しでも詳しく言えてたら合格！お手本と比べて、いいところを持ち帰ろう。',
+  '声に出した言葉は、話す時にちゃんと出てくるようになるよ。その調子！',
+];
+const TSUKKOMI_PRAISE = [
+  'ナイスツッコミ！お手本の言い回しも、1個持ち帰ってみよう。',
+  '声に出せた時点でもう半分成功！あとは楽しんで磨くだけ。',
+  '今のツッコミ、お手本より面白かったなら、それが正解だよ。',
+  'たとえツッコミは語彙力の見せ場。引き出しを増やしていこう。',
+];
+const SANGO_PRAISE = [
+  '3語入れられたらすごい！入らなかった言葉は、お手本の使い方を参考にしてみてね。',
+  '30秒しゃべるのは大変なのに、よく頑張ったね。続けるほど話し上手になるよ。',
+  '詰まっても大丈夫。言葉をつなげようとしたこと自体がいい練習だよ。',
+  '知ってる言葉が「使える言葉」に変わっていく途中だよ。いい感じ！',
+];
+
+const TITLES = [
+  [0,    '言葉の旅のはじまり'],
+  [30,   '言い換え見習い'],
+  [80,   '言葉の素振り中'],
+  [150,  '語彙の中堅'],
+  [250,  'しゃべりの職人'],
+  [400,  '言い換え師範代'],
+  [600,  '言い換え道場 師範'],
+  [900,  '歩く国語辞典'],
+  [1300, '言葉の魔術師'],
+  [2000, '語彙の神'],
+  [3000, '伝説の語り部'],
+  [5000, '言葉の仙人'],
+];
+function titleOf(p) { let t = TITLES[0][1]; for (const [n, name] of TITLES) if (p >= n) t = name; return t; }
+
+const BADGES = [
+  ['first',    '🔰', 'はじめの一歩',   '初めて問題に答えた',         s => s.cnt.answered >= 1],
+  ['ans100',   '📝', '100問突破',      '合計100問に答えた',          s => s.cnt.answered >= 100],
+  ['ans500',   '📚', '500問突破',      '合計500問に答えた',          s => s.cnt.answered >= 500],
+  ['ans1000',  '🏯', '千本ノック',     '合計1000問に答えた',         s => s.cnt.answered >= 1000],
+  ['streak3',  '🔥', '三日坊主卒業',   '3日連続で練習した',          s => s.maxStreak >= 3],
+  ['streak7',  '📅', '1週間皆勤',      '7日連続で練習した',          s => s.maxStreak >= 7],
+  ['streak30', '👑', '1か月皆勤',      '30日連続で練習した',         s => s.maxStreak >= 30],
+  ['words50',  '🗂', '言葉コレクター', '言葉帳が50語になった',       s => Object.keys(s.words).length >= 50],
+  ['words200', '💎', '言葉の宝石箱',   '言葉帳が200語になった',      s => Object.keys(s.words).length >= 200],
+  ['words500', '🧠', '歩く辞書',       '言葉帳が500語になった',      s => Object.keys(s.words).length >= 500],
+  ['perfect',  '💯', '全問正解',       '1回のチャレンジで全問正解',  s => s.cnt.perfect >= 1],
+  ['perfect10','🎯', '百発百中',       '全問正解を10回達成',         s => s.cnt.perfect >= 10],
+  ['say30',    '🗣', '声出し見習い',   '声に出して言った回数30回',   s => s.cnt.said >= 30],
+  ['say200',   '📢', '声出し名人',     '声に出して言った回数200回',  s => s.cnt.said >= 200],
+  ['speed15',  '⚡', 'スピードスター', '60秒で15問正解',             s => s.best >= 15],
+  ['speed25',  '🚀', '光速の語彙',     '60秒で25問正解',             s => s.best >= 25],
+  ['tsukkomi20','🤚','ツッコミ見習い', 'ツッコミ道場を20回',         s => s.cnt.tsukkomi >= 20],
+  ['sango20',  '🎙', '3語の語り部',    '3語スピーチを20回',          s => s.cnt.sango >= 20],
+  ['weak10',   '💪', '苦手克服',       '苦手だった問題に10回正解',   s => s.cnt.weakFixed >= 10],
+  ['used10',   '🌱', '実戦派',         '今日の言葉を会話で10回使った', s => s.cnt.used >= 10],
+  ['rank5',    '🎽', '5級',           '昇段試験で5級になった',      s => s.rank >= 5],
+  ['shodan',   '🥋', '初段',           '昇段試験で初段になった',     s => s.rank >= 10],
+  ['judan',    '🐉', '十段',           '最高段位の十段に到達',       s => s.rank >= 19],
+  ['mission1', '🎯', 'ミッション達成', '今日のミッションを全部達成', s => s.cnt.missionDays >= 1],
+  ['mission10','🏹', 'ミッション10日', 'ミッション全達成が10日',     s => s.cnt.missionDays >= 10],
+  ['kaiwa10',  '🗨', '会話上手',       '会話シミュレーションを10本', s => s.cnt.kaiwa >= 10],
+  ['endless20','♾', '20問連続',       '連続正解チャレンジで20問連続', s => s.bestStreak >= 20],
+  ['endless50','🌀', '50問連続',       '連続正解チャレンジで50問連続', s => s.bestStreak >= 50],
+  ['course1',  '🔥', '上級突破',       '難関コース「上級」をクリア',   s => !!(s.course[1] || {}).cleared],
+  ['course2',  '☄', '超上級突破',     '難関コース「超上級」をクリア', s => !!(s.course[2] || {}).cleared],
+  ['course3',  '💀', '地獄の生還者',   '難関コース「地獄」をクリア',   s => !!(s.course[3] || {}).cleared],
+  ['boss1',    '⚔', '初勝利',         'ボスを初めて倒した',           s => Object.values(s.boss).some(b => b && b.win)],
+  ['bossAll',  '🐉', '言葉の神殺し',   'ラスボス「言葉の神」を倒した', s => !!(s.boss.b6 || {}).win],
+  ['master50', '🌳', '定着50語',       '間隔をあけた復習で50問が定着', s => masteredCount(s) >= 50],
+  ['master200','🏔', '定着200語',      '間隔をあけた復習で200問が定着', s => masteredCount(s) >= 200],
+  ['reibun20', '✍', '例文職人',       '自分の例文を20個作った',       s => s.cnt.reibun >= 20],
+  ['useword10','🗣', '実戦の鬼',       '言葉帳の言葉を会話で10回使った', s => s.cnt.usedWord >= 10],
+  ['adv10',    '🌱', '草原を抜けた',   '冒険マップで最初の土地をクリア', s => (s.adv || {}).pos >= 10],
+  ['adv50',    '⛰', '半分まで来た',   '冒険マップで50マス進んだ',     s => (s.adv || {}).pos >= 50],
+  ['adv100',   '🐉', '神殿に到着',     '冒険マップを100マス踏破',      s => (s.adv || {}).pos >= 100],
+  ['dokkai30', '📖', '読み解き上手',   '読解の問題を30問解いた',       s => s.cnt.dokkai >= 30],
+  ['dokkai100','🔎', '読解の達人',     '読解の問題を100問解いた',      s => s.cnt.dokkai >= 100],
+  ['ruigo10',  '🏃', '類語ランナー',   '類語マラソンを10回走った',     s => s.cnt.ruigo >= 10],
+  ['ruigo15',  '🏅', '言葉の泉',       '類語マラソン1回で15個言えた',  s => s.ruigoBest >= 15],
+  ['allmodes', '🌈', '全種目制覇',     'すべての遊び方を1回以上遊んだ', s => MODES.every(m => !modeCount(m.id) || s.played[m.id])],
+];
+
+// ===== 保存データ =====
+const KEY = 'iikae_dojo_v1';
+function blank() {
+  return { point:0, streak:0, maxStreak:0, lastDay:'', stats:{}, words:{}, best:0, usedDay:'',
+    days:{}, badges:{}, played:{}, settings:{ n:5, sound:true }, rank:0, kplayed:{}, course:{}, boss:{}, bestStreak:0,
+    daily:{ day:'', c:{}, done:{}, list:[], all:false }, shindan:[], ruigo:{}, ruigoBest:0, adv:{ pos:0, lastDay:'' }, hist:{},
+    cnt:{ answered:0, said:0, perfect:0, tsukkomi:0, sango:0, free:0, weakFixed:0, used:0, kaiwa:0, missionDays:0, exams:0, reibun:0, usedWord:0, srs:0, ruigo:0, dokkai:0 } };
+}
+const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+// 読み込んだ記録の形を整える(おかしな所は空に戻す)。壊れていたら例外を出す
+function normalize(raw) {
+  if (!isObj(raw)) throw new Error('形が違う');
+  const b = blank();
+  const s = Object.assign(b, raw);
+  for (const k of ['stats', 'words', 'days', 'badges', 'played', 'kplayed', 'course', 'boss', 'ruigo']) if (!isObj(s[k])) s[k] = {};
+  for (const k of ['point', 'streak', 'maxStreak', 'best', 'rank', 'bestStreak', 'ruigoBest']) { s[k] = Number(s[k]); if (!isFinite(s[k]) || s[k] < 0) s[k] = 0; }
+  s.rank = Math.min(Math.floor(s.rank), 19);
+  s.settings = Object.assign(blank().settings, isObj(s.settings) ? s.settings : {});
+  s.cnt = Object.assign(blank().cnt, isObj(s.cnt) ? s.cnt : {});
+  s.daily = Object.assign(blank().daily, isObj(s.daily) ? s.daily : {});
+  if (!Array.isArray(s.daily.list)) s.daily.list = [];
+  if (!isObj(s.daily.c)) s.daily.c = {};
+  if (!isObj(s.daily.done)) s.daily.done = {};
+  for (const w of Object.keys(s.words)) {
+    const e = s.words[w];
+    if (!isObj(e)) { delete s.words[w]; continue; }
+    if (e.mine !== undefined && !Array.isArray(e.mine)) e.mine = [];
+    e.ok = Number(e.ok) || 0; e.ng = Number(e.ng) || 0;
+  }
+  s.daily.list = s.daily.list.filter(isObj);
+  if (![5, 10, 20].includes(Number(s.settings.n))) s.settings.n = 5; else s.settings.n = Number(s.settings.n);
+  if (!Array.isArray(s.shindan)) s.shindan = [];
+  if (!isObj(s.adv)) s.adv = { pos:0, lastDay:'' };
+  s.adv.pos = Math.max(0, Math.floor(Number(s.adv.pos) || 0));
+  if (typeof s.adv.lastDay !== 'string') s.adv.lastDay = '';
+  if (!isObj(s.hist)) s.hist = {};
+  for (const k of Object.keys(s.hist)) if (!isObj(s.hist[k])) delete s.hist[k];
+  s.shindan = s.shindan.filter(x => isObj(x) && isFinite(Number(x.s)) && typeof x.d === 'string');
+  return migrate(s);
+}
+let loadNotice = '';
+function load() {
+  let txt = null;
+  try { txt = localStorage.getItem(KEY); }
+  catch (e) { loadNotice = 'このブラウザでは記録を保存できない設定になっています。遊べますが、閉じると記録は残りません。'; return blank(); }
+  if (!txt) return blank();
+  try { return normalize(JSON.parse(txt)); }
+  catch (e) {
+    // 壊れた記録は消さずに別の場所へ退避してから、まっさらで始める
+    try { const bk = KEY + '_broken'; if (localStorage.getItem(bk) == null) localStorage.setItem(bk, txt); else localStorage.setItem(bk + '_' + Date.now(), txt); } catch (e2) {}
+    loadNotice = '前の記録がうまく読めなかったので、控えに残して新しく始めました。';
+    return blank();
+  }
+}
+function migrate(s) {
+  // 古い版の成績(番号で記録していたもの)を新しい形に移す
+  for (const k of Object.keys(s.stats)) {
+    let m = null, n = null;
+    if (/^\d+$/.test(k)) { m = 'iikae'; n = +k; }
+    else { const r = k.match(/^(\w+):(\d+)$/); if (r && IDS[r[1]]) { m = r[1]; n = +r[2]; } }
+    if (m !== null) {
+      const nk = IDS[m][n];
+      if (nk && !s.stats[nk]) s.stats[nk] = s.stats[k];
+      delete s.stats[k];
+    }
+  }
+  if (s.streak > s.maxStreak) s.maxStreak = s.streak;
+  return s;
+}
+let S = load();
+let saveWarned = false;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) {
+    if (!saveWarned) { saveWarned = true; setTimeout(() => toast('⚠ 記録を保存できませんでした(スマホの空き容量や設定を確認してください)'), 0); }
+  }
+}
+
+function dayStr(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function today() { return dayStr(new Date()); }
+function yesterday() { const y = new Date(); y.setDate(y.getDate() - 1); return dayStr(y); }
+function markPracticed() {
+  const t = today();
+  S.days[t] = (S.days[t] || 0) + 1;
+  advCheck();
+  if (S.lastDay !== t) {
+    S.streak = (S.lastDay === yesterday()) ? S.streak + 1 : 1;
+    S.lastDay = t;
+    if (S.streak > S.maxStreak) S.maxStreak = S.streak;
+  }
+  save(); checkBadges();
+}
+function streakNow() {
+  if (!S.lastDay) return 0;
+  return (S.lastDay === today() || S.lastDay === yesterday()) ? S.streak : 0;
+}
+
+// ===== 共通 =====
+const $ = id => document.getElementById(id);
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function rand(a) { return a[Math.floor(Math.random() * a.length)]; }
+const SCREENS = ['home','quiz','narabe','time','result','free','book','record','settings','kaiwa','course','bossmap','boss','reibun','jiten','ruigo','adv'];
+function show(id) {
+  SCREENS.forEach(s => $(s).classList.toggle('hidden', s !== id));
+  window.scrollTo(0, 0);
+}
+function goHome() { stopRuigoTimer(); rgOn = false; stopListen(); stopTimer(); stopFreeTimer(); stopSpeak(); stopQTimer(); stopBossTimer(); renderHome(); show('home'); }
+// 画面が切り替わった直後0.4秒は、選択肢を押しても反応しない(「次へ」の二度押し対策)
+let shownAt = 0;
+function justShown() { shownAt = Date.now(); }
+function tooSoon() { return Date.now() - shownAt < 400; }
+function played(mode) { if (!S.played[mode]) { S.played[mode] = 1; save(); } }
+
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  $('toastBox').appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+// 効果音(パソコン内で音を作るので、音声ファイルはいらない)
+let AC = null;
+function beep(seq) {
+  if (!S.settings.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    let t = AC.currentTime;
+    seq.forEach(([f, d, type]) => {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = type || 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d);
+      t += d * 0.85;
+    });
+  } catch (e) {}
+}
+const SND_OK = [[880, .12], [1320, .2]];
+const SND_NG = [[300, .15, 'triangle'], [220, .3, 'triangle']];
+const SND_UP = [[523, .12], [659, .12], [784, .12], [1047, .35]];
+
+function addPoint(n) {
+  const before = titleOf(S.point);
+  S.point += n; save();
+  const after = titleOf(S.point);
+  if (after !== before) { toast('🎉 称号アップ!「' + after + '」'); beep(SND_UP); }
+}
+function checkBadges() {
+  BADGES.forEach(([id, ic, name, , cond]) => {
+    if (!S.badges[id] && cond(S)) {
+      S.badges[id] = today(); save();
+      toast('🏅 バッジ獲得: ' + ic + ' ' + name);
+      beep(SND_UP);
+    }
+  });
+}
+
+function addWords(words, ok, ex) {
+  (words || []).forEach(([w, m]) => {
+    if (!w) return;
+    const e = S.words[w] || { m, ok:0, ng:0, ex: ex || '' };
+    e.m = m; if (ex) e.ex = ex;
+    if (ok) e.ok++; else e.ng++;
+    S.words[w] = e;
+  });
+}
+function record(id, ok) {
+  const st = S.stats[id] || { ok:0, ng:0, seen:0 };
+  if (ok && st.ng > st.ok) S.cnt.weakFixed++;
+  const first = st.seen === 0;
+  st.seen++; if (ok) st.ok++; else st.ng++;
+  // 間隔をあけた復習: 正解するたびに次に出す日を延ばし、間違えたら翌日に戻す
+  if (ok) {
+    st.stage = Math.min((st.stage || 0) + (first ? 2 : 1), SRS_DAYS.length);
+    st.due = dayNo() + SRS_DAYS[st.stage - 1];
+  } else {
+    st.stage = 0; st.due = dayNo() + 1;
+  }
+  if (roundKind === 'srs') dailyInc('srs');
+  S.stats[id] = st;
+  S.cnt.answered++;
+  dailyInc('ans');
+  const h = histToday(); h.a = (h.a || 0) + 1; if (ok) h.o = (h.o || 0) + 1;
+  advCheck();
+  if (ok) dailyInc('ok');
+  if (roundKind === 'review' && id.split(':')[0] !== 'kaiwa') dailyInc('review');
+}
+
+// ===== ホーム =====
+function renderHome() {
+  renderAdvCard();
+  const sdl = S.shindan[S.shindan.length - 1];
+  $('sdLast').textContent = sdl ? `(前回 ${sdl.s}点)` : '';
+  const now = titleOf(S.point);
+  const next = TITLES.find(([p]) => p > S.point);
+  $('titleNow').textContent = now;
+  $('titleNext').textContent = next ? `次の称号「${next[1]}」まで あと${next[0] - S.point}ポイント` : '最高の称号です。もう人に教えられるレベル。';
+  $('stPoint').textContent = S.point;
+  $('stStreak').textContent = streakNow() + '日';
+  $('stWords').textContent = Object.keys(S.words).length;
+  $('stBadge').textContent = Object.keys(S.badges).length + '/' + BADGES.length;
+
+  const box = $('modeGroups'); box.innerHTML = '';
+  GROUPS.forEach((gname, gi) => {
+    const lab = document.createElement('div'); lab.className = 'section-label'; lab.textContent = gname;
+    const grid = document.createElement('div'); grid.className = 'modes';
+    MODES.filter(m => m.g === gi).forEach(m => {
+      const n = modeCount(m.id);
+      const b = document.createElement('button');
+      b.className = 'mode';
+      const extra = m.id === 'time' ? ` ・最高${S.best}問` : '';
+      b.innerHTML = `<b>${m.icon} ${esc(m.name)}</b><small>${esc(m.desc)}</small><span class="cnt">${n ? n + '問' + extra : '準備中'}</span>`;
+      b.disabled = n === 0;
+      b.onclick = m.start;
+      grid.appendChild(b);
+    });
+    box.appendChild(lab); box.appendChild(grid);
+  });
+  renderToday();
+  renderMissions();
+  renderRank();
+  renderSrs();
+}
+
+// 今日の言葉(日付で決まる)
+function allWordList() {
+  const list = [], seen = new Set();
+  const push = (w, m, ex) => { if (w && m && !seen.has(w)) { seen.add(w); list.push({ w, m, ex: ex || '' }); } };
+  D.imi.forEach(q => push(q.w, q.a, q.ex));
+  D.iikae.forEach(q => (q.w || []).forEach(([w, m]) => push(w, m, q.b)));
+  D.anaume.forEach(q => (q.w || []).forEach(([w, m]) => push(w, m, q.full)));
+  D.tatoe.forEach(q => (q.w || []).forEach(([w, m]) => push(w, m, q.b)));
+  return list;
+}
+function renderToday() {
+  const list = allWordList();
+  if (!list.length) { $('todayCard').classList.add('hidden'); return; }
+  const d = new Date();
+  const seed = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
+  const t = list[(seed * 7919) % list.length];
+  $('todayWord').textContent = t.w;
+  $('todayMean').textContent = t.m;
+  $('todayEx').textContent = t.ex ? '例:' + t.ex : '';
+  const used = S.usedDay === today();
+  $('todayBtn').disabled = used;
+  $('todayBtn').textContent = used ? '✔ 今日は使えた！また明日' : '今日、会話で使えた！(+10)';
+}
+function usedToday() {
+  if (S.usedDay === today()) return;
+  S.usedDay = today(); S.cnt.used++;
+  addPoint(10); markPracticed(); beep(SND_OK);
+  toast('実戦で使えたのが一番えらい。+10pt');
+  renderHome();
+}
+
+// ===== 問題をそろった形にする =====
+function highlight(text, part) {
+  const t = esc(text), p = esc(part || '');
+  return p && t.includes(p) ? t.replace(p, '<mark>' + p + '</mark>') : t;
+}
+function choicesOf(q) { return [{ t:q.a, ok:true }].concat((q.n || []).map(([t, tk]) => ({ t, tk }))); }
+const BASE_MODE = { h_imi:'imi', h_yomi:'yomi', h_koji:'imi', h_iikae:'iikae' };
+const HARD_CAT = { h_imi:'🔥 難関・意味', h_yomi:'🔥 難関・読み', h_koji:'🔥 難関・故事成語/四字熟語', h_iikae:'🔥 難関・言い換え' };
+function makeQ(mode, i) {
+  const r = makeQBase(mode, i);
+  if (HARD_CAT[mode]) {
+    const q = D[mode][i];
+    r.cat = HARD_CAT[mode] + '(' + ['', '上級', '超上級', '地獄'][q.lv || 1] + ')';
+    if (mode === 'h_koji') { r.ask = 'この言葉の意味は？'; if (q.o) r.exp = '由来:' + q.o; }
+  }
+  return r;
+}
+function makeQBase(mode, i) {
+  const q = D[mode][i];
+  const base = { id: IDS[mode][i], mode, scene:'', exp:'' };
+  if (DK_CAT[mode]) {
+    return Object.assign(base, { cat: DK_CAT[mode],
+      prompt: `<div class="passage"><span class="pt">${esc(q.t || '')}</span>${esc(q.text || '')}</div><div class="dk-q">${esc(q.q || '')}</div>`,
+      ask: '', choices: choicesOf(q), answer: q.a, speak: '', words: q.w || [], exp: q.why ? '読むコツ:' + q.why : '' });
+  }
+  switch (BASE_MODE[mode] || mode) {
+    case 'iikae': case 'keigo': case 'tatoe':
+      return Object.assign(base, { cat: (mode === 'tatoe' ? 'たとえ上手「' : '「') + q.c + '」', scene: q.s, prompt: highlight(q.l, q.k),
+        ask: mode === 'keigo' ? '↑ 大人ならどう言う？' : mode === 'tatoe' ? '↑ ぴったりのたとえはどれ？' : '↑ これ、どう言い換える？いちばん合う言葉を選んで。',
+        choices: choicesOf(q), answer: q.a, speak: q.b, words: q.w });
+    case 'imi':
+      return Object.assign(base, { cat: '意味当て',
+        prompt: `<span class="bigword">${esc(q.w)}</span> <span class="yomi">(${esc(q.y || '')})</span>`,
+        ask: 'この言葉の意味は？', choices: choicesOf(q), answer: q.a, speak: q.ex, words: [[q.w, q.a]] });
+    case 'yomi':
+      return Object.assign(base, { cat: '読み方',
+        prompt: `<span class="bigword">${esc(q.w)}</span>`,
+        ask: 'この言葉の読み方は？', choices: choicesOf(q), answer: q.a, speak: q.ex,
+        words: [[q.w + '(' + q.a + ')', q.m]] });
+    case 'katakana':
+      return Object.assign(base, { cat: 'カタカナ語',
+        prompt: `<span class="bigword">${esc(q.w)}</span>`,
+        ask: '日本語で言うと？', choices: choicesOf(q), answer: q.a, speak: q.ex, words: [[q.w, q.a]] });
+    case 'taigi':
+      return Object.assign(base, { cat: '反対語',
+        prompt: `<span class="bigword">${esc(q.q)}</span> <span class="yomi">(${esc(q.y || '')})</span>`,
+        ask: '反対の意味の言葉はどれ？', choices: choicesOf(q), answer: q.a, speak: q.ex, words: q.w });
+    case 'anaume':
+      return Object.assign(base, { cat: q.c || '穴埋め',
+        prompt: esc(q.s).replace(/＿+/, '<span class="blank">＿＿</span>'),
+        ask: '＿＿に入るのはどれ？', choices: choicesOf(q), answer: q.a, speak: q.full, words: q.w });
+    case 'goyou':
+      return Object.assign(base, { cat: 'どっちが正しい？',
+        prompt: esc(q.q).replace(/〔[^〕]*〕/, '<span class="blank">〔　〕</span>'),
+        ask: '〔　〕に入る正しい方はどっち？',
+        choices: [{ t:q.a, ok:true }, { t:q.x, tk:q.tk }],
+        answer: q.a, speak: q.q.replace(/〔[^〕]*〕/, q.a), words: q.w, exp: q.exp });
+  }
+}
+
+// ===== 出題の選び方(初めての問題と、間違えた問題が出やすい) =====
+function weightOf(id) {
+  const st = S.stats[id];
+  if (!st || st.seen === 0) return 5;
+  return Math.max(0.3, 1 + st.ng * 3 - st.ok * 0.5);
+}
+function isWeak(id) { const st = S.stats[id]; return !!st && st.ng > st.ok; }
+function pickWeighted(pool, n) {
+  pool = pool.slice(); const out = [];
+  while (out.length < n && pool.length) {
+    const total = pool.reduce((s, x) => s + x.w, 0);
+    let r = Math.random() * total, k = 0;
+    while (r > pool[k].w && k < pool.length - 1) { r -= pool[k].w; k++; }
+    out.push(pool[k]); pool.splice(k, 1);
+  }
+  return out;
+}
+function poolOf(modes, weakOnly) {
+  const pool = [];
+  modes.forEach(m => D[m].forEach((_, i) => {
+    const id = IDS[m][i];
+    if (weakOnly && !isWeak(id)) return;
+    pool.push({ m, i, id, w: weightOf(id) });
+  }));
+  return pool;
+}
+
+// ===== 4択・2択クイズ =====
+let roundKind = 'normal';
+let round = [], qi = 0, roundPoint = 0, roundCorrect = 0, answered = false, spoke = false, current = null, againFn = null;
+
+function startChoice(mode) {
+  roundKind = 'normal';
+  againFn = () => startChoice(mode);
+  played(mode);
+  begin(pickWeighted(poolOf([mode]), S.settings.n));
+}
+function startMix() {
+  roundKind = 'normal';
+  againFn = startMix;
+  const avail = CHOICE_MODES.filter(m => D[m].length);
+  const pools = {}; avail.forEach(m => pools[m] = poolOf([m]));
+  const picks = [];
+  for (let tries = 0; picks.length < S.settings.n && tries < 200; tries++) {
+    const m = rand(avail);
+    const got = pickWeighted(pools[m].filter(x => !picks.some(p => p.id === x.id)), 1);
+    if (got.length) picks.push(got[0]);
+  }
+  begin(picks);
+}
+function startReview() {
+  roundKind = 'review';
+  againFn = startReview;
+  const pool = poolOf(CHOICE_MODES.concat(HARD_MODES), true);
+  if (!pool.length) { alert('苦手な問題はまだありません。まずはほかの遊び方で遊んでみよう。'); return; }
+  begin(pickWeighted(pool, S.settings.n));
+}
+function begin(picks) {
+  round = picks.map(p => makeQ(p.m, p.i)); qi = 0; roundPoint = 0; roundCorrect = 0;
+  show('quiz'); renderQ();
+}
+
+function renderQ() {
+  stopListen(); stopSpeak();
+  answered = false; spoke = false;
+  current = round[qi];
+  if (roundKind === 'course') {
+    $('qNum').textContent = `${courseCur.icon} ${courseCur.name} ${qi + 1} / ${round.length}問目` + (courseCur.survival ? '(1問でも間違えたら終了)' : `(${courseCur.pass}問正解で合格)`);
+  } else if (roundKind === 'endless') {
+    $('qNum').textContent = `♾ 連続正解 ${qi + 1}問目(最高 ${S.bestStreak}問)`;
+  } else {
+    $('qNum').textContent = roundKind === 'shindan' ? `🩺 語彙力診断 ${qi + 1} / ${round.length}問目(だんだん難しくなる)` : (roundKind === 'exam' ? '🥋 昇段試験 ' : '') + `${qi + 1} / ${round.length}問目` + (roundKind === 'exam' ? '(8問正解で合格)' : '');
+  }
+  $('qPoint').textContent = `今回 +${roundPoint}pt`;
+  $('qBar').style.width = (roundKind === 'endless' ? Math.min(100, qi / Math.max(S.bestStreak, 10) * 100) : qi / round.length * 100) + '%';
+  $('qNext').textContent = '次へ ▶';
+  stopQTimer();
+  if (roundKind === 'course' && courseCur.time) startQTimer(courseCur.time);
+  $('qCat').textContent = current.cat;
+  $('qScene').textContent = current.scene;
+  $('qScene').classList.toggle('hidden', !current.scene);
+  $('qPrompt').innerHTML = current.prompt;
+  $('qAsk').textContent = current.ask;
+  const box = $('qChoices'); box.innerHTML = '';
+  shuffle(current.choices).forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'choice'; b.textContent = c.t;
+    b.onclick = () => answer(b, c);
+    box.appendChild(b);
+  });
+  $('qResult').classList.add('hidden');
+  justShown();
+  $('heard').textContent = '';
+  $('saidBtn').disabled = false; $('saidBtn').textContent = '言えた！(+5)';
+  $('micBtn').classList.toggle('hidden', !Recog);
+}
+
+function answer(btn, c) {
+  if (answered || (btn && tooSoon())) return;
+  answered = true;
+  stopQTimer();
+  const ok = !!c.ok;
+  lastOk = ok;
+  document.querySelectorAll('#qChoices .choice').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === current.answer) b.classList.add('right');
+  });
+  const box = $('qTsukkomi');
+  const exp = current.exp ? '<div class="small" style="margin-top:6px">💡 ' + esc(current.exp) + '</div>' : '';
+  record(current.id, ok);
+  if (roundKind === 'shindan') sdOk[qi] = ok;
+  if (DK_CAT[current.mode]) { S.cnt.dokkai = (S.cnt.dokkai || 0) + 1; dailyInc('dokkai'); }
+  if (ok) {
+    const gain = roundKind === 'course' ? courseCur.pts : roundKind === 'endless' ? 3 : 10;
+    roundCorrect++; roundPoint += gain; addPoint(gain); beep(SND_OK);
+    box.className = 'tsukkomi ok';
+    box.innerHTML = '<div class="who">⭕ 正解 +' + gain + 'pt</div>' + esc(rand(DK_CAT[current.mode] ? DK_OK_LINES : OK_LINES)) + exp;
+  } else {
+    beep(SND_NG);
+    if (btn) btn.classList.add('wrong');
+    box.className = 'tsukkomi ng';
+    box.innerHTML = '<div class="who">🌱 師範からひと言</div>' + esc(c.tk || '') +
+      '<br><span class="small">正解は「' + esc(current.answer) + '」。</span>' + exp;
+  }
+  addWords(current.words, ok, current.speak);
+  save(); markPracticed();
+  $('qWords').innerHTML = '<div class="small">📌 覚えておきたい言葉</div>' +
+    (current.words || []).map(([w, m]) => `<div><b>${esc(w)}</b> … ${esc(m)}</div>`).join('');
+  $('qWords').classList.toggle('hidden', !(current.words || []).length);
+  $('qBetter').textContent = '「' + (current.speak || '') + '」';
+  $('qSpeak').classList.toggle('hidden', !current.speak);
+  $('qResult').classList.remove('hidden');
+  $('qPoint').textContent = `今回 +${roundPoint}pt`;
+  const ends = !ok && (roundKind === 'endless' || (roundKind === 'course' && courseCur.survival));
+  if (roundKind === 'endless' && ok && roundCorrect > (S.bestStreak || 0)) { S.bestStreak = roundCorrect; save(); checkBadges(); }
+  if (roundKind === 'course' && (ends || qi === round.length - 1)) courseSettle(roundCorrect, qi + 1);
+  if (ends || qi === round.length - 1 && roundKind !== 'endless') $('qNext').textContent = '結果を見る ▶';
+}
+
+function saidIt() {
+  if (spoke) return;
+  spoke = true; roundPoint += 5; S.cnt.said++; addPoint(5); dailyInc('said'); checkBadges();
+  $('saidBtn').disabled = true; $('saidBtn').textContent = '✔ 言えた +5pt';
+  $('qPoint').textContent = `今回 +${roundPoint}pt`;
+}
+
+function nextQ() {
+  stopQTimer(); stopListen();
+  if (roundKind === 'endless') {
+    if (!lastOk) return showEndlessResult(roundCorrect);
+    const p = endlessPick(); round.push(makeQ(p.m, p.i));
+  }
+  if (roundKind === 'course' && courseCur.survival && !lastOk) return showCourseResult(roundCorrect, qi + 1);
+  qi++;
+  if (qi >= round.length) return showRoundResult();
+  renderQ();
+}
+
+function showRoundResult() {
+  stopListen();
+  const c = roundCorrect, n = round.length;
+  $('rAgain').textContent = 'もう1回';
+  if (roundKind === 'exam') return showExamResult(c, n);
+  if (roundKind === 'shindan') return showShindanResult();
+  if (roundKind === 'course') return showCourseResult(c, n);
+  if (c === n && n >= 5) { S.cnt.perfect++; save(); checkBadges(); beep(SND_UP); }
+  $('rLabel').textContent = '今回の結果';
+  $('rScore').textContent = `${c} / ${n}`;
+  $('rComment').textContent =
+    c === n ? '全問正解！すばらしい。言葉の引き出しがどんどん増えてるね。' :
+    c >= n * 0.6 ? 'よくできました！間違えた問題は復習でまた出るから、次はきっと大丈夫。' :
+    c >= 1 ? 'ナイスチャレンジ！知らない言葉に出会えた分だけ、確実に前進してるよ。' :
+             '今日は新しい言葉にたくさん出会えた日！ここで覚えた言葉は、明日の会話で役に立つよ。';
+  $('rPoint').textContent = `今回 +${roundPoint}ポイント(合計 ${S.point})`;
+  $('rWordsLabel').textContent = '今回出てきた言葉';
+  $('rWords').innerHTML = round.flatMap(q => (q.words || []).map(([w, m]) =>
+    `<div class="book-item"><b>${esc(w)}</b><div class="m">${esc(m)}</div></div>`)).join('') || '<div class="small">なし</div>';
+  $('rAgain').textContent = 'もう1回';
+  $('rAgain').onclick = againFn;
+  show('result');
+}
+
+// ===== 強さ並べ替え =====
+let nRound = [], ni = 0, nSel = [], nPoint = 0, nCorrect = 0, nDone = false;
+function startNarabe() {
+  roundKind = 'normal'; againFn = startNarabe; played('narabe');
+  nRound = pickWeighted(poolOf(['narabe']), S.settings.n).map(p => p.i);
+  ni = 0; nPoint = 0; nCorrect = 0;
+  show('narabe'); renderNarabe();
+}
+function renderNarabe() {
+  const q = D.narabe[nRound[ni]];
+  nSel = []; nDone = false;
+  $('nNum').textContent = `${ni + 1} / ${nRound.length}問目`;
+  $('nPoint').textContent = `今回 +${nPoint}pt`;
+  $('nBar').style.width = (ni / nRound.length * 100) + '%';
+  $('nTitle').textContent = 'お題:' + q.t;
+  const box = $('nChoices'); box.innerHTML = '';
+  let order = shuffle(q.items);
+  for (let k = 0; k < 10 && order.join() === q.items.join(); k++) order = shuffle(q.items);
+  order.forEach(t => {
+    const b = document.createElement('button');
+    b.className = 'choice nb'; b.textContent = t;
+    b.onclick = () => narabeTap(b, t);
+    box.appendChild(b);
+  });
+  $('nReset').classList.remove('hidden');
+  $('nResult').classList.add('hidden');
+  justShown();
+}
+function narabeTap(b, t) {
+  if (nDone || nSel.includes(t) || tooSoon()) return;
+  nSel.push(t);
+  const s = document.createElement('span'); s.className = 'num'; s.textContent = nSel.length;
+  b.appendChild(s); b.disabled = true;
+  if (nSel.length === D.narabe[nRound[ni]].items.length) narabeJudge();
+}
+function narabeReset() {
+  if (nDone) return;
+  nSel = [];
+  document.querySelectorAll('#nChoices .choice').forEach(b => { b.disabled = false; const s = b.querySelector('.num'); if (s) s.remove(); });
+}
+function narabeJudge() {
+  nDone = true;
+  const idx = nRound[ni], q = D.narabe[idx];
+  const ok = nSel.join('|') === q.items.join('|');
+  const box = $('nTsukkomi');
+  record(IDS.narabe[idx], ok);
+  if (ok) {
+    nCorrect++; nPoint += 10; addPoint(10); beep(SND_OK);
+    box.className = 'tsukkomi ok';
+    box.innerHTML = '<div class="who">⭕ 正解 +10pt</div>' + esc(rand(OK_LINES));
+  } else {
+    beep(SND_NG);
+    box.className = 'tsukkomi ng';
+    box.innerHTML = '<div class="who">🌱 惜しい！</div>いい線いってるよ。言葉の「温度」の違いが分かってくると、場面に合わせて使い分けられるようになるよ。';
+  }
+  $('nOrder').innerHTML = q.items.map((t, k) =>
+    `<li class="${nSel[k] === t ? 'okline' : 'ngline'}">${k + 1}. ${esc(t)}${nSel[k] !== t ? ' <span class="small">(あなた:' + esc(nSel[k]) + ')</span>' : ''}</li>`).join('') +
+    (q.exp ? `<div class="small" style="margin-top:6px">💡 ${esc(q.exp)}</div>` : '');
+  $('nWords').innerHTML = '<div class="small">📌 覚えておきたい言葉</div>' + (q.w || []).map(([w, m]) => `<div><b>${esc(w)}</b> … ${esc(m)}</div>`).join('');
+  $('nWords').classList.toggle('hidden', !(q.w || []).length);
+  addWords(q.w, ok, '');
+  save(); markPracticed();
+  $('nReset').classList.add('hidden');
+  $('nResult').classList.remove('hidden');
+  $('nPoint').textContent = `今回 +${nPoint}pt`;
+}
+function nextNarabe() {
+  ni++;
+  if (ni < nRound.length) return renderNarabe();
+  if (nCorrect === nRound.length && nRound.length >= 5) { S.cnt.perfect++; save(); checkBadges(); }
+  $('rLabel').textContent = '強さ並べ替えの結果';
+  $('rScore').textContent = `${nCorrect} / ${nRound.length}`;
+  $('rComment').textContent = nCorrect === nRound.length ? '完璧！言葉の温度が分かっていて、すばらしいです。' : '言葉の強さの差は、使い分けの第一歩。何回もやれば体で覚える。';
+  $('rPoint').textContent = `今回 +${nPoint}ポイント(合計 ${S.point})`;
+  $('rWordsLabel').textContent = '今回出てきた言葉';
+  $('rWords').innerHTML = nRound.flatMap(i => (D.narabe[i].w || []).map(([w, m]) =>
+    `<div class="book-item"><b>${esc(w)}</b><div class="m">${esc(m)}</div></div>`)).join('') || '<div class="small">なし</div>';
+  $('rAgain').textContent = 'もう1回';
+  $('rAgain').onclick = againFn;
+  show('result');
+}
+
+// ===== 60秒タイムアタック =====
+let tTimer = null, tLeft = 60, tScore = 0, tMiss = [], tCur = null, tLock = false, tUsed = new Set();
+function startTime() {
+  roundKind = 'normal'; againFn = startTime; played('time');
+  tLeft = 60; tScore = 0; tMiss = []; tUsed = new Set(); tLock = false;
+  $('tTimer').textContent = tLeft; $('tScore').textContent = '0問正解';
+  show('time'); nextTime();
+  stopTimer();
+  tTimer = setInterval(() => {
+    tLeft--; $('tTimer').textContent = tLeft;
+    if (tLeft <= 0) endTime(false);
+  }, 1000);
+}
+let tNextId = null;
+function stopTimer() {
+  if (tTimer) { clearInterval(tTimer); tTimer = null; }
+  if (tNextId) { clearTimeout(tNextId); tNextId = null; }
+}
+function nextTime() {
+  let pool = poolOf(CHOICE_MODES).filter(x => !tUsed.has(x.id));
+  if (!pool.length) { tUsed = new Set(); pool = poolOf(CHOICE_MODES); }
+  const p = rand(pool); tUsed.add(p.id);
+  tCur = makeQ(p.m, p.i);
+  $('tCat').textContent = tCur.cat;
+  $('tScene').textContent = tCur.scene || '';
+  $('tScene').classList.toggle('hidden', !tCur.scene);
+  $('tPrompt').innerHTML = tCur.prompt;
+  $('tAsk').textContent = tCur.ask;
+  const box = $('tChoices'); box.innerHTML = '';
+  shuffle(tCur.choices).forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'choice'; b.textContent = c.t;
+    b.onclick = () => timeAnswer(b, c);
+    box.appendChild(b);
+  });
+  tLock = false;
+}
+function timeAnswer(b, c) {
+  if (tLock || !tTimer) return;
+  tLock = true;
+  const ok = !!c.ok;
+  record(tCur.id, ok);
+  if (ok) { tScore++; b.classList.add('right'); beep([[990, .08]]); }
+  else {
+    b.classList.add('wrong'); beep([[220, .15, 'triangle']]);
+    document.querySelectorAll('#tChoices .choice').forEach(x => { if (x.textContent === tCur.answer) x.classList.add('right'); });
+    tMiss.push(tCur);
+  }
+  $('tScore').textContent = tScore + '問正解';
+  tNextId = setTimeout(() => { tNextId = null; if (tTimer) nextTime(); }, ok ? 350 : 1100);
+}
+function endTime(quit) {
+  if (!tTimer) return;
+  stopTimer(); save();
+  if (quit) { goHome(); return; }
+  const pts = tScore * 2;
+  const newBest = tScore > S.best;
+  if (newBest) S.best = tScore;
+  addPoint(pts); markPracticed();
+  dailyInc('time', tScore, true);
+  if (newBest) beep(SND_UP);
+  $('rLabel').textContent = '60秒タイムアタックの結果';
+  $('rScore').textContent = `${tScore}問正解`;
+  $('rComment').textContent = newBest ? '🎉 自己ベスト更新！' : `自己ベストは${S.best}問。次はきっと超えられるよ！`;
+  $('rPoint').textContent = `+${pts}ポイント(合計 ${S.point})`;
+  $('rWordsLabel').textContent = tMiss.length ? '間違えた問題(ここを覚えればもっと伸びます)' : '間違えた問題';
+  $('rWords').innerHTML = tMiss.map(q =>
+    `<div class="book-item"><div class="small">${esc(q.cat)}:${esc(q.prompt.replace(/<[^>]+>/g, ''))}</div><b>正解:${esc(q.answer)}</b>` +
+    (q.words || []).map(([w, m]) => `<div class="m">${esc(w)} … ${esc(m)}</div>`).join('') + '</div>').join('') ||
+    '<div class="small">ノーミス！すばらしいです。</div>';
+  $('rAgain').textContent = 'もう1回';
+  $('rAgain').onclick = againFn;
+  show('result');
+}
+
+// ===== 声出し(自由に言い換え・ツッコミ道場・3語スピーチ) =====
+let fMode = 'free', fOrder = [], fi = 0, fRevealed = false, fHeardText = '';
+function startFree(mode) {
+  roundKind = 'normal'; fMode = mode; played(mode);
+  fOrder = shuffle(D[mode].map((_, i) => i)); fi = 0;
+  show('free'); renderFree();
+}
+function renderFree() {
+  stopListen(); stopFreeTimer();
+  fRevealed = false; fHeardText = '';
+  const f = D[fMode][fOrder[fi]];
+  const isSango = fMode === 'sango';
+  $('fChips').classList.toggle('hidden', !isSango);
+  $('fTimerBtn').classList.toggle('hidden', !isSango);
+  $('fTimer').classList.add('hidden');
+  if (fMode === 'free') {
+    $('fCat').textContent = '自由に言い換え';
+    $('fScene').textContent = f.s;
+    $('fPrompt').textContent = '「' + f.l + '」';
+    $('fAsk').textContent = '↑ 自分の言葉で、もっと詳しく言い換えて声に出してみよう。正解はないので、思いついたまま言えばOK。';
+    $('fExLabel').textContent = '言い換えの例:';
+  } else if (fMode === 'tsukkomi') {
+    $('fCat').textContent = 'ツッコミ道場';
+    $('fScene').textContent = f.s;
+    $('fPrompt').textContent = f.boke;
+    $('fAsk').textContent = '↑ 声に出してツッコんでみよう。「なんでやねん」だけは禁止。';
+    $('fExLabel').textContent = 'ツッコミの例:';
+  } else {
+    $('fCat').textContent = '3語スピーチ';
+    $('fScene').textContent = '';
+    $('fPrompt').textContent = 'お題:' + f.t;
+    $('fChips').innerHTML = f.words.map(w => `<span class="chip">${esc(w)}</span>`).join('');
+    $('fAsk').textContent = '↑ この3つの言葉を全部使って、お題について30秒くらい話してみよう。';
+    $('fExLabel').textContent = 'お手本:';
+  }
+  $('fHeard').textContent = '';
+  $('fAnswer').classList.add('hidden');
+  justShown();
+  $('fMic').classList.toggle('hidden', !Recog);
+}
+function revealFree() {
+  const f = D[fMode][fOrder[fi]];
+  stopFreeTimer();
+  if (!fRevealed) {
+    fRevealed = true;
+    const pts = fMode === 'sango' ? 5 : 3;
+    S.cnt.said++;
+    if (fMode === 'tsukkomi') S.cnt.tsukkomi++;
+    else if (fMode === 'sango') S.cnt.sango++;
+    else S.cnt.free++;
+    addPoint(pts); markPracticed();
+    dailyInc('said'); dailyInc('voice');
+    $('fPoint').textContent = '+' + pts + 'pt';
+  }
+  if (fMode === 'sango') {
+    $('fTsukkomi').textContent = rand(SANGO_PRAISE);
+    $('fExamples').innerHTML = `<li>${esc(f.ex)}</li>`;
+    $('fWords').innerHTML = '<div class="small">📌 3つの言葉の意味</div>' + (f.w || []).map(([w, m]) => `<div><b>${esc(w)}</b> … ${esc(m)}</div>`).join('');
+    $('fWords').classList.remove('hidden');
+    addWords(f.w, true, f.ex); save();
+  } else {
+    $('fTsukkomi').textContent = rand(fMode === 'free' ? FREE_TSUKKOMI : TSUKKOMI_PRAISE);
+    $('fExamples').innerHTML = (f.ex || []).map(e => `<li>${esc(e)}</li>`).join('') +
+      (f.p ? `<div class="small" style="margin-top:6px">💡 ワザ:${esc(f.p)}</div>` : '');
+    $('fWords').classList.add('hidden');
+  }
+  $('fAnswer').classList.remove('hidden');
+}
+function saidFree() {
+  if (tooSoon()) return;
+  // マイクで聞いている途中なら、聞き取りを終わらせてから答えを出す
+  if (rec) { try { rec.stop(); } catch (e) { stopListen(); } }
+  revealFree();
+}
+function nextFree() {
+  fi++;
+  if (fi >= fOrder.length) { fi = 0; fOrder = shuffle(fOrder); }
+  renderFree();
+}
+// 3語スピーチ用の30秒タイマー
+let fTimerId = null;
+function freeTimer() {
+  stopFreeTimer();
+  let left = 30;
+  $('fTimer').classList.remove('hidden'); $('fTimer').textContent = left;
+  fTimerId = setInterval(() => {
+    left--; $('fTimer').textContent = left > 0 ? left : 'そこまで！';
+    if (left <= 0) { stopFreeTimer(); beep([[660, .2], [660, .2]]); }
+  }, 1000);
+}
+function stopFreeTimer() { if (fTimerId) { clearInterval(fTimerId); fTimerId = null; } }
+
+// ===== マイク(使える環境だけ) =====
+const Recog = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+function stopListen() {
+  if (!rec) return;
+  const old = rec; rec = null;
+  old.onresult = old.onerror = old.onend = null;
+  try { old.abort(); } catch (e) {}
+}
+function startListen(outEl, onDone, continuous) {
+  if (!Recog) return;
+  stopListen();
+  const me = new Recog();
+  rec = me;
+  rec.lang = 'ja-JP'; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = !!continuous;
+  let finalText = '';
+  outEl.textContent = continuous ? '🎤 聞いています…話し終わったら「言った！」を押してください' : '🎤 聞いています…どうぞ話してください';
+  rec.onresult = ev => {
+    if (rec !== me) return;
+    let t = '';
+    for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+    finalText = t;
+    outEl.textContent = '聞こえた言葉:「' + t + '」';
+    if (continuous) onDone(t, true);
+  };
+  rec.onerror = ev => {
+    if (rec !== me) return;
+    outEl.textContent = (ev.error === 'not-allowed')
+      ? 'マイクが使えませんでした。声に出して言ったら、となりのボタンを押してください。'
+      : 'うまく聞き取れませんでした。もう一度か、となりのボタンを押してください。';
+  };
+  rec.onend = () => { if (rec !== me) return; rec = null; if (finalText) onDone(finalText, false); };
+  try { rec.start(); } catch (e) { outEl.textContent = 'マイクを開始できませんでした。'; }
+}
+function listen() {
+  startListen($('heard'), t => { $('heard').textContent = '聞こえた言葉:「' + t + '」 ばっちり！'; saidIt(); });
+}
+function listenFree() {
+  if (fMode === 'sango') {
+    // 3語スピーチは長く話すので、話している間ずっと聞いて、使えた言葉に印をつける
+    const f = D[fMode][fOrder[fi]];
+    startListen($('fHeard'), (t, live) => {
+      fHeardText = t;
+      const chips = $('fChips').querySelectorAll('.chip');
+      f.words.forEach((w, k) => { if (t.includes(w) && chips[k]) chips[k].classList.add('used'); });
+      if (!live) {
+        const n = f.words.filter(w => t.includes(w)).length;
+        $('fHeard').textContent = 'あなた:「' + t + '」 ― 聞き取れた言葉 ' + n + '/3(漢字の聞き取りがずれることもあります)';
+        revealFree();
+      }
+    }, true);
+    return;
+  }
+  startListen($('fHeard'), t => { $('fHeard').textContent = 'あなた:「' + t + '」'; revealFree(); });
+}
+
+// ===== 読み上げ(スマホの中の声を使うので、電波なしでも動く) =====
+const TTS_OK = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+function stopSpeak() { if (TTS_OK) try { speechSynthesis.cancel(); } catch (e) {} }
+// ===== 読み上げの読み間違い対策 =====
+// 機械の声は難しい漢字を読み間違えるので、問題データにある「言葉と読み」で、ひらがなに置きかえてから読ませる。
+// 「鑑みる(かんがみる)」は送りがなの前で切り、「鑑み→かんがみ」として「鑑みて」「鑑みれば」にも効かせる。
+let YOMI_RE = null, YOMI_MAP = null;
+function buildYomiMap() {
+  YOMI_MAP = {};
+  const add = (w, y) => {
+    if (!w || !y) return;
+    w = String(w).replace(/[〜~（(].*$/, '').trim(); y = String(y).replace(/[\s　]/g, '').replace(/[〜~（(].*$/, '');
+    if (!/[一-鿿々]/.test(w) || !/^[ぁ-んー]+$/.test(y)) return;
+    // 後ろの同じかなを取って、漢字の部分と読みの部分を取り出す
+    let i = w.length, j = y.length;
+    while (i > 0 && j > 0 && w[i - 1] === y[j - 1] && /[ぁ-ん]/.test(w[i - 1])) { i--; j--; }
+    let key = w.slice(0, i), val = y.slice(0, j);
+    // 「矢面に立つ」→「矢面に立った」のように形が変わっても効くよう、送りがなの前までの形も登録(2文字以上で漢字で終わる時だけ)
+    if (i < w.length && key.length >= 2 && /[一-鿿々]$/.test(key) && val && !(key in YOMI_MAP)) YOMI_MAP[key] = val;
+    if (i < w.length) { key += w[i]; val += w[i]; }   // 送りがなの1文字目までを目印にする
+    if (key.length < 2 || !val) return;
+    if (!(key in YOMI_MAP)) YOMI_MAP[key] = val;
+  };
+  const each = (m, f) => (D[m] || []).forEach(f);
+  ['imi', 'h_imi', 'h_koji'].forEach(m => each(m, q => add(q.w, q.y)));
+  ['yomi', 'h_yomi'].forEach(m => each(m, q => add(q.w, q.a)));
+  each('taigi', q => add(q.q, q.y));
+  const keys = Object.keys(YOMI_MAP).sort((a, b) => b.length - a.length)
+    .map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  YOMI_RE = keys.length ? new RegExp(keys.join('|'), 'g') : null;
+}
+function toSpeech(t) {
+  t = String(t).replace(/[「」『』]/g, '');
+  if (!YOMI_MAP) buildYomiMap();
+  return YOMI_RE ? t.replace(YOMI_RE, k => YOMI_MAP[k] || k) : t;
+}
+function speakText(t) {
+  if (!TTS_OK || !t) return;
+  stopSpeak();
+  const u = new SpeechSynthesisUtterance(toSpeech(t));
+  u.lang = 'ja-JP'; u.rate = 0.95;
+  const v = speechSynthesis.getVoices().find(v => /ja[-_]JP/i.test(v.lang));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+function speakFree() {
+  const f = D[fMode][fOrder[fi]];
+  speakText(fMode === 'sango' ? f.ex : (f.ex || []).join('。'));
+}
+if (!TTS_OK) document.querySelectorAll('.tts').forEach(b => b.classList.add('hidden'));
+
+// ===== 今日のミッション =====
+const MISSION_POOL = [
+  ['ans',    '問題に{n}問答える',               [10, 15, 20]],
+  ['ok',     '{n}問正解する',                   [8, 12]],
+  ['said',   '声に出して{n}回言う',             [5, 8]],
+  ['time',   '60秒タイムアタックで{n}問以上',   [8, 10]],
+  ['kaiwa',  '会話シミュレーションを{n}本やる', [1]],
+  ['voice',  '声出し練習(自由・ツッコミ・3語)を{n}回', [3]],
+  ['review', '苦手復習で{n}問答える',           [5]],
+  ['srs',    '「今日の復習」で{n}問答える',     [5]],
+  ['dokkai', '読解の問題を{n}問解く',           [3, 5]],
+];
+function genMissions() {
+  const d = new Date();
+  let seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  const pool = MISSION_POOL.filter(([k]) =>
+    (k !== 'kaiwa' || D.kaiwa.length) && (k !== 'review' || poolOf(CHOICE_MODES, true).length >= 5) && (k !== 'srs' || duePool().length >= 5));
+  const out = [];
+  while (out.length < 3 && pool.length) {
+    const [k, text, ns] = pool.splice(Math.floor(rnd() * pool.length), 1)[0];
+    const n = ns[Math.floor(rnd() * ns.length)];
+    out.push({ k, n, text: text.replace('{n}', n) });
+  }
+  return out;
+}
+function ensureDaily() {
+  if (S.daily.day !== today()) {
+    S.daily = { day: today(), c: {}, done: {}, list: genMissions(), all: false };
+    save();
+  }
+}
+function dailyInc(key, n, isMax) {
+  ensureDaily();
+  const c = S.daily.c;
+  c[key] = isMax ? Math.max(c[key] || 0, n) : (c[key] || 0) + (n || 1);
+  S.daily.list.forEach((m, i) => {
+    if (!S.daily.done[i] && (c[m.k] || 0) >= m.n) {
+      S.daily.done[i] = true;
+      addPoint(20); toast('🎯 ミッション達成:' + m.text + '(+20)'); beep(SND_OK);
+    }
+  });
+  if (!S.daily.all && S.daily.list.length && S.daily.list.every((_, i) => S.daily.done[i])) {
+    S.daily.all = true; S.cnt.missionDays++;
+    addPoint(30); toast('🏆 今日のミッション全部達成！ボーナス+30'); beep(SND_UP);
+  }
+  save(); checkBadges();
+}
+function renderMissions() {
+  ensureDaily();
+  const c = S.daily.c;
+  $('missionList').innerHTML = S.daily.list.map((m, i) => {
+    const v = Math.min(c[m.k] || 0, m.n), done = S.daily.done[i];
+    return `<div class="mission ${done ? 'done' : ''}"><div class="mt"><span>${done ? '✅ ' : ''}${esc(m.text)}</span><span>${v} / ${m.n}</span></div><div class="mbar"><i style="width:${v / m.n * 100}%"></i></div></div>`;
+  }).join('') + (S.daily.all ? '<div class="small" style="margin-top:6px">🏆 今日は全部達成！また明日。</div>' : '');
+}
+
+// ===== 段位と昇段試験 =====
+const RANKS = ['10級','9級','8級','7級','6級','5級','4級','3級','2級','1級','初段','二段','三段','四段','五段','六段','七段','八段','九段','十段'];
+function examReq(r) { return (r + 1) * 60; }
+function examModes(r) {
+  const m = r < 5 ? ['iikae', 'imi', 'katakana', 'taigi', 'tatoe']
+          : r < 10 ? ['iikae', 'imi', 'katakana', 'taigi', 'tatoe', 'anaume', 'keigo', 'yomi']
+          : CHOICE_MODES;
+  return m.filter(x => D[x].length);
+}
+function renderRank() {
+  const r = S.rank;
+  $('rankNow').textContent = RANKS[r];
+  const btn = $('examBtn');
+  if (r >= RANKS.length - 1) {
+    btn.classList.add('hidden');
+    $('rankInfo').textContent = '最高段位です。ここまで来たのは本当にすごいです！';
+    return;
+  }
+  const need = examReq(r) - S.point;
+  btn.classList.remove('hidden');
+  btn.disabled = need > 0;
+  btn.textContent = need > 0 ? `試験まであと${need}pt` : `🥋「${RANKS[r + 1]}」の昇段試験を受ける`;
+  $('rankInfo').textContent = need > 0
+    ? `ポイントが${examReq(r)}になると「${RANKS[r + 1]}」の昇段試験が受けられます。`
+    : `昇段試験が受けられます！10問中8問正解で「${RANKS[r + 1]}」に昇段。`;
+}
+function startExam() {
+  if (S.rank >= RANKS.length - 1) return;
+  if (S.point < examReq(S.rank)) { alert(`昇段試験はポイントが${examReq(S.rank)}になると受けられます。`); return; }
+  roundKind = 'exam';
+  againFn = goHome;
+  begin(pickWeighted(poolOf(examModes(S.rank)), 10));
+}
+function showExamResult(c, n) {
+  const pass = c >= 8;
+  S.cnt.exams++;
+  const from = RANKS[S.rank];
+  if (pass) { S.rank = Math.min(S.rank + 1, RANKS.length - 1); beep(SND_UP); toast('🥋 昇段！「' + RANKS[S.rank] + '」になった'); }
+  else beep(SND_NG);
+  save(); checkBadges();
+  $('rLabel').textContent = '🥋 昇段試験の結果';
+  $('rScore').textContent = `${c} / ${n}`;
+  $('rComment').textContent = pass
+    ? `合格！「${from}」から「${RANKS[S.rank]}」に昇段だ。`
+    : `今回はあと一歩！合格は8問以上。間違えた問題は復習に入れておいたから、また挑戦しよう。`;
+  $('rPoint').textContent = `今回 +${roundPoint}ポイント(合計 ${S.point})`;
+  $('rWordsLabel').textContent = '試験に出た言葉';
+  $('rWords').innerHTML = round.flatMap(q => (q.words || []).map(([w, m]) =>
+    `<div class="book-item"><b>${esc(w)}</b><div class="m">${esc(m)}</div></div>`)).join('') || '<div class="small">なし</div>';
+  $('rAgain').textContent = pass ? 'ホームに戻る' : 'ホームに戻って修行する';
+  $('rAgain').onclick = goHome;
+  show('result');
+}
+
+// ===== 冒険マップ =====
+// 練習した日に1マス進む(その日に「答えた数+声に出した数」が5に届いた時)。10マスで1つの土地。
+const ADV_AREAS = [
+  ['🌱', 'ことばの草原', '最初の一歩。ここから旅が始まる'],
+  ['🌲', 'ささやきの森', '木々が言い換えをささやく森'],
+  ['🏞', 'ことわざの川', '昔の人の知恵が流れる川'],
+  ['🏘', '敬語の町', 'ていねいな言葉が飛びかう町'],
+  ['⛰', '四字熟語の山', '四文字の石が積み上がった山'],
+  ['🏜', 'カタカナ砂漠', 'カタカナ語の砂が舞う砂漠'],
+  ['🌋', '誤用の火山', '言い間違いがふき出す火山'],
+  ['🏯', '故事成語の城', '昔話の英雄が守る城'],
+  ['☁', '雲の上の書庫', 'あらゆる言葉が眠る書庫'],
+  ['🐉', '言葉の神殿', '旅のゴール。言葉の神が待つ'],
+];
+const ADV_NEED = 5, ADV_TOTAL = ADV_AREAS.length * 10;
+function advToday() { ensureDaily(); const c = S.daily.c; return (c.ans || 0) + (c.said || 0); }
+function advCheck() {
+  if (!S.adv || S.adv.lastDay === today() || advToday() < ADV_NEED) return;
+  S.adv.lastDay = today();
+  S.adv.pos++;
+  const p = S.adv.pos, lap = Math.floor((p - 1) / ADV_TOTAL), inLap = ((p - 1) % ADV_TOTAL) + 1;
+  const area = ADV_AREAS[Math.floor((inLap - 1) / 10)];
+  let bonus = 5, msg = `🗺 1マス進んだ！(${area[1]} ${((inLap - 1) % 10) + 1}/10)`;
+  if (inLap % 10 === 0) {
+    bonus = 50;
+    const next = ADV_AREAS[(inLap / 10) % ADV_AREAS.length];
+    msg = inLap === ADV_TOTAL ? `🐉 言葉の神殿に到着！${lap + 1}周目を踏破した！+50pt`
+                              : `🏁 ${area[1]}をクリア！次は${next[0]}${next[1]}へ +50pt`;
+    beep(SND_UP);
+  } else if (inLap % 5 === 0) { bonus = 20; msg = `💎 宝箱を見つけた！+20pt(${area[1]})`; }
+  addPoint(bonus);
+  setTimeout(() => toast(msg), 600);
+  save(); checkBadges();
+}
+function advState() {
+  const p = S.adv.pos, lap = Math.floor(p / ADV_TOTAL), inLap = p % ADV_TOTAL;
+  const ai = Math.min(Math.floor(inLap / 10), ADV_AREAS.length - 1);
+  return { p, lap, inLap, ai, step: inLap % 10 };
+}
+function renderAdvCard() {
+  if (!$('advCard')) return;
+  const st = advState(), a = ADV_AREAS[st.ai];
+  $('advNow').textContent = `${a[0]} ${a[1]} ${st.step}/10`;
+  $('advBar').style.width = (st.step * 10) + '%';
+  const done = S.adv.lastDay === today(), left = Math.max(0, ADV_NEED - advToday());
+  $('advInfo').textContent = done ? '✔ 今日の1マスは進んだ。また明日！'
+    : `今日はあと${left}問(か声出し${left}回)で1マス進む` + (st.lap ? `(${st.lap + 1}周目)` : '');
+}
+function showAdv() {
+  const st = advState();
+  $('advSummary').innerHTML = `<b>${esc(ADV_AREAS[st.ai][0] + ' ' + ADV_AREAS[st.ai][1])}</b>(${st.step}/10マス)` +
+    `<div class="small">${esc(ADV_AREAS[st.ai][2])}。これまでに合計${st.p}マス進んだ${st.lap ? `・${st.lap + 1}周目` : ''}。</div>`;
+  $('advMap').innerHTML = ADV_AREAS.map((a, i) => {
+    const locked = i > st.ai, cleared = i < st.ai;
+    let cells = '';
+    for (let k = 0; k < 10; k++) {
+      const n = i * 10 + k + 1;                      // この土地の何マス目か(1から)
+      const done = n <= st.inLap, now = n === st.inLap + 1 && i === st.ai;
+      const icon = (k === 9) ? '🏁' : (k === 4) ? '💎' : done ? '✔' : '';
+      cells += `<div class="adv-sq${done ? ' done' : ''}${now ? ' now' : ''}">${now ? '🚶' : icon}</div>`;
+    }
+    return `<div class="adv-area${locked ? ' locked' : ''}"><h3>${a[0]} ${esc(a[1])} ${cleared ? '✅' : locked ? '🔒' : ''}</h3>` +
+      `<div class="small" style="margin-bottom:6px">${esc(locked ? 'まだ見ぬ土地' : a[2])}</div><div class="adv-row">${cells}</div></div>`;
+  }).join('');
+  show('adv');
+}
+
+// ===== 成長グラフ =====
+// 1日ごとの記録(答えた数・正解数・定着した問題・ポイント)を残す。古いものは120日分まで。
+function histToday() {
+  const t = today();
+  if (!S.hist[t]) {
+    S.hist[t] = {};
+    const keys = Object.keys(S.hist);
+    if (keys.length > 120) keys.sort((x, y) => dayKeyNum(x) - dayKeyNum(y)).slice(0, keys.length - 120).forEach(k => delete S.hist[k]);
+  }
+  const h = S.hist[t];
+  h.m = masteredCount(S); h.p = S.point;
+  return h;
+}
+function dayKeyNum(k) { const [y, m, d] = k.split('-').map(Number); return y * 10000 + m * 100 + d; }
+function lastDays(n) {
+  const out = [], d = new Date();
+  for (let i = n - 1; i >= 0; i--) { const x = new Date(d); x.setDate(d.getDate() - i); out.push(x); }
+  return out;
+}
+// 1本の系列を棒で描く(色は1色・押すと数字)
+function barChart(title, items, unit, maxFixed) {
+  const W = 320, H = 130, L = 30, B = 22, T = 10, n = items.length;
+  const max = maxFixed || Math.max(1, ...items.map(x => x.v || 0));
+  const bw = (W - L - 4) / n, gap = 2;
+  let bars = '', hits = '', labels = '';
+  items.forEach((it, i) => {
+    const x = L + i * bw, v = it.v || 0, h = Math.round((H - B - T) * v / max), y = H - B - h;
+    if (v > 0) {
+      const w = bw - gap, r = Math.min(4, w / 2, h);
+      bars += `<path d="M${x},${H - B} V${y + r} Q${x},${y} ${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${H - B} Z" fill="var(--main)"/>`;
+    }
+    hits += `<rect x="${x}" y="${T}" width="${bw}" height="${H - B - T}" fill="transparent" data-tip="${esc(it.label + ':' + (it.v == null ? 'なし' : it.v + unit))}"/>`;
+    const step = Math.ceil(n / 4);
+    if (i === n - 1 || (i % step === 0 && n - 1 - i >= step / 2)) labels += `<text x="${x + bw / 2}" y="${H - 6}" font-size="10" text-anchor="middle" fill="var(--sub)">${esc(it.label)}</text>`;
+  });
+  return `<div style="margin-top:12px"><div style="font-weight:bold">${esc(title)}</div>` +
+    `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">` +
+    `<line x1="${L}" y1="${H - B}" x2="${W}" y2="${H - B}" stroke="var(--line)" stroke-width="1"/>` +
+    `<text x="${L - 4}" y="${T + 8}" font-size="10" text-anchor="end" fill="var(--sub)">${max}</text>` +
+    `<text x="${L - 4}" y="${H - B}" font-size="10" text-anchor="end" fill="var(--sub)">0</text>` +
+    bars + hits + labels + `</svg><div class="growth-cap">　</div></div>`;
+}
+function renderGrowth() {
+  const days = lastDays(14), lab = d => (d.getMonth() + 1) + '/' + d.getDate();
+  const practice = days.map(d => ({ label: lab(d), v: S.days[dayStr(d)] || 0 }));
+  const acc = days.map(d => { const h = S.hist[dayStr(d)]; return { label: lab(d), v: h && h.a ? Math.round(100 * (h.o || 0) / h.a) : null }; });
+  const mast = days.map(d => { const h = S.hist[dayStr(d)]; return { label: lab(d), v: h && h.m != null ? h.m : null }; });
+  const tracked = Object.keys(S.hist).length;
+  let html = barChart('練習した回数(最近2週間)', practice, '回');
+  html += barChart('その日の正解率', acc, '%', 100);
+  html += barChart('定着した問題の数(今日の復習で覚えた問題)', mast, '問');
+  if (tracked < 3) html += '<div class="small" style="margin-top:8px">※ 正解率と定着数のグラフは、2026年11月からの記録です。遊ぶほど棒が増えていきます。</div>';
+  $('growthCharts').innerHTML = html;
+  $('growthCharts').querySelectorAll('rect[data-tip]').forEach(r => {
+    const cap = r.closest('div').querySelector('.growth-cap');
+    const showTip = () => { cap.textContent = r.dataset.tip; };
+    r.addEventListener('click', showTip); r.addEventListener('mouseenter', showTip);
+  });
+}
+
+// ===== 類語マラソン =====
+// 打った言葉・言った言葉を、お題の言い換え一覧(ok)と照らし合わせて数える。
+// 活用の違い(「喜ばしかった」など)は、語尾1文字を除いた形で前方一致させる。
+let rgOrder = [], rgi = 0, rgCur = null, rgGot = new Set(), rgSelf = [], rgMissList = [], rgLeft = 0, rgTimerId = null, rgOn = false;
+const RG_SEC = 60;
+function rgNorm(t) { return kanaFold(String(t)).replace(/[\s　、。,.!！?？・「」『』()（）〜~ー-]/g, ''); }
+function rgStem(w) { const n = rgNorm(w); if (n.length >= 4 && n.endsWith('する')) return n.slice(0, -2); return /[いうくぐすつぬぶむる]$/.test(n) && n.length >= 2 ? n.slice(0, -1) : n; }
+// 語尾を除いた形が漢字1文字(「励む」→「励」など)でも、漢字なら前方一致に使う
+function rgStemOk(st) { return st.length >= 2 || /^[一-鿿々]$/.test(st); }
+function rgMatchPiece(p) {
+  // 1つの言葉(打った1語)に当たる ok を探す
+  const n = rgNorm(p); if (!n) return null;
+  const exact = rgCur.ok.find(w => rgNorm(w) === n);
+  if (exact) return exact;
+  return rgCur.ok.find(w => { const wn = rgNorm(w), st = rgStem(w);
+    return n === wn || (rgStemOk(st) && n.startsWith(st) && n.length <= wn.length + 3); }) || null;
+}
+function rgMatchText(t) {
+  // 声のように文で来た時は、文の中に含まれる ok を全部拾う
+  const n = rgNorm(t);
+  return rgCur.ok.filter(w => { const st = rgStem(w); return st.length >= 2 && n.includes(st); });
+}
+function startRuigo() {
+  if (!D.ruigo.length) { alert('お題のデータがまだありません。'); return; }
+  played('ruigo'); roundKind = 'normal';
+  rgOrder = shuffle(D.ruigo.map((_, i) => i)); rgi = 0;
+  show('ruigo'); renderRuigo();
+}
+function renderRuigo() {
+  stopRuigoTimer(); stopListen();
+  rgCur = D.ruigo[rgOrder[rgi % rgOrder.length]];
+  rgGot = new Set(); rgSelf = []; rgMissList = []; rgOn = false;
+  $('rgTopic').textContent = '「' + rgCur.t + '」';
+  $('rgDesc').textContent = rgCur.d || '';
+  const b = S.ruigo[rgCur.t];
+  $('rgBest').textContent = b ? `このお題の最高記録:${b}個` : '';
+  $('rgReady').classList.remove('hidden'); $('rgPlay').classList.add('hidden'); $('rgEnd').classList.add('hidden');
+  $('rgMic').classList.toggle('hidden', !Recog);
+  $('rgInput').value = ''; $('rgHeard').textContent = '';
+  rgDraw();
+}
+function rgStart() {
+  if (tooSoon()) return;
+  rgOn = true; rgLeft = RG_SEC;
+  $('rgReady').classList.add('hidden'); $('rgPlay').classList.remove('hidden');
+  $('rgTime').textContent = rgLeft;
+  $('rgInput').focus();
+  rgTimerId = setInterval(() => {
+    rgLeft--; $('rgTime').textContent = Math.max(0, rgLeft);
+    if (rgLeft === 10) beep([[880, .08]]);
+    if (rgLeft <= 0) rgEnd();
+  }, 1000);
+}
+function stopRuigoTimer() { if (rgTimerId) { clearInterval(rgTimerId); rgTimerId = null; } }
+function rgAdd(words) {
+  let added = 0;
+  words.forEach(w => { if (!rgGot.has(w)) { rgGot.add(w); added++; } });
+  if (added) beep(SND_OK);
+  return added;
+}
+function rgSubmit() {
+  if (!rgOn) return;
+  const raw = $('rgInput').value; $('rgInput').value = '';
+  raw.split(/[、,，\s　。]+/).filter(Boolean).forEach(p => {
+    const hit = rgMatchPiece(p);
+    if (hit) rgAdd([hit]);
+    else if (rgNorm(p) !== rgNorm(rgCur.t) && !rgMissList.includes(p) && !rgSelf.some(x => rgNorm(x) === rgNorm(p))) rgMissList.push(p);
+  });
+  rgDraw();
+  $('rgInput').focus();
+}
+function rgListen() {
+  if (!rgOn) return;
+  startListen($('rgHeard'), (t, live) => {
+    if (!rgOn) return;
+    const hits = rgMatchText(t);
+    rgAdd(hits); rgDraw();
+    if (!live) $('rgHeard').textContent = '聞こえた言葉:「' + t + '」' + (hits.length ? '' : '(一覧の言葉は見つからなかった)');
+  }, true);
+}
+function rgSelfOk(i) {
+  const p = rgMissList[i]; if (p === undefined || !rgOn) return;
+  rgMissList.splice(i, 1);
+  if (rgSelf.some(x => rgNorm(x) === rgNorm(p))) { rgDraw(); return; }
+  rgSelf.push(p); beep(SND_OK); rgDraw();
+}
+function rgDraw() {
+  const n = rgGot.size + rgSelf.length;
+  $('rgCount').textContent = n;
+  $('rgGot').innerHTML = [...rgGot].map(w => `<span class="rg-got">${esc(w)}</span>`).join('') +
+    rgSelf.map(w => `<span class="rg-got" style="opacity:.75">${esc(w)} ✓</span>`).join('');
+  $('rgMissBox').classList.toggle('hidden', !rgMissList.length);
+  $('rgMiss').innerHTML = rgMissList.map((w, i) => `<button class="rg-miss" data-i="${i}">${esc(w)} ＋</button>`).join('');
+  $('rgMiss').querySelectorAll('button').forEach(b => b.onclick = () => rgSelfOk(+b.dataset.i));
+}
+function rgEnd() {
+  if (!rgOn) return;
+  if ($('rgInput').value.trim()) rgSubmit();
+  rgOn = false; stopRuigoTimer(); stopListen();
+  const n = rgGot.size + rgSelf.length, prev = S.ruigo[rgCur.t] || 0;
+  if (n > prev) S.ruigo[rgCur.t] = n;
+  S.ruigoBest = Math.max(S.ruigoBest || 0, n);
+  S.cnt.ruigo++;
+  const pts = Math.min(n, 20) * 3;
+  if (pts) addPoint(pts);
+  addWords(rgCur.w, true);
+  markPracticed(); save(); checkBadges();
+  beep([[660, .2], [660, .2]]);
+  $('rgPlay').classList.add('hidden'); $('rgEnd').classList.remove('hidden');
+  $('rgComment').textContent = `${n}個！` + (n > prev && prev ? `(前の記録 ${prev}個を更新)` : '') + ' ' +
+    (n >= 15 ? '言葉が泉のように湧いてるね！本当にすごい。' :
+     n >= 10 ? 'すごい！その引き出し、会話でもどんどん開けていこう。' :
+     n >= 5 ? 'いい調子！下の一覧から、使えそうなのを1つ持ち帰ろう。' :
+     '60秒って短いよね。下の一覧から、気に入った言葉を1つ覚えて帰ろう！');
+  $('rgAll').innerHTML = rgCur.ok.map(w => `<span class="${rgGot.has(w) ? 'got' : ''}">${esc(w)}</span>`).join('');
+  $('rgWords').innerHTML = (rgCur.w || []).map(([w, m]) => `<div class="book-item"><b>${esc(w)}</b><div class="m">${esc(m)}</div></div>`).join('');
+  $('rgPoint').textContent = pts ? `+${pts}ポイント(合計 ${S.point})` : '';
+}
+function nextRuigo() { if (tooSoon()) return; rgi++; renderRuigo(); }
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'rgInput' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); rgSubmit(); }
+});
+
+// ===== 言い換え辞典 =====
+// 今ある問題(言い換え・大人の言い方・たとえ・難関言い換え・自由に言い換え)から、引ける辞典を作る
+const JT_CHIPS = [['やばい','やば'],['すごい','すご'],['うまい','うま'],['めっちゃ','めっちゃ'],['うれしい','うれし'],['むかつく','むか'],['疲れた','疲れ'],['悲しい','悲し'],['かわいい','かわいい'],['きれい','きれい'],['楽しい','楽し'],['ありがとう','ありがと'],['すみません','すみません']];
+let JT = null;
+function kanaFold(t) { return String(t).replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)); }
+function buildJiten() {
+  JT = [];
+  const seen = new Set();
+  ['iikae', 'keigo', 'tatoe', 'h_iikae'].forEach(m => D[m].forEach(q => {
+    if (!q.k || !q.a) return;
+    const key = q.k + '|' + q.a; if (seen.has(key)) return; seen.add(key);
+    JT.push({ from: q.k, line: q.l || '', to: [q.a], scene: q.s || '', ex: q.b || '', cat: q.c || '',
+      mean: (q.w || []).map(x => x[0] + '＝' + x[1]).join(' ') });
+  }));
+  (D.free || []).forEach(q => {
+    if (!q.l || !Array.isArray(q.ex)) return;
+    JT.push({ from: q.l, line: '', to: q.ex, scene: q.s || '', ex: '', cat: '自由に言い換え', mean: '' });
+  });
+  JT.forEach(e => { e.hFrom = kanaFold(e.from + ' ' + e.line + ' ' + e.cat); e.hTo = kanaFold(e.to.join(' ') + ' ' + e.mean); });
+}
+function showJiten(q) {
+  if (!JT) buildJiten();
+  $('jtChips').innerHTML = JT_CHIPS.map(([label, stem]) => `<button class="qchip" data-q="${esc(stem)}">${esc(label)}</button>`).join('');
+  $('jtChips').querySelectorAll('.qchip').forEach(b => b.onclick = () => { $('jtSearch').value = b.dataset.q; renderJiten(); });
+  $('jtSearch').value = q || '';
+  renderJiten();
+  show('jiten');
+}
+function renderJiten() {
+  const raw = $('jtSearch').value.trim();
+  if (!raw) {
+    $('jtCount').textContent = `全部で${JT.length}個の言い換えが入っています。上のボタンか、検索で探してください。`;
+    $('jtList').innerHTML = '<div class="small">例:「やば」と入れると、「やばい」「やばかった」の言い換えが全部出ます。</div>';
+    return;
+  }
+  const qy = kanaFold(raw);
+  const hit1 = JT.filter(e => e.hFrom.includes(qy));
+  const hit2 = JT.filter(e => !e.hFrom.includes(qy) && e.hTo.includes(qy));
+  const all = hit1.concat(hit2), MAX = 80;
+  $('jtCount').textContent = all.length ? `「${raw}」で ${all.length}件` + (all.length > MAX ? `(最初の${MAX}件を表示)` : '') : '';
+  if (!all.length) { $('jtList').innerHTML = `<div class="small">「${esc(raw)}」は見つかりませんでした。短く(例:「やばかった」→「やば」)してみてください。</div>`; return; }
+  $('jtList').innerHTML = all.slice(0, MAX).map((e, i) => `<div class="book-item">
+      <div class="small">${esc(e.scene)}</div>
+      <div>「${esc(e.from)}」 → <span class="jt-to">${e.to.map(esc).join('<br>')}</span></div>
+      ${e.ex ? `<div class="m">例:${esc(e.ex)}</div>` : ''}
+      ${e.mean ? `<div class="m">${esc(e.mean)}</div>` : ''}
+      ${TTS_OK ? `<button class="icon-btn" data-i="${i}" style="margin-top:4px">🔊 聞く</button>` : ''}
+    </div>`).join('');
+  $('jtList').querySelectorAll('button[data-i]').forEach(b => b.onclick = () => {
+    const e = all[+b.dataset.i]; speakText(e.ex || e.to.join('。'));
+  });
+}
+
+// ===== 語彙力診断 =====
+// だんだん難しくなる30問。ふつう10問(重さ1)・上級10問(2)・超上級6問(3)・地獄4問(4)。
+// 4択は当てずっぽうでも25%当たるので、その分を差し引いて100点満点にする。
+let sdOk = [], sdW = [];
+const SD_PLAN = [[['imi', 'yomi', 'katakana'], 0, 10, 1], [['h_imi', 'h_yomi', 'h_koji'], 1, 10, 2], [['h_imi', 'h_yomi', 'h_koji'], 2, 6, 3], [['h_imi', 'h_yomi', 'h_koji'], 3, 4, 4]];
+const SD_LABEL = [[85, '辞書級！あなたの語彙力は本当にすごい'], [70, 'かなり高い。言葉を選んで話せるレベル'], [50, '語彙力あり。あとは会話で使うだけ'], [30, 'いい感じ！ここからぐんぐん伸びるよ'], [0, 'スタート地点！毎日の復習で、伸びるのがいちばん楽しい時期だよ']];
+function sdLabel(sc) { return SD_LABEL.find(x => sc >= x[0])[1]; }
+function startShindan() {
+  const picks = []; sdW = [];
+  SD_PLAN.forEach(([modes, lv, n, w]) => {
+    let pool = poolOf(modes);
+    if (lv) pool = pool.filter(x => (D[x.m][x.i].lv || 1) === lv);
+    shuffle(pool).slice(0, n).forEach(p => { picks.push(p); sdW.push(w); });
+  });
+  if (picks.length < 10) { alert('問題が足りないため、診断できません。'); return; }
+  played('shindan');
+  roundKind = 'shindan'; againFn = startShindan; sdOk = [];
+  begin(picks);
+}
+function sdScore() {
+  let got = 0, tot = 0;
+  sdW.forEach((w, i) => { tot += w; if (sdOk[i]) got += w; });
+  const r = tot ? got / tot : 0;
+  return Math.round(Math.max(0, (r - 0.25) / 0.75) * 100);
+}
+function showShindanResult() {
+  const sc = sdScore(), prev = S.shindan[S.shindan.length - 1];
+  S.shindan.push({ d: today(), s: sc });
+  if (S.shindan.length > 60) S.shindan = S.shindan.slice(-60);
+  save(); checkBadges(); beep(SND_UP);
+  const byLv = SD_PLAN.map(([, lv, n], k) => {
+    const start = SD_PLAN.slice(0, k).reduce((a, x) => a + x[2], 0);
+    const ok = sdOk.slice(start, start + n).filter(Boolean).length;
+    return `${['ふつう', '上級', '超上級', '地獄'][lv]} ${ok}/${n}`;
+  }).join('・');
+  $('rLabel').textContent = '🩺 語彙力診断の結果';
+  $('rScore').textContent = `${sc}点`;
+  $('rComment').textContent = sdLabel(sc) + '。' +
+    (prev ? `(前回 ${prev.s}点 → 今回 ${sc}点${sc > prev.s ? '。伸びてるね！' : ''})` : '') +
+    ` 正解数:${byLv}。問題は毎回ちがうので、10点くらいは上下します。`;
+  $('rPoint').textContent = `今回 +${roundPoint}ポイント(合計 ${S.point})`;
+  $('rWordsLabel').textContent = '間違えた言葉(復習に回しました)';
+  $('rWords').innerHTML = round.filter((q, i) => !sdOk[i]).flatMap(q => (q.words || []).map(([w, m]) =>
+    `<div class="book-item"><b>${esc(w)}</b><div class="m">${esc(m)}</div></div>`)).join('') || '<div class="small">なし。全問正解だ。</div>';
+  $('rAgain').textContent = 'ホームに戻る';
+  $('rAgain').onclick = goHome;
+  show('result');
+}
+function renderShindanHist() {
+  const h = S.shindan.slice(-12);
+  $('sdHist').innerHTML = h.length
+    ? h.map(x => `<div class="sd-bar"><span style="width:5.5em">${esc(x.d.replace(/^\d+-/, '').replace('-', '/'))}</span><i style="width:${Math.max(2, x.s) * 0.6}%"></i><b>${x.s}点</b></div>`).join('')
+    : '<div class="small">まだ受けていません。ホームの「🩺 語彙力診断」から受けられます。</div>';
+}
+
+// ===== 会話シミュレーション =====
+let kCur = null, kTurn = 0, kOk = 0, kPts = 0, kCurA = '', kAnswered = false, kSpoke = false;
+function startKaiwa() {
+  if (!D.kaiwa.length) return;
+  roundKind = 'normal'; played('kaiwa'); stopSpeak();
+  const pool = D.kaiwa.map((q, i) => ({ i, w: S.kplayed[q.t] !== undefined ? 1 : 6 }));
+  kCur = D.kaiwa[pickWeighted(pool, 1)[0].i];
+  kTurn = 0; kOk = 0; kPts = 0;
+  $('kTitle').textContent = kCur.t;
+  $('kScene').textContent = kCur.s;
+  $('kChat').innerHTML = '';
+  $('kEnd').classList.add('hidden');
+  show('kaiwa'); kaiwaTurn();
+}
+function addBubble(cls, name, text) {
+  const d = document.createElement('div');
+  d.className = 'bub ' + cls;
+  d.innerHTML = (name ? `<span class="nm">${esc(name)}</span>` : '') + esc(text);
+  $('kChat').appendChild(d);
+  return d;
+}
+function kaiwaTurn() {
+  const t = kCur.turns[kTurn];
+  kAnswered = false; kSpoke = false; kCurA = t.a;
+  $('kNum').textContent = `${kTurn + 1} / ${kCur.turns.length}往復目`;
+  $('kPoint').textContent = `今回 +${kPts}pt`;
+  addBubble('them', kCur.who || '相手', t.say);
+  const box = $('kChoices'); box.innerHTML = '';
+  shuffle([{ t: t.a, ok: true }].concat(t.n.map(([x, tk]) => ({ t: x, tk })))).forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'choice'; b.textContent = c.t;
+    b.onclick = () => kaiwaAnswer(c);
+    box.appendChild(b);
+  });
+  $('kPlay').classList.remove('hidden');
+  $('kFeedback').classList.add('hidden');
+  justShown();
+  $('kSaidBtn').disabled = false; $('kSaidBtn').textContent = '声に出して言えた！(+3)';
+  $('kNext').textContent = kTurn === kCur.turns.length - 1 ? '結果を見る ▶' : '次へ ▶';
+}
+function kaiwaAnswer(c) {
+  if (kAnswered || tooSoon()) return;
+  kAnswered = true;
+  const t = kCur.turns[kTurn];
+  const ok = !!c.ok;
+  addBubble('me ' + (ok ? 'okb' : 'ngb'), 'あなた', c.t);
+  record('kaiwa:' + kCur.t + '#' + kTurn, ok);
+  const box = $('kTsukkomi');
+  if (ok) {
+    kOk++; kPts += 5; addPoint(5); beep(SND_OK);
+    box.className = 'tsukkomi ok';
+    box.innerHTML = '<div class="who">⭕ いい返し +5pt</div>' + esc(t.why || rand(OK_LINES));
+  } else {
+    beep(SND_NG);
+    box.className = 'tsukkomi ng';
+    box.innerHTML = '<div class="who">🌱 師範からひと言</div>' + esc(c.tk || '') +
+      `<div style="margin-top:6px">良い返しは:<b>「${esc(t.a)}」</b></div>` +
+      (t.why ? `<div class="small" style="margin-top:4px">💡 ${esc(t.why)}</div>` : '');
+  }
+  save(); markPracticed();
+  $('kPlay').classList.add('hidden');
+  $('kFeedback').classList.remove('hidden');
+  $('kPoint').textContent = `今回 +${kPts}pt`;
+}
+function kaiwaSaid() {
+  if (kSpoke) return;
+  kSpoke = true; kPts += 3; S.cnt.said++; addPoint(3); dailyInc('said');
+  $('kSaidBtn').disabled = true; $('kSaidBtn').textContent = '✔ 言えた +3pt';
+  $('kPoint').textContent = `今回 +${kPts}pt`;
+}
+function kaiwaNext() {
+  stopSpeak();
+  // 間違えた時は、会話の流れが分かるように良い返しに置きかえて続ける
+  const last = $('kChat').lastElementChild;
+  if (last && last.classList.contains('ngb')) {
+    last.classList.remove('ngb'); last.classList.add('okb');
+    last.innerHTML = '<span class="nm">あなた(良い返し)</span>' + esc(kCur.turns[kTurn].a);
+  }
+  kTurn++;
+  if (kTurn < kCur.turns.length) return kaiwaTurn();
+  const n = kCur.turns.length;
+  if (kOk === n) { kPts += 10; addPoint(10); beep(SND_UP); }
+  S.cnt.kaiwa++;
+  S.kplayed[kCur.t] = Math.max(S.kplayed[kCur.t] || 0, kOk);
+  addWords(kCur.w, true, '');
+  save(); dailyInc('kaiwa'); checkBadges();
+  $('kNum').textContent = '会話おわり';
+  $('kFeedback').classList.add('hidden');
+  $('kPlay').classList.add('hidden');
+  $('kScore').textContent = `${kOk} / ${n}`;
+  $('kComment').textContent = kOk === n ? '完璧な会話！全問正解ボーナス+10！' :
+    kOk >= n - 1 ? 'いい会話だったね！あと一歩。' : '会話は慣れが大事。良い返しを声に出してみると、どんどん上手になるよ。';
+  $('kWords').innerHTML = '<div class="small">📌 この会話で覚えたい言葉</div>' +
+    (kCur.w || []).map(([w, m]) => `<div><b>${esc(w)}</b> … ${esc(m)}</div>`).join('');
+  $('kEnd').classList.remove('hidden');
+  $('kPoint').textContent = `今回 +${kPts}pt`;
+}
+
+// ===== 1問ごとの制限時間(難関コース用) =====
+let qTimerId = null;
+function stopQTimer() { if (qTimerId) { clearInterval(qTimerId); qTimerId = null; } $('qTimer').classList.add('hidden'); }
+function startQTimer(sec) {
+  stopQTimer();
+  let left = sec;
+  const el = $('qTimer');
+  el.classList.remove('hidden'); el.textContent = '⏱ ' + left;
+  qTimerId = setInterval(() => {
+    left--; el.textContent = '⏱ ' + Math.max(left, 0);
+    if (left <= 3 && left > 0) beep([[880, .05]]);
+    if (left <= 0) {
+      stopQTimer();
+      if (!answered) answer(null, { t: '(時間切れ)', tk: '時間切れ。次はひらめいた物をパッと選んでみましょう。' });
+    }
+  }, 1000);
+}
+
+// ===== 難関コース =====
+const COURSES = [
+  { lv:1, name:'上級',   icon:'🔥',   n:10, pass:8,  time:0,  pts:15, bonus:50,  desc:'社会人でも迷うレベル。10問中8問正解で合格。' },
+  { lv:2, name:'超上級', icon:'🔥🔥', n:10, pass:8,  time:15, pts:20, bonus:100, desc:'教養レベルの熟語・故事成語。1問15秒。10問中8問正解で合格。' },
+  { lv:3, name:'地獄',   icon:'💀',   n:20, pass:20, time:10, pts:30, bonus:300, survival:true, desc:'1問でも間違えたら即終了。1問10秒で20問を走り切ればクリア。' },
+];
+let courseCur = null, lastOk = true, courseSettled = null;
+// コースの決着がついた時点で、クリアと最高記録を保存する(結果画面を見ずに閉じても残る)
+function courseSettle(c, answeredN) {
+  if (courseSettled) return courseSettled;
+  const cc = courseCur, st = courseState(cc.lv);
+  const cleared = cc.survival ? c >= cc.n : c >= cc.pass;
+  const first = cleared && !st.cleared;
+  st.best = Math.max(st.best || 0, c);
+  if (cleared) st.cleared = true;
+  S.course[cc.lv] = st;
+  let bonus = 0;
+  if (first) { bonus = cc.bonus; addPoint(bonus); toast(`🏆 ${cc.name}コース初クリア！+${bonus}pt`); }
+  save(); checkBadges();
+  courseSettled = { cleared, first, bonus, c, answeredN };
+  return courseSettled;
+}
+function courseState(lv) { const c = S.course[lv]; return isObj(c) ? c : { cleared:false, best:0, tries:0 }; }
+function bossState(id) { const b = S.boss[id]; return isObj(b) ? b : {}; }
+function courseUnlocked(lv) { return lv === 1 || courseState(lv - 1).cleared; }
+function hardCount(lv) { return HARD_MODES.reduce((s, m) => s + D[m].filter(q => (q.lv || 1) === lv).length, 0); }
+function showCourse() {
+  $('courseList').innerHTML = COURSES.map(c => {
+    const st = courseState(c.lv), open = courseUnlocked(c.lv), cnt = hardCount(c.lv);
+    const status = st.cleared ? '✅ クリア済み' : (Number(st.tries) ? `挑戦${Number(st.tries) || 0}回` : '未挑戦');
+    const bv = Number(st.best) || 0; const best = c.survival ? `最高 ${bv}問連続` : `最高 ${bv}/${c.n}`;
+    return `<div class="card course ${open ? '' : 'locked'}">
+      <div class="rank-row"><div><div class="rank-big">${c.icon} ${esc(c.name)}</div><div class="small">${esc(c.desc)}</div>
+      <div class="small">${status} ・ ${best} ・ 問題${cnt}問 ・ 初クリアで+${c.bonus}pt</div></div></div>
+      ${open ? (cnt ? `<button class="big" onclick="startCourse(${c.lv})">挑戦する</button>` : '<div class="small">問題を準備中です</div>')
+             : `<div class="small" style="margin-top:8px">🔒「${esc(COURSES[c.lv - 2].name)}」をクリアすると挑戦できます</div>`}
+    </div>`;
+  }).join('');
+  show('course');
+}
+function startCourse(lv) {
+  const c = COURSES[lv - 1];
+  if (!courseUnlocked(lv)) return;
+  const pool = poolOf(HARD_MODES).filter(x => (D[x.m][x.i].lv || 1) === lv);
+  if (!pool.length) return;
+  played('course');
+  roundKind = 'course'; courseCur = c; lastOk = true; courseSettled = null;
+  againFn = () => startCourse(lv);
+  const st = courseState(lv); st.tries++; S.course[lv] = st; save();
+  begin(pickWeighted(pool, c.n));
+}
+function showCourseResult(c, answeredN) {
+  const cc = courseCur, st = courseState(cc.lv);
+  const { cleared, first, bonus } = courseSettle(c, answeredN);
+  beep(cleared ? SND_UP : SND_NG);
+  $('rLabel').textContent = `${cc.icon} 難関コース「${cc.name}」の結果`;
+  $('rScore').textContent = cc.survival ? `${c}問連続` : `${c} / ${answeredN}`;
+  $('rComment').textContent = cleared
+    ? (cc.lv === 3 ? '地獄を走り切った！本当にすごい。あなたの語彙力は本物だよ。' : `合格！${first ? '次のコースが開いたよ。' : 'さすが！'}`)
+    : (cc.survival ? `${c + 1}問目で惜しくもストップ。ここまで来られただけですごいよ！最高記録は${st.best}問連続。` : `あと少し！合格は${cc.pass}問以上。間違えた言葉は苦手復習に入れておいたよ。`);
+  $('rPoint').textContent = `今回 +${roundPoint + bonus}ポイント(合計 ${S.point})`;
+  $('rWordsLabel').textContent = '今回出てきた言葉';
+  $('rWords').innerHTML = round.slice(0, answeredN).flatMap(q => (q.words || []).map(([w, m]) =>
+    `<div class="book-item"><b>${esc(w)}</b><div class="m">${esc(m)}</div></div>`)).join('') || '<div class="small">なし</div>';
+  $('rAgain').textContent = 'もう一度挑戦';
+  $('rAgain').onclick = againFn;
+  show('result');
+}
+
+// ===== 連続正解チャレンジ =====
+let endlessUsed = new Set(), endlessPrevBest = 0;
+function endlessPick() {
+  let pool = poolOf(CHOICE_MODES).filter(x => !endlessUsed.has(x.id));
+  if (!pool.length) { endlessUsed = new Set(); pool = poolOf(CHOICE_MODES); }
+  const p = pickWeighted(pool, 1)[0];
+  endlessUsed.add(p.id);
+  return p;
+}
+function startEndless() {
+  played('endless');
+  roundKind = 'endless'; lastOk = true; endlessUsed = new Set(); endlessPrevBest = S.bestStreak || 0;
+  againFn = startEndless;
+  begin([endlessPick()]);
+}
+function showEndlessResult(c) {
+  const newBest = c > endlessPrevBest;
+  S.bestStreak = Math.max(S.bestStreak || 0, c);
+  save(); checkBadges();
+  beep(newBest ? SND_UP : SND_NG);
+  $('rLabel').textContent = '♾ 連続正解チャレンジの結果';
+  $('rScore').textContent = `${c}問連続`;
+  $('rComment').textContent = newBest ? '🎉 自己ベスト更新！' : `自己ベストは${S.bestStreak}問。あと少し、いい勝負だったね！`;
+  $('rPoint').textContent = `今回 +${roundPoint}ポイント(合計 ${S.point})`;
+  const last = round[round.length - 1];
+  $('rWordsLabel').textContent = '最後に間違えた問題';
+  $('rWords').innerHTML = last ? `<div class="book-item"><div class="small">${esc(last.cat)}:${esc(last.prompt.replace(/<[^>]+>/g, ''))}</div><b>正解:${esc(last.answer)}</b>` +
+    (last.words || []).map(([w, m]) => `<div class="m">${esc(w)} … ${esc(m)}</div>`).join('') + '</div>' : '';
+  $('rAgain').textContent = 'もう1回';
+  $('rAgain').onclick = againFn;
+  show('result');
+}
+
+// ===== ボス戦 =====
+const BOSSES = [
+  { id:'b1', name:'「やばい」魔人', icon:'😈', hp:100, modes:['iikae'], time:0, hurt:25,
+    intro:'やばい、やばい、全部やばい！この世を「やばい」だけにしてやる！',
+    hit:['ぐぬっ…「やばい」以外の言葉を使うとは…', 'その言葉、効くぅ！', 'やば…じゃなくて、痛い！'],
+    taunt:['ふはは、今のは惜しかったな！', 'まだまだ「やばい」の天下だ！', '次の言葉で来い！'],
+    lose:'ば、ばかな…やばい以外の言葉で倒されるなんて…やば…' },
+  { id:'b2', name:'カタカナ大魔王', icon:'🦹', hp:100, modes:['katakana', 'taigi'], time:0, hurt:25,
+    intro:'カタカナこそ最強！日本語でサマライズできるかな？',
+    hit:['ノー！そのワード、クリティカルだ！', 'ペンディング…できないダメージ…', 'オーマイガー！'],
+    taunt:['ノープロブレム、まだまだいける！', 'ネクストチャンスに期待だ！', 'いいトライだったな！'],
+    lose:'マイ…ブランドが…毀損…された…' },
+  { id:'b3', name:'誤用の亡霊', icon:'👻', hp:120, modes:['goyou', 'yomi'], time:20, hurt:25,
+    intro:'言い間違いの怨念…正しい言葉で、わしを成仏させられるかな…',
+    hit:['ぎゃあああ…正しい言葉がしみる…', 'なぜ…なぜ間違えない…', '成仏…しそう…'],
+    taunt:['ひっひっひ…惜しかったのう…', 'まだまだ…成仏できぬ…', '次こそ…正しい言葉を…'],
+    lose:'正しい言葉…あたたかい…やっと…成仏…できる…' },
+  { id:'b4', name:'敬語の鬼', icon:'👹', hp:120, modes:['keigo', 'anaume'], time:20, hurt:25,
+    intro:'「了解っす」で済ませる者は、この門を通さぬ。',
+    hit:['ぬうっ…見事な言葉づかい…', 'その丁寧さ、身にしみる…', '社会人の鑑か…！'],
+    taunt:['むう、あと一歩であった！', 'その意気やよし、もう一度！', '心意気は伝わったぞ！'],
+    lose:'…お見それいたしました。どうぞ、お通りください。' },
+  { id:'b5', name:'慣用句仙人', icon:'🧙', hp:140, modes:['anaume', 'tatoe', 'imi'], time:15, hurt:30,
+    intro:'ふぉっふぉっ。言葉の引き出しは、年季が違うぞい。',
+    hit:['ほう、やりおる…', '舌を巻いたわい…', '目から鱗じゃ…'],
+    taunt:['ふぉっふぉっ、惜しいのう', '筋はいいぞい', '次はどうかの？'],
+    lose:'あっぱれじゃ…わしの引き出しを、全部持っていくがよい…' },
+  { id:'b6', name:'言葉の神', icon:'🐉', hp:200, modes:null, time:15, hurt:34, final:true,
+    intro:'よくぞここまで来た、人の子よ。その言葉の力、見せてもらおう。',
+    hit:['ほう…人の子にしては、やる…', 'その語彙…どこで磨いた…', '我が鱗に…傷を…'],
+    taunt:['惜しいな、人の子よ', 'まだ終わりではないぞ', 'その挑戦、見事である'],
+    lose:'見事だ…お前の言葉は、もう誰よりも強い。語彙の神の座を、お前に譲ろう…' },
+];
+function bossModes(b) { return (b.modes || HARD_MODES).filter(m => D[m].length); }
+function bossUnlocked(i) { return i === 0 || !!bossState(BOSSES[i - 1].id).win; }
+function showBossMap() {
+  $('bossList').innerHTML = BOSSES.map((b, i) => {
+    const st = bossState(b.id), open = bossUnlocked(i), ok = bossModes(b).length > 0;
+    return `<div class="card boss-card ${open ? '' : 'locked'}">
+      <div class="rank-row"><div style="display:flex;gap:12px;align-items:center"><div class="boss-icon-s">${open ? b.icon : '❓'}</div>
+      <div><div class="rank-big" style="font-size:20px">${open ? esc(b.name) : '???'}</div>
+      <div class="small">体力${b.hp}${b.time ? ' ・ 1問' + b.time + '秒' : ''}${st.win ? ' ・ ✅ 撃破済み' : ''}${st.tries ? ' ・ 挑戦' + st.tries + '回' : ''}</div></div></div>
+      ${open && ok ? `<button class="icon-btn" onclick="startBoss(${i})">⚔ 挑む</button>` : ''}</div>
+      ${open ? '' : '<div class="small" style="margin-top:6px">🔒 前のボスを倒すと現れる</div>'}
+    </div>`;
+  }).join('');
+  show('bossmap');
+}
+let B = null; // 今のボス戦の状態
+let bossTimerId = null;
+function stopBossTimer() { if (bossTimerId) { clearInterval(bossTimerId); bossTimerId = null; } }
+function startBoss(i) {
+  const b = BOSSES[i];
+  if (!bossUnlocked(i)) return;
+  played('boss'); roundKind = 'boss';
+  const st = bossState(b.id); st.tries = (st.tries || 0) + 1; S.boss[b.id] = st; save();
+  B = { i, b, hp: b.hp, me: 100, combo: 0, used: new Set(), q: null, done: false, answered: false, pts: 0, ok: 0, ng: 0 };
+  $('bIcon').textContent = b.icon;
+  $('bName').textContent = b.name;
+  $('bEnd').classList.add('hidden');
+  $('bArena').classList.remove('hidden');
+  bossSay(b.intro);
+  show('boss'); bossHp(); bossQ();
+}
+function bossSay(t) { $('bSay').textContent = t; }
+function bossHp() {
+  $('bHpBar').style.width = Math.max(0, B.hp / B.b.hp * 100) + '%';
+  $('bHpText').textContent = `${Math.max(0, B.hp)} / ${B.b.hp}`;
+  $('meHpBar').style.width = Math.max(0, B.me) + '%';
+  $('meHpText').textContent = `${Math.max(0, B.me)} / 100`;
+  $('bCombo').textContent = B.combo >= 2 ? `🔥 ${B.combo}連続！` : '';
+}
+function bossQ() {
+  stopBossTimer();
+  let pool = poolOf(bossModes(B.b)).filter(x => !B.used.has(x.id));
+  if (!pool.length) { B.used = new Set(); pool = poolOf(bossModes(B.b)); }
+  const p = pickWeighted(pool, 1)[0];
+  B.used.add(p.id);
+  B.q = makeQ(p.m, p.i); B.answered = false;
+  $('bCat').textContent = B.q.cat;
+  $('bScene').textContent = B.q.scene || '';
+  $('bScene').classList.toggle('hidden', !B.q.scene);
+  $('bPrompt').innerHTML = B.q.prompt;
+  $('bAsk').textContent = B.q.ask;
+  const box = $('bChoices'); box.innerHTML = '';
+  shuffle(B.q.choices).forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'choice'; btn.textContent = c.t;
+    btn.onclick = () => bossAnswer(btn, c);
+    box.appendChild(btn);
+  });
+  $('bFeedback').classList.add('hidden');
+  justShown();
+  if (B.b.time) {
+    let left = B.b.time;
+    $('bTimer').classList.remove('hidden'); $('bTimer').textContent = '⏱ ' + left;
+    bossTimerId = setInterval(() => {
+      left--; $('bTimer').textContent = '⏱ ' + Math.max(left, 0);
+      if (left <= 3 && left > 0) beep([[880, .05]]);
+      if (left <= 0) { stopBossTimer(); if (!B.answered) bossAnswer(null, { t: '(時間切れ)', tk: '時間切れ。迷っている間に攻撃された。' }); }
+    }, 1000);
+  } else $('bTimer').classList.add('hidden');
+}
+function bossAnswer(btn, c) {
+  if (!B || B.answered || B.done || (btn && tooSoon())) return;
+  B.answered = true; stopBossTimer();
+  const ok = !!c.ok;
+  document.querySelectorAll('#bChoices .choice').forEach(x => {
+    x.disabled = true;
+    if (x.textContent === B.q.answer) x.classList.add('right');
+  });
+  record(B.q.id, ok);
+  addWords(B.q.words, ok, B.q.speak);
+  const fb = $('bMsg');
+  if (ok) {
+    B.combo++; B.ok++;
+    const dmg = 20 + Math.min(B.combo - 1, 4) * 5;
+    B.hp -= dmg; B.pts += 5; addPoint(5); beep(SND_OK);
+    $('bIcon').classList.remove('shake'); void $('bIcon').offsetWidth; $('bIcon').classList.add('shake');
+    fb.className = 'tsukkomi ok';
+    fb.innerHTML = `<div class="who">⚔ ズバッ！ ${dmg}ダメージ${B.combo >= 2 ? '(' + B.combo + '連続ボーナス)' : ''}</div>` + (B.q.exp ? `<div class="small">💡 ${esc(B.q.exp)}</div>` : '');
+    bossSay(rand(B.b.hit));
+  } else {
+    B.combo = 0; B.ng++;
+    B.me -= B.b.hurt; beep(SND_NG);
+    if (btn) btn.classList.add('wrong');
+    $('bArena').classList.remove('hurt'); void $('bArena').offsetWidth; $('bArena').classList.add('hurt');
+    fb.className = 'tsukkomi ng';
+    fb.innerHTML = `<div class="who">💥 反撃をくらった！ -${B.b.hurt}</div>${esc(c.tk || '')}<br><span class="small">正解は「${esc(B.q.answer)}」。</span>` +
+      (B.q.exp ? `<div class="small">💡 ${esc(B.q.exp)}</div>` : '');
+    bossSay(rand(B.b.taunt));
+  }
+  $('bWords').innerHTML = (B.q.words || []).map(([w, m]) => `<div><b>${esc(w)}</b> … ${esc(m)}</div>`).join('');
+  $('bWords').classList.toggle('hidden', !(B.q.words || []).length);
+  save(); markPracticed();
+  bossHp();
+  if (B.hp <= 0 || B.me <= 0) bossSettle(B.hp <= 0);
+  $('bNext').textContent = (B.hp <= 0 || B.me <= 0) ? '決着を見る ▶' : '次の攻撃 ▶';
+  $('bFeedback').classList.remove('hidden');
+}
+function bossNext() {
+  if (!B || B.done) return;
+  if (B.hp <= 0) return bossEnd(true);
+  if (B.me <= 0) return bossEnd(false);
+  bossQ();
+}
+// 勝敗が決まった瞬間に保存する(結果を見ずにホームに戻っても記録が残る)
+function bossSettle(win) {
+  if (B.settled) return;
+  B.settled = true; B.bonus = 0;
+  const b = B.b, st = bossState(b.id);
+  if (win) {
+    if (!st.win) { B.bonus = 50 + B.i * 50; addPoint(B.bonus); }
+    st.win = true; st.best = Math.max(st.best || 0, B.me);
+    toast(`🏆 ${b.name}を倒した！${B.bonus ? ' +' + B.bonus + 'pt' : ''}`);
+  }
+  S.boss[b.id] = st; save(); checkBadges();
+}
+function bossEnd(win) {
+  B.done = true; stopBossTimer();
+  bossSettle(win);
+  const b = B.b, bonus = B.bonus;
+  if (win) { bossSay(b.lose); beep(SND_UP); }
+  else { bossSay(rand(b.taunt)); beep(SND_NG); }
+  $('bArena').classList.add('hidden');
+  $('bEndTitle').textContent = win ? (b.final ? '🐉 ラスボス撃破！' : '🏆 勝利！') : '😤 あと一歩…';
+  $('bEndText').textContent = win
+    ? `${b.name}を倒した。正解${B.ok}問・ミス${B.ng}問。${bonus ? '初撃破ボーナス+' + bonus + 'pt。' : ''}${b.final ? 'すべてのボスを倒した。あなたが新しい言葉の神だ。' : (BOSSES[B.i + 1] ? '次のボスが現れた…' : '')}`
+    : `あと${Math.max(0, B.hp)}で倒せた！惜しい。間違えた言葉は苦手復習に入れておいたから、また挑もう。`;
+  $('bEnd').classList.remove('hidden');
+}
+
+
+// ===== 今日の復習(間隔をあけた復習) =====
+const SRS_DAYS = [1, 3, 7, 14, 30, 60];
+function dayNo() { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); }
+let ID_INDEX = null;
+function idIndex() {
+  if (!ID_INDEX) {
+    ID_INDEX = {};
+    CHOICE_MODES.concat(HARD_MODES, DOKKAI_MODES).forEach(m => IDS[m].forEach((id, i) => { ID_INDEX[id] = { m, i }; }));
+  }
+  return ID_INDEX;
+}
+function duePool() {
+  const idx = idIndex(), today = dayNo(), out = [];
+  for (const [id, st] of Object.entries(S.stats)) {
+    if (!isObj(st) || !st.due || st.due > today || !idx[id]) continue;
+    out.push({ m: idx[id].m, i: idx[id].i, id, w: 1, due: st.due });
+  }
+  return out.sort((a, b) => a.due - b.due);
+}
+function masteredCount(s) {
+  const idx = idIndex();
+  return Object.entries(s.stats).filter(([id, st]) => idx[id] && isObj(st) && (st.stage || 0) >= 4).length;
+}
+function renderSrs() {
+  const n = duePool().length;
+  $('srsCount').textContent = n ? `${n}問` : 'なし';
+  $('srsBtn').disabled = n === 0;
+  $('srsBtn').textContent = n ? '復習する' : '今日は済み';
+  $('srsInfo').textContent = n
+    ? '正解した問題は、1日後→3日後→1週間後→2週間後…と間をあけて出し直します。'
+    : `今日出す問題はありません。定着した問題:${masteredCount(S)}問。`;
+}
+function startSrs() {
+  const pool = duePool();
+  if (!pool.length) return;
+  roundKind = 'srs'; againFn = () => { if (duePool().length) startSrs(); else goHome(); };
+  begin(pool.slice(0, Math.max(S.settings.n, 10)));
+}
+
+// ===== 例文づくり =====
+let rbWord = null, rbSaved = false, rbSpoke = false, bookShown = [];
+function startReibun() {
+  if (!Object.keys(S.words).length) { alert('まず問題を解いて、言葉帳に言葉をためてから使ってください。'); return; }
+  played('reibun'); roundKind = 'normal';
+  show('reibun'); nextReibun();
+}
+function nextReibun() {
+  const ents = Object.entries(S.words);
+  // まだ自分の例文がない言葉、苦手な言葉を優先
+  const pool = ents.map(([w, e]) => ({ w, wt: (e.mine && e.mine.length ? 1 : 5) + (e.ng > e.ok ? 3 : 0) }));
+  let total = pool.reduce((a, x) => a + x.wt, 0), r = Math.random() * total, k = 0;
+  while (r > pool[k].wt && k < pool.length - 1) { r -= pool[k].wt; k++; }
+  rbWord = pool[k].w; rbSaved = false; rbSpoke = false;
+  const e = S.words[rbWord];
+  $('rbWord').textContent = rbWord;
+  $('rbMean').textContent = e.m || '';
+  $('rbEx').textContent = e.ex ? '例:' + e.ex : '';
+  $('rbInput').value = '';
+  $('rbMsg').textContent = '';
+  $('rbMine').innerHTML = (e.mine || []).map(t => `<div class="mine">✍ 前に作った例文:${esc(t)}</div>`).join('');
+  justShown();
+}
+function wordCore(w) { return w.replace(/[(（].*$/, '').replace(/[をにがはで]?[るいうくすつむぶぬ]$/, '').slice(0, 3); }
+function reibunSave() {
+  const t = $('rbInput').value.trim();
+  if (!t) { $('rbMsg').textContent = '例文を書いてから押してください。'; return; }
+  if (rbSaved) { $('rbMsg').textContent = 'この言葉の例文は保存済みです。「次の言葉」へどうぞ。'; return; }
+  const e = S.words[rbWord];
+  e.mine = (e.mine || []).concat([t]).slice(-3);
+  rbSaved = true; S.cnt.reibun++;
+  const hit = t.includes(wordCore(rbWord));
+  addPoint(hit ? 5 : 2); markPracticed(); dailyInc('said'); save(); checkBadges();
+  $('rbMsg').textContent = hit ? '✔ 保存した(+5)。言葉帳に「自分の例文」として残ります。声に出して読むとさらに効く。'
+                               : '保存した(+2)。ただ「' + rbWord + '」が文に入っていないみたい。入れて作ると効果が上がる。';
+  $('rbMine').innerHTML = e.mine.map(x => `<div class="mine">✍ ${esc(x)}</div>`).join('');
+}
+function reibunSaid() {
+  if (rbSpoke || tooSoon()) return;
+  rbSpoke = true; S.cnt.said++; addPoint(3); dailyInc('said'); markPracticed();
+  $('rbMsg').textContent = '✔ 声に出して言えた(+3)';
+}
+function usedWord(k) {
+  const w = bookShown[k], e = w && S.words[w];
+  if (!e || e.usedDay === today()) return;
+  e.usedDay = today();
+  e.used = (e.used || 0) + 1; S.cnt.usedWord++;
+  addPoint(5); markPracticed(); save(); checkBadges();
+  toast('🗣「' + w + '」を実戦で使った！+5pt');
+  renderBook();
+}
+
+// ===== 言葉帳 =====
+function showBook() { $('bookSearch').value = ''; renderBook(); show('book'); }
+function renderBook() {
+  const qy = $('bookSearch').value.trim();
+  let ents = Object.entries(S.words);
+  if (!ents.length) {
+    $('bookList').innerHTML = '<div class="small">まだ空っぽです。問題で遊ぶと、ここに言葉がたまっていきます。</div>';
+    return;
+  }
+  if (qy) ents = ents.filter(([w, e]) => w.includes(qy) || (e.m || '').includes(qy));
+  ents.sort((a, b) => (b[1].ng - b[1].ok) - (a[1].ng - a[1].ok));
+  const shown = ents.slice(0, 300);
+  bookShown = shown.map(([w]) => w);
+  $('bookList').innerHTML = `<div class="small">${ents.length}語${ents.length > 300 ? '(上から300語を表示。さがす欄で絞りこめます)' : ''}</div>` + shown.map(([w, e], k) => {
+    const pill = e.ng > e.ok ? '<span class="pill weak">苦手</span>' : (e.ok >= 2 ? '<span class="pill good">身についた</span>' : '');
+    const mine = (e.mine || []).map(t => `<div class="mine">✍ ${esc(t)}</div>`).join('');
+    return `<div class="book-item"><b>${esc(w)}</b>${pill}<div class="m">${esc(e.m)}</div>${e.ex ? `<div class="small">例:${esc(e.ex)}</div>` : ''}${mine}` +
+      (e.usedDay === today()
+        ? `<button class="usebtn" disabled>✔ 今日使えた${Number(e.used) ? '(' + (Number(e.used) || 0) + '回)' : ''}</button></div>`
+        : `<button class="usebtn" onclick="usedWord(${k})">🗣 会話で使えた${Number(e.used) ? '(' + (Number(e.used) || 0) + '回)' : ''}</button></div>`);
+  }).join('');
+}
+
+// ===== 記録とバッジ =====
+function showRecord() {
+  renderShindanHist();
+  renderGrowth();
+  // カレンダー(今日を含む最近5週間、月曜はじまり)
+  const cal = $('calendar'); cal.innerHTML = '';
+  ['月','火','水','木','金','土','日'].forEach(d => { const h = document.createElement('div'); h.className = 'head'; h.textContent = d; cal.appendChild(h); });
+  const end = new Date();
+  const endIdx = (end.getDay() + 6) % 7; // 月曜=0
+  const start = new Date(end); start.setDate(end.getDate() - endIdx - 28);
+  let total = 0;
+  for (let k = 0; k < 35; k++) {
+    const d = new Date(start); d.setDate(start.getDate() + k);
+    const cell = document.createElement('div');
+    if (d <= end) {
+      const n = S.days[dayStr(d)] || 0; total += n ? 1 : 0;
+      cell.className = n >= 30 ? 'l3' : n >= 10 ? 'l2' : n >= 1 ? 'l1' : '';
+      if (dayStr(d) === today()) cell.classList.add('today-cell');
+      cell.textContent = d.getDate();
+      cell.title = n + '回';
+    } else { cell.style.background = 'none'; }
+    cal.appendChild(cell);
+  }
+  $('recSummary').textContent = `定着した問題 ${masteredCount(S)}問 ・ 自分の例文 ${S.cnt.reibun}個 ・ この5週間で${total}日練習 ・ いまの連続${streakNow()}日 ・ 最長${S.maxStreak}日 ・ 答えた問題 合計${S.cnt.answered}問 ・ 声に出した回数 ${S.cnt.said}回`;
+
+  // 遊び方ごとの正解率
+  const acc = {};
+  Object.entries(S.stats).forEach(([id, st]) => {
+    const m = id.split(':')[0];
+    acc[m] = acc[m] || { ok:0, all:0 };
+    acc[m].ok += st.ok; acc[m].all += st.ok + st.ng;
+  });
+  const rows = CHOICE_MODES.concat(['narabe', 'kaiwa'], HARD_MODES).filter(m => acc[m] && acc[m].all).map(m =>
+    `<div class="acc-row"><span>${esc(MODE_NAME[m])}</span><span>${Math.round(acc[m].ok / acc[m].all * 100)}%(${acc[m].all}問)</span></div>`);
+  $('accList').innerHTML = rows.join('') || '<div class="small">まだ記録がありません。</div>';
+
+  // バッジ
+  $('badgeCount').textContent = `🏅 バッジ ${Object.keys(S.badges).length} / ${BADGES.length}`;
+  $('badgeList').innerHTML = BADGES.map(([id, ic, name, desc]) =>
+    `<div class="badge ${S.badges[id] ? '' : 'locked'}"><div class="ic">${ic}</div><b>${esc(name)}</b><small>${esc(desc)}${S.badges[id] ? '<br>' + esc(S.badges[id]) : ''}</small></div>`).join('');
+  show('record');
+}
+
+// ===== 設定 =====
+function showSettings() { renderSettings(); show('settings'); }
+function renderSettings() {
+  [...$('segN').children].forEach(b => b.classList.toggle('on', b.textContent.startsWith(S.settings.n + '問')));
+  [...$('segSound').children].forEach((b, k) => b.classList.toggle('on', (k === 0) === !!S.settings.sound));
+}
+function setN(n) { S.settings.n = n; save(); renderSettings(); }
+function setSound(on) { S.settings.sound = on; save(); renderSettings(); if (on) beep(SND_OK); }
+function exportData() {
+  const blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
+  const d = new Date();
+  const fname = `iikae_dojo_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.json`;
+  try {
+    const file = new File([blob], fname, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: '言い換え道場の記録' })
+        .then(() => toast('💾 記録を保存しました')).catch(() => {});
+      return;
+    }
+  } catch (e) {}
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `言い換え道場_記録_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  toast('💾 記録を保存しました(パソコンは「ダウンロード」、iPhoneは「ファイル」アプリの中)');
+}
+function importData(input) {
+  const file = input.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const data = JSON.parse(r.result);
+      if (!isObj(data) || typeof data.point !== 'number') throw new Error('形が違う');
+      const fixed = normalize(data);   // 先に形を確かめてから、置きかえる
+      if (!confirm(`この記録(${fixed.point}ポイント)に置きかえます。いまの記録は消えます。よろしいですか？`)) { input.value = ''; return; }
+      S = fixed; save(); toast('📂 記録を戻しました'); goHome();
+    } catch (e) { alert('このファイルは読み込めませんでした。'); }
+    input.value = '';
+  };
+  r.readAsText(file);
+}
+
+// アプリを開いたまま日付が変わっても、表に戻った時にホームを今日の内容にする
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && !$('home').classList.contains('hidden')) renderHome();
+});
+
+// ===== スマホで電波なしでも動くようにする(ネット上で開いた時だけ) =====
+// ブラウザに「この記録は消さないで」と頼む(Safariの7日で消える仕組み対策)
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+(function () {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (false) {
+    const n = document.createElement('div');
+    n.className = 'offline-note';
+    n.style.background = '#fff3e0'; n.style.padding = '8px'; n.style.borderRadius = '10px';
+    n.textContent = '📌 Safariのまま使うと、しばらく開かない日が続いた時に記録が消えることがあります。下の「共有」ボタン→「ホーム画面に追加」で入れて、そこから開いてください。';
+    const home = document.getElementById('home'); if (home) home.insertBefore(n, home.children[1] || null);
+  }
+})();
+if (false) {
+  const hadSW = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadSW) toast('✨ 新しい問題が届きました。アプリを開き直すと反映されます');
+  });
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+    $('offlineNote').textContent = '📶 準備OK:このアプリは電波がなくても遊べます';
+  }).catch(() => {});
+}
+
+renderHome();
+if (loadNotice) setTimeout(() => toast(loadNotice), 800);
+</script>
+</body>
+</html>
